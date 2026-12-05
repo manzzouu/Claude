@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nashmi Academy: 7 animation styles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Noto+Naskh+Arabic:wght@600;700&family=Nunito:wght@400;700;800&family=Press+Start+2P&family=Bangers&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+/* STYLE PLAN
+   VOICE: a menu of seven animation worlds for the same app. Each panel is a live, looping example you can tap.
+   IDEA: same quiz, seven worlds. The scene on top shows the world's motion; the quiz below shows how buttons, feedback and rewards would feel.
+   SOURCES: user's picks (brick toy, pixel platformer, anime), the user's two TikTok references (game-style side-scroller; 2D storybook cartoon),
+   plus claymation and paper pop-up. All art here is original: no characters, logos or levels from existing games or toys.
+   LAYOUT: one column on phones, two on wide screens; neutral page chrome. */
+:root{--ink:#1d1a24;--mut:#5d586a}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:#f3f1ec;line-height:1.55}
+header.top{max-width:1200px;margin:0 auto;padding:26px 18px 4px}
+header.top h1{font-family:"Baloo Bhaijaan 2",sans-serif;font-size:2rem;margin:0 0 6px}
+header.top p{margin:0 0 8px;max-width:780px;color:var(--mut)}
+.grid{max-width:1200px;margin:0 auto;padding:10px 18px 50px;display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,540px),1fr))}
+.opt{border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 26px rgba(20,10,40,.09);display:flex;flex-direction:column}
+.stage{position:relative;height:250px;overflow:hidden}
+.ui{position:relative;padding:14px 16px 16px;overflow:hidden}
+.ui .q{font-weight:800;margin:0 0 8px}
+.ar{font-family:"Noto Naskh Arabic",serif;direction:rtl;unicode-bidi:isolate}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.o{font:inherit;font-weight:800;min-height:46px;cursor:pointer;padding:6px}
+.prog{height:16px;margin-top:12px;position:relative;overflow:hidden}
+.prog i{position:absolute;left:0;top:0;bottom:0;width:30%;transition:width .5s}
+.meta{padding:14px 18px 18px;border-top:1px solid #eee;margin-top:auto}
+.meta h2{font-family:"Baloo Bhaijaan 2",sans-serif;margin:0;font-size:1.35rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.meta .num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:.95rem}
+.meta .src{font-family:Nunito,sans-serif;font-size:.75rem;font-weight:800;background:#fff3c4;border:1.5px solid #e0c35a;border-radius:999px;padding:1px 8px}
+.meta p{margin:.35em 0;color:var(--mut);font-size:.95rem}
+.meta b{color:var(--ink)}
+.replay{position:absolute;right:10px;top:10px;z-index:9;font:inherit;font-size:.8rem;font-weight:800;border:0;border-radius:999px;padding:5px 12px;background:rgba(255,255,255,.85);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.pop{position:absolute;z-index:8;pointer-events:none;font-weight:800}
+.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media (prefers-reduced-motion: reduce){*,*:before,*:after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+
+/* ===== 1 BRICK TOY ===== */
+.s1 .stage{background:linear-gradient(#bfe6ff,#e8f6ff)}
+.s1 .plate{position:absolute;left:0;right:0;bottom:0;height:46px;background:#3cae4b;background-image:radial-gradient(circle at 50% 45%,#55c764 0 7px,#2a8f38 7.5px 9px,transparent 9.5px);background-size:26px 23px;border-top:3px solid #24782f}
+.brick{position:absolute;height:30px;border-radius:4px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.35)}
+.brick:before{content:"";position:absolute;left:0;right:0;top:-8px;height:9px;background:radial-gradient(ellipse 8px 9px at 50% 100%,currentColor 0 98%,transparent) 0 0/26px 9px repeat-x;filter:brightness(1.12)}
+.brick.drop{animation:bdrop .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes bdrop{from{transform:translateY(-260px)}70%{transform:translateY(4px) scaleY(.92)}to{transform:none}}
+.s1 .fig{position:absolute;bottom:46px;left:44px;width:64px;animation:fwalk 1.2s steps(2) infinite}
+@keyframes fwalk{50%{transform:translateY(-3px) rotate(-3deg)}}
+.s1 .ui{background:#fff7d6}
+.s1 .o{position:relative;border:0;border-radius:6px;color:#fff;background:#e3342f;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),inset 0 3px 0 rgba(255,255,255,.3);margin-top:8px;transition:transform .1s}
+.s1 .o:nth-child(2){background:#1f6fd1}.s1 .o:nth-child(3){background:#f5b400;color:#3a2a00}
+.s1 .o:before{content:"";position:absolute;left:8px;right:8px;top:-7px;height:8px;background:radial-gradient(ellipse 7px 8px at 50% 100%,rgba(255,255,255,.0) 0,transparent),radial-gradient(ellipse 7px 8px at 50% 100%,currentColor 0 98%,transparent) 0 0/22px 8px repeat-x;color:inherit;filter:brightness(1.1)}
+.s1 .o:nth-child(1):before{color:#e3342f}.s1 .o:nth-child(2):before{color:#1f6fd1}.s1 .o:nth-child(3):before{color:#f5b400}
+.s1 .o:active{transform:translateY(4px)}
+.s1 .o.ok{animation:snap .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes snap{30%{transform:translateY(-14px)}60%{transform:translateY(2px) scaleY(.9)}}
+.s1 .prog{background:#d9d2b8;border-radius:4px;height:22px}
+.s1 .prog i{background:repeating-linear-gradient(90deg,#3cae4b 0 30px,#2a8f38 30px 32px);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+
+/* ===== 2 PIXEL PLATFORMER ===== */
+.s2 .stage{background:#5fa8ff;image-rendering:pixelated}
+.s2 .pxcloud{position:absolute;width:96px;animation:pxc 14s steps(56) infinite linear}
+@keyframes pxc{from{transform:translateX(620px)}to{transform:translateX(-140px)}}
+.s2 .hills{position:absolute;bottom:48px;left:0;width:200%;height:60px;background:repeating-linear-gradient(90deg,transparent 0 40px,#2f9e44 40px 160px,transparent 160px 200px);clip-path:polygon(0 100%,5% 30%,10% 100%,18% 40%,26% 100%,35% 20%,45% 100%,55% 30%,60% 100%,68% 40%,76% 100%,85% 20%,95% 100%,100% 100%);opacity:.7;animation:pan 8s steps(80) infinite linear}
+.s2 .ground{position:absolute;bottom:0;left:0;width:200%;height:48px;background:linear-gradient(#5ac54f 0 8px,#2e7d32 8px 12px,transparent 12px),repeating-linear-gradient(90deg,#c76b29 0 22px,#a4501b 22px 24px),repeating-linear-gradient(#c76b29 0 10px,#a4501b 10px 12px);background-blend-mode:normal,multiply,normal;animation:pan 3s steps(60) infinite linear}
+@keyframes pan{to{transform:translateX(-50%)}}
+.s2 .hero{position:absolute;left:90px;bottom:48px;width:60px;height:84px}
+.s2 .hero svg{position:absolute;inset:0;width:100%;height:100%}
+.s2 .hero .f2{animation:frame .3s steps(1) infinite}.s2 .hero .f1{animation:frame .3s steps(1) infinite reverse}
+@keyframes frame{0%{opacity:1}50%{opacity:0}}
+.s2 .hero.jump{animation:pxjump .7s steps(10)}
+@keyframes pxjump{50%{transform:translateY(-110px)}}
+.s2 .coin{position:absolute;width:24px;height:24px;bottom:150px;animation:pan2 3s steps(60) infinite linear,spin .6s steps(4) infinite}
+@keyframes pan2{from{left:110%}to{left:-10%}}
+@keyframes spin{50%{transform:scaleX(.2)}}
+.s2 .ui{background:#1d2b53;color:#fff1e8;font-family:"Press Start 2P",monospace;font-size:.7rem;line-height:1.8}
+.s2 .o{font-family:"Press Start 2P",monospace;font-size:.62rem;border:0;color:#1d2b53;background:#ffec27;box-shadow:0 0 0 3px #000,inset -4px -4px 0 #ab5236}
+.s2 .o:active{box-shadow:0 0 0 3px #000,inset 4px 4px 0 #ab5236}
+.s2 .o.ok{background:#00e436;box-shadow:0 0 0 3px #000,inset -4px -4px 0 #008751}
+.s2 .o.no{background:#ff004d;color:#fff}
+.s2 .prog{background:#000;box-shadow:0 0 0 3px #000}.s2 .prog i{background:repeating-linear-gradient(90deg,#ff004d 0 10px,#7e2553 10px 12px);transition:width .5s steps(8)}
+.s2 .pop{font-family:"Press Start 2P",monospace;color:#ffec27;text-shadow:3px 3px 0 #000;font-size:.9rem;animation:pxup .9s steps(9) forwards}
+@keyframes pxup{to{transform:translateY(-60px);opacity:0}}
+
+/* ===== 3 ANIME ===== */
+.s3 .stage{background:linear-gradient(170deg,#ffb6d9 0%,#c9a7ff 45%,#6f7bff 100%)}
+.s3 .moon{position:absolute;right:40px;top:26px;width:70px;height:70px;border-radius:50%;background:#fff8e7;box-shadow:0 0 40px 10px rgba(255,248,231,.7)}
+.s3 .city{position:absolute;left:0;right:0;bottom:0;height:70px;background:#3b2a7a;clip-path:polygon(0 60%,6% 60%,6% 30%,12% 30%,12% 50%,18% 50%,18% 10%,22% 10%,22% 45%,30% 45%,30% 25%,38% 25%,38% 55%,46% 55%,46% 35%,54% 35%,54% 0,57% 0,57% 40%,66% 40%,66% 20%,74% 20%,74% 50%,82% 50%,82% 30%,90% 30%,90% 60%,100% 60%,100% 100%,0 100%)}
+.s3 .petal{position:absolute;top:-20px;width:14px;height:10px;border-radius:70% 0 70% 0;background:linear-gradient(135deg,#7a3db8,#3b1458);animation:fall linear infinite;opacity:.9}
+@keyframes fall{to{transform:translate(-120px,300px) rotate(540deg)}}
+.s3 .star{position:absolute;width:14px;height:14px;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:tw 1.6s ease-in-out infinite}
+@keyframes tw{50%{transform:scale(.3);opacity:.3}}
+.s3 .face{position:absolute;left:50%;bottom:-18px;width:190px;transform:translateX(-50%);animation:sway 3s ease-in-out infinite}
+@keyframes sway{50%{transform:translateX(-50%) rotate(2deg)}}
+.s3 .face .blink{transform-origin:50% 52%;animation:blink 4s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.s3 .speed{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.95) 0 1.2deg,transparent 1.2deg 9deg);opacity:0;pointer-events:none;-webkit-mask:radial-gradient(circle,transparent 18%,#000 45%);mask:radial-gradient(circle,transparent 18%,#000 45%)}
+.s3 .speed.on{animation:speed .8s ease-out}
+@keyframes speed{0%{opacity:1;transform:scale(1.3) rotate(0)}100%{opacity:0;transform:scale(1) rotate(8deg)}}
+.s3 .impact{position:absolute;left:50%;top:40%;z-index:5;font-family:"Noto Naskh Arabic",serif;font-weight:700;font-size:3rem;color:#fff;-webkit-text-stroke:2px #3b1458;text-shadow:4px 4px 0 #ff3d8b;opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(.3)}
+.s3 .impact.on{animation:impact .9s cubic-bezier(.16,1,.3,1)}
+@keyframes impact{20%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1.2)}70%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) rotate(-8deg) scale(1)}}
+.s3 .ui{background:linear-gradient(180deg,#fff,#f6f0ff)}
+.s3 .o{position:relative;overflow:hidden;border:2px solid #c9a7ff;border-radius:16px;background:#fff;color:#3b1458;transition:transform .2s cubic-bezier(.16,1,.3,1)}
+.s3 .o:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);transform:skewX(-20deg)}
+.s3 .o.ok{background:linear-gradient(135deg,#ff8fc7,#9b7bff);color:#fff;border-color:transparent;transform:scale(1.06)}
+.s3 .o.ok:after{animation:shine .7s}
+@keyframes shine{to{left:130%}}
+.s3 .stage.shake{animation:shake .3s}
+.s3 .prog{border-radius:999px;background:#efe6ff}.s3 .prog i{border-radius:999px;background:linear-gradient(90deg,#ff8fc7,#9b7bff);box-shadow:0 0 12px #c9a7ff}
+
+/* ===== 4 AMMAN SIDE-SCROLLER (TikTok ref 1) ===== */
+.s4 .stage{background:linear-gradient(#f9a87a,#f7c8a1 55%,#cfe9ff)}
+.s4 .layer{position:absolute;left:0;bottom:0;width:200%;display:flex}
+.s4 .layer svg{flex:none;width:50%;height:100%}
+.s4 .far{height:150px;bottom:50px;animation:pan 40s linear infinite}
+.s4 .mid{height:180px;bottom:30px;animation:pan 16s linear infinite}
+.s4 .road{position:absolute;left:0;right:0;bottom:0;height:30px;background:#2f3447;border-top:4px solid #8a2f2f}
+.s4 .road:after{content:"";position:absolute;left:0;top:13px;width:200%;height:4px;background:repeating-linear-gradient(90deg,#e8e8e8 0 26px,transparent 26px 60px);animation:pan 2s linear infinite}
+.s4 .cloud{position:absolute;width:110px;height:40px;background:#fff;border-radius:40px;box-shadow:30px -18px 0 4px #fff,60px -6px 0 0 #fff;animation:cl 30s linear infinite;opacity:.95}
+@keyframes cl{from{transform:translateX(620px)}to{transform:translateX(-200px)}}
+.s4 .runner{position:absolute;left:120px;bottom:22px;width:44px;animation:park 4s cubic-bezier(.45,0,.55,1) infinite}
+.s4 .runner svg{animation:bob .32s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes park{0%,30%{transform:none}42%{transform:translate(50px,-90px) rotate(-180deg)}55%{transform:translate(100px,0) rotate(-360deg)}75%{transform:translate(100px,0)}100%{transform:none}}
+.s4 .runner.flip{animation:flipx .8s cubic-bezier(.16,1,.3,1)}
+@keyframes flipx{50%{transform:translateY(-80px) rotate(-360deg)}}
+.s4 .taxi{position:absolute;bottom:6px;width:84px;animation:taxi 7s linear infinite}
+@keyframes taxi{from{left:-100px}to{left:110%}}
+.s4 .ui{background:#fff4ea}
+.s4 .o{border:3px solid #2b1d3a;border-radius:12px;background:#fff;box-shadow:0 4px 0 #2b1d3a;transition:transform .1s}
+.s4 .o:active{transform:translateY(3px);box-shadow:0 1px 0 #2b1d3a}
+.s4 .o.ok{background:#ffd23f}.s4 .o.no{background:#ffb4a8}
+.s4 .prog{border:3px solid #2b1d3a;border-radius:8px;background:#fff}.s4 .prog i{background:linear-gradient(90deg,#ff7a59,#ffd23f)}
+.s4 .pop{background:#fff;border:3px solid #2b1d3a;border-radius:10px;padding:0 8px;color:#e0312b;animation:up 1s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes up{to{transform:translateY(-50px);opacity:0}}
+
+/* ===== 5 STORYBOOK CARTOON (TikTok ref 2) ===== */
+.s5 .stage svg{position:absolute;inset:0;width:100%;height:100%}
+.s5 .sky{animation:seasons 16s infinite}
+@keyframes seasons{0%,20%{fill:#8fc9f5}25%,45%{fill:#f5c98f}50%,70%{fill:#3b3f6e}75%,95%{fill:#a8d8f0}100%{fill:#8fc9f5}}
+.s5 .rain{opacity:0;animation:rain 16s infinite}
+@keyframes rain{0%,49%{opacity:0}50%,70%{opacity:1}71%,100%{opacity:0}}
+.s5 .drops line{animation:drop .5s linear infinite}
+@keyframes drop{to{transform:translate(-8px,30px)}}
+.s5 .root{stroke-dasharray:240;stroke-dashoffset:240;animation:grow 16s ease-out infinite}
+@keyframes grow{0%{stroke-dashoffset:240}80%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+.s5 .shoot{transform-origin:330px 170px;transform:scaleY(.15);animation:shoot 16s infinite}
+@keyframes shoot{0%,78%{transform:scaleY(.15)}88%,100%{transform:scaleY(1)}}
+.s5 .leaf{opacity:0;animation:leaf 16s infinite}
+@keyframes leaf{0%,85%{opacity:0}92%,100%{opacity:1}}
+.s5 .water{animation:wat 1s linear infinite}
+@keyframes wat{to{transform:translateY(14px);opacity:0}}
+.s5 .cap{direction:rtl;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);color:#fff;font-weight:800;text-shadow:0 2px 3px rgba(0,0,0,.6);font-size:1.2rem;white-space:nowrap}
+.s5 .cap span{opacity:0;display:inline-block;transform:translateY(6px);transition:opacity .25s,transform .25s}
+.s5 .cap span.on{opacity:1;transform:none}
+.s5 .yr{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff6e0;border:2px solid #3a2a20;border-radius:999px;padding:0 12px;font-weight:800;font-size:.95rem}
+.s5 .ui{background:#fbf3e4;font-family:"Patrick Hand",cursive;font-size:1.1rem}
+.s5 .o{font-family:"Patrick Hand",cursive;font-size:1.1rem;border:2.5px solid #3a2a20;border-radius:14px;background:#fff;transition:transform .15s}
+.s5 .o.ok{background:#cdeec0}.s5 .o.no{background:#f6c9c0}
+.s5 .prog{border:2.5px solid #3a2a20;border-radius:10px;background:#fff}.s5 .prog i{background:#7cc36b}
+
+/* ===== 6 CLAYMATION ===== */
+.s6 .stage{background:#f2d8b8}
+.s6 .stage svg{position:absolute;inset:0;width:100%;height:100%}
+.s6 .blob{animation:clayhop 1.2s steps(6) infinite;transform-origin:280px 200px}
+@keyframes clayhop{0%,100%{transform:scale(1.06,.94)}50%{transform:translateY(-26px) scale(.94,1.06)}}
+.s6 .blob.big{animation:claybig .9s steps(8)}
+@keyframes claybig{30%{transform:scale(1.3,.7)}60%{transform:translateY(-60px) scale(.8,1.25)}}
+.s6 .sun{animation:sunrot 6s steps(12) infinite;transform-origin:470px 50px}
+@keyframes sunrot{to{transform:rotate(360deg)}}
+.s6 .ui{background:#f7e3c9}
+.s6 .o{border:0;border-radius:22px;color:#fff;background:radial-gradient(circle at 30% 25%,#ff9a8a,#e2553f 60%,#b8392a);box-shadow:inset -3px -5px 0 rgba(0,0,0,.18),0 6px 0 #9c2f23;filter:url(#claytex)}
+.s6 .o:nth-child(2){background:radial-gradient(circle at 30% 25%,#9ad8ff,#3b8fd9 60%,#2a6aa8);box-shadow:inset -3px -5px 0 rgba(0,0,0,.18),0 6px 0 #22557f}
+.s6 .o:nth-child(3){background:radial-gradient(circle at 30% 25%,#ffe58a,#f0b429 60%,#c98d10);color:#4a3000;box-shadow:inset -3px -5px 0 rgba(0,0,0,.18),0 6px 0 #9a6c08}
+.s6 .o:active{animation:squish .3s steps(3)}
+@keyframes squish{50%{transform:scale(1.12,.82)}}
+.s6 .o.ok{animation:claybig2 .6s steps(6)}
+@keyframes claybig2{40%{transform:scale(1.2,.8)}70%{transform:scale(.9,1.1)}}
+.s6 .prog{border-radius:999px;background:#e8c9a4;box-shadow:inset 0 3px 0 rgba(0,0,0,.1)}.s6 .prog i{border-radius:999px;background:radial-gradient(circle at 30% 20%,#8fe39b,#3aa84a);filter:url(#claytex)}
+
+/* ===== 7 PAPER POP-UP ===== */
+.s7 .stage{background:#f4efe4;perspective:700px}
+.paper{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+.s7 .pl{position:absolute;left:0;right:0;bottom:0;transform-origin:50% 100%;filter:drop-shadow(0 -2px 0 rgba(0,0,0,.05)) drop-shadow(0 6px 6px rgba(60,40,20,.25))}
+.s7 .pl svg{display:block;width:100%;height:100%}
+.s7 .pl.up{animation:popup .7s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes popup{from{transform:rotateX(88deg)}to{transform:none}}
+.s7 .sun{position:absolute;right:50px;top:24px;width:56px;height:56px;border-radius:50%;background:#ffb547;box-shadow:0 4px 8px rgba(60,40,20,.25);animation:sunb 4s ease-in-out infinite}
+@keyframes sunb{50%{transform:translateY(-6px) rotate(10deg)}}
+.s7 .bird{position:absolute;top:60px;width:30px;animation:birdf 9s linear infinite}
+@keyframes birdf{from{left:-40px}to{left:105%}}
+.s7 .ui{background:#f4efe4}
+.s7 .o{position:relative;border:0;border-radius:4px;background:#fffdf7;box-shadow:0 2px 0 rgba(0,0,0,.06),0 4px 10px rgba(60,40,20,.18);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);transition:transform .25s cubic-bezier(.23,1,.32,1),box-shadow .25s}
+.s7 .o:after{content:"";position:absolute;right:0;top:0;width:14px;height:14px;background:linear-gradient(225deg,transparent 50%,#e6dcc8 50%)}
+.s7 .o:active{transform:translateY(2px)}
+.s7 .o.ok{background:#d8f0c8;transform:translateY(-4px) rotate(-1.5deg);box-shadow:0 10px 16px rgba(60,40,20,.22)}
+.s7 .o.no{background:#f7d6cf}
+.s7 .prog{background:#e6dcc8;border-radius:3px}.s7 .prog i{background:#5aa36a;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.s7 .bit{position:absolute;width:10px;height:14px;z-index:7;pointer-events:none;animation:bit 1.2s cubic-bezier(.2,.6,.4,1) forwards;box-shadow:0 2px 3px rgba(0,0,0,.2)}
+@keyframes bit{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.note{max-width:1200px;margin:0 auto;padding:0 18px 40px;color:var(--mut)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="claytex"><feTurbulence id="boilT" type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter><filter id="boil"><feTurbulence id="boilT2" type="fractalNoise" baseFrequency=".025" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter></svg>
+<header class="top">
+<h1>Pick an animation world for Nashmi Academy</h1>
+<p>Seven animation styles: the three you named (brick toy, pixel platformer, anime), two built from your TikTok references, and two more. The scene on top of each card loops by itself. <b>Tap the right answer ("Now") to see that world's reward animation</b>, or a wrong one to see how mistakes feel. Tell me the number you like, or a mix.</p>
+</header>
+<main class="grid" id="grid"></main>
+<p class="note">Whichever world you choose becomes the whole app: page transitions, buttons, rewards, level-ups, the lesson map, and your guide character drawn in that style. All art is original (no characters or logos from existing games or toys).</p>
+<script>
+"use strict";
+var RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function quiz() {
+  return '<div class="ui"><p class="q">What does <span class="ar">هَسّا</span> mean?</p><div class="opts"><button class="o" data-ok="0">Tomorrow</button><button class="o" data-ok="1">Now</button><button class="o" data-ok="0">Later</button></div><div class="prog"><i></i></div></div>';
+}
+/* pixel sprite helper */
+function px(rows, pal, w) {
+  var r = "", s = 1; rows.forEach(function (row, y) { for (var x = 0; x < row.length; x++) { var c = pal[row[x]]; if (c) r += '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + c + '"/>'; } });
+  return '<svg viewBox="0 0 ' + rows[0].length + ' ' + rows.length + '" shape-rendering="crispEdges" class="' + (w || "") + '">' + r + '</svg>';
+}
+var PAL = { r: "#e0312b", w: "#ffffff", k: "#111111", s: "#ffcc99", m: "#ff7aa8", g: "#19a35a", b: "#2b4fa8", y: "#ffd23f", o: "#c98d10" };
+var TOP = ["...rrrr...", "..rwrwrw..", ".kkkkkkkk.", ".rssssssr.", ".rsksskssr".slice(0, 10), ".rssssssr.", "..ssmmss..", "...gggg...", "..gggggg..", ".sggggggs.", "..gggggg.."];
+var LEGA = ["..bb..bb..", ".bb....bb.", "kk......kk"], LEGB = ["...bbbb...", "...bbbb...", "...kkkk..."];
+var CLOUD = ["....www.....", "..wwwwww....", ".wwwwwwwww..", "wwwwwwwwwwww", "wllwwwwwllww", ".llllllllll."];
+var COIN = ["..yyyy..", ".yyooyy.", "yyoyyoyy", "yyoyyoyy", "yyoyyoyy", "yyoyyoyy", ".yyooyy.", "..yyyy.."];
+
+/* Amman street strip for the side-scroller (one tile; drawn twice for a seamless loop) */
+function street() {
+  var o = '<svg viewBox="0 0 600 200" preserveAspectRatio="xMinYMax slice">';
+  var B = [[0, 70, "#f1e3c8", "مَخْبَز"], [74, 64, "#e9b98f", "فَلافِل"], [142, 80, "#f6efe2", "قَهْوِة"], [226, 60, "#d8c3a5", ""], [290, 90, "#f1e3c8", "مَكْتَبِة"], [384, 70, "#ffd7a8", "كُنافِة"], [458, 64, "#e6d2b5", ""], [526, 74, "#f6efe2", "صَيْدَلِيِّة"]];
+  B.forEach(function (b, i) {
+    var x = b[0], w = b[1], h = 90 + (i * 37) % 60, y = 200 - h;
+    o += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + b[2] + '" stroke="#2b1d3a" stroke-width="3"/>';
+    o += '<rect x="' + (x - 3) + '" y="' + (y - 6) + '" width="' + (w + 6) + '" height="8" fill="#b98a5e" stroke="#2b1d3a" stroke-width="3"/>';
+    for (var wy = y + 14; wy < 160; wy += 26) for (var wx = x + 9; wx < x + w - 16; wx += 22) o += '<rect x="' + wx + '" y="' + wy + '" width="13" height="14" rx="2" fill="#7fc8e8" stroke="#2b1d3a" stroke-width="2"/>';
+    if (b[3]) o += '<rect x="' + (x + 6) + '" y="162" width="' + (w - 12) + '" height="18" rx="3" fill="' + ["#e0312b", "#19a35a", "#2b4fa8", "#ff8a1f"][i % 4] + '" stroke="#2b1d3a" stroke-width="2.5"/><text x="' + (x + w / 2) + '" y="176" text-anchor="middle" font-family="Noto Naskh Arabic" font-weight="700" font-size="12" fill="#fff">' + b[3] + '</text>';
+    if (i % 3 === 1) o += '<rect x="' + (x + w - 22) + '" y="' + (y + 10) + '" width="16" height="12" fill="#ddd" stroke="#2b1d3a" stroke-width="2"/><circle cx="' + (x + w - 14) + '" cy="' + (y + 16) + '" r="4" fill="none" stroke="#2b1d3a" stroke-width="1.5"/>';
+    if (i % 2 === 0) o += '<rect x="' + (x + 10) + '" y="' + (y - 20) + '" width="18" height="14" fill="#9ccfe0" stroke="#2b1d3a" stroke-width="2"/>';
+  });
+  o += '<path d="M0 140 Q150 128 300 140 T600 140" fill="none" stroke="#2b1d3a" stroke-width="1.5"/>';
+  return o + '</svg>';
+}
+function farHills() {
+  return '<svg viewBox="0 0 600 150" preserveAspectRatio="xMinYMax slice"><path d="M0 150V80Q60 40 120 70T240 60T360 50T480 66T600 80V150z" fill="#8cc9a8" stroke="#2b1d3a" stroke-width="2.5"/>' +
+    [30, 70, 110, 160, 200, 250, 320, 380, 430, 500, 550].map(function (x, i) { var y = 70 + (i * 13) % 26; return '<rect x="' + x + '" y="' + y + '" width="22" height="16" fill="#fbf4e6" stroke="#2b1d3a" stroke-width="1.5"/><rect x="' + (x + 26) + '" y="' + (y + 6) + '" width="16" height="12" fill="#f1e3c8" stroke="#2b1d3a" stroke-width="1.5"/>'; }).join("") +
+    '<g transform="translate(410 22)"><rect x="0" y="10" width="7" height="40" fill="#e7cfa6" stroke="#2b1d3a" stroke-width="2"/><rect x="14" y="4" width="7" height="46" fill="#e7cfa6" stroke="#2b1d3a" stroke-width="2"/><rect x="28" y="14" width="7" height="36" fill="#e7cfa6" stroke="#2b1d3a" stroke-width="2"/><rect x="-4" y="2" width="44" height="6" fill="#e7cfa6" stroke="#2b1d3a" stroke-width="2"/></g>' +
+    '<rect x="455" y="10" width="3" height="60" fill="#2b1d3a"/><path d="M458 12h26v16h-26z" fill="#000"/><path d="M458 28h26v0" stroke="#19a35a"/><rect x="458" y="12" width="26" height="5" fill="#111"/><rect x="458" y="17" width="26" height="5" fill="#fff"/><rect x="458" y="22" width="26" height="5" fill="#19a35a"/><path d="M458 12l10 7.5-10 7.5z" fill="#e0312b"/><circle cx="461.5" cy="19.5" r="1.4" fill="#fff"/></svg>';
+}
+function runner() {
+  return '<svg viewBox="0 0 60 80"><circle cx="30" cy="26" r="18" fill="#ffd9b8" stroke="#2b1d3a" stroke-width="3"/><path d="M12 26q0-22 18-22t18 22q-18-8-36 0z" fill="#e0312b" stroke="#2b1d3a" stroke-width="3"/><ellipse cx="30" cy="8" rx="16" ry="4" fill="none" stroke="#111" stroke-width="3"/><circle cx="24" cy="28" r="3" fill="#2b1d3a"/><circle cx="36" cy="28" r="3" fill="#2b1d3a"/><path d="M26 35q4 3 8 0" stroke="#2b1d3a" stroke-width="2" fill="none"/><path d="M18 46h24l2 18H16z" fill="#19a35a" stroke="#2b1d3a" stroke-width="3"/><path d="M22 64l-6 12M38 64l6 12" stroke="#2b4fa8" stroke-width="6" stroke-linecap="round"/></svg>';
+}
+function taxi() {
+  return '<svg viewBox="0 0 90 40"><path d="M6 28V18l12-2 10-10h30l12 10 14 2v10z" fill="#ffd23f" stroke="#2b1d3a" stroke-width="3" stroke-linejoin="round"/><path d="M32 8h11v9H24zM47 8h10l9 9H47z" fill="#9ccfe0" stroke="#2b1d3a" stroke-width="2"/><rect x="36" y="1" width="16" height="6" rx="2" fill="#fff" stroke="#2b1d3a" stroke-width="2"/><rect x="8" y="20" width="76" height="4" fill="#2b1d3a" opacity=".2"/><circle cx="24" cy="30" r="7" fill="#2b1d3a"/><circle cx="24" cy="30" r="3" fill="#bbb"/><circle cx="68" cy="30" r="7" fill="#2b1d3a"/><circle cx="68" cy="30" r="3" fill="#bbb"/></svg>';
+}
+function animeFace() {
+  var eye = function (x) { return '<g class="blink"><ellipse cx="' + x + '" cy="120" rx="17" ry="22" fill="#2b1d3a"/><ellipse cx="' + x + '" cy="126" rx="13" ry="16" fill="url(#aIr)"/><ellipse cx="' + (x - 5) + '" cy="110" rx="7" ry="8" fill="#fff"/><circle cx="' + (x + 6) + '" cy="132" r="3" fill="#fff"/><path d="M' + (x - 20) + ' 100q20-14 40 0" stroke="#2b1d3a" stroke-width="4" fill="none" stroke-linecap="round"/></g>'; };
+  return '<svg class="face" viewBox="0 0 200 200"><defs><radialGradient id="aIr" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#ffe0ff"/><stop offset=".5" stop-color="#c06bff"/><stop offset="1" stop-color="#3b1458"/></radialGradient></defs>' +
+    '<path d="M30 130q-6-100 70-104 76 4 70 104l6 70H24z" fill="#3b2a7a"/><ellipse cx="100" cy="128" rx="58" ry="62" fill="#ffe3cf"/>' +
+    '<path d="M38 110q4-70 62-74 58 4 62 74-14-30-34-36-8 18-28 14-20 6-30-10-20 10-32 32z" fill="#4b36a0"/>' + eye(76) + eye(124) +
+    '<ellipse cx="62" cy="152" rx="11" ry="6" fill="#ff8fc7" opacity=".6"/><ellipse cx="138" cy="152" rx="11" ry="6" fill="#ff8fc7" opacity=".6"/><path d="M94 160q6 6 12 0" stroke="#2b1d3a" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+    '<g transform="translate(150 56)"><path d="M0-12q7 7 3 14h-6q-4-7 3-14z" fill="#3b1458"/><path d="M-10-3q7 0 8 8l-4 3q-7-3-4-11z" fill="#5c2390"/><path d="M10-3q-7 0-8 8l4 3q7-3 4-11z" fill="#5c2390"/></g></svg>';
+}
+var STORY_WORDS = ["كُلّ", "يوم", "شْوَيّ", "…", "وبِتْصير", "نَشْمي!"];
+function storySVG() {
+  return '<svg viewBox="0 0 540 250" preserveAspectRatio="xMidYMid slice"><rect class="sky" width="540" height="150" fill="#8fc9f5"/>' +
+    '<g class="rain"><g class="drops" stroke="#cfe6ff" stroke-width="2">' + Array.from({ length: 26 }, function (_, i) { return '<line x1="' + (i * 22 + 6) + '" y1="' + ((i * 37) % 100) + '" x2="' + (i * 22) + '" y2="' + ((i * 37) % 100 + 14) + '" style="animation-delay:-' + (i % 5) / 10 + 's"/>'; }).join("") + '</g></g>' +
+    '<path d="M0 150h540v100H0z" fill="#8a5a3b"/><path d="M0 150h540v8H0z" fill="#5fb85a"/><path d="M0 190q60-6 120 0t120 0 120 0 180 0" stroke="#7a4d31" stroke-width="3" fill="none"/><path d="M0 225q80-6 160 0t160 0 220 0" stroke="#7a4d31" stroke-width="3" fill="none"/>' +
+    '<ellipse cx="460" cy="232" rx="26" ry="12" fill="#9a9aa6" stroke="#3a2a20" stroke-width="2"/>' +
+    '<g class="rootg" stroke="#f3e2b8" stroke-width="3" fill="none" stroke-linecap="round"><path class="root" d="M330 160q-4 20-24 34t-30 36"/><path class="root" d="M330 160q6 24 30 34t20 40"/><path class="root" d="M330 160v60"/><path class="root" d="M330 180q-30 10-50 6"/><path class="root" d="M330 186q30 4 54 -4"/></g>' +
+    '<g class="shoot"><rect x="324" y="40" width="12" height="130" rx="4" fill="#5fb85a" stroke="#2f6b2a" stroke-width="2"/><path d="M324 80h12M324 115h12M324 145h12" stroke="#2f6b2a" stroke-width="2"/></g>' +
+    '<g class="leaf"><path d="M336 60q30-14 44 0q-24 8-44 0z" fill="#7cd36b" stroke="#2f6b2a" stroke-width="2"/><path d="M324 90q-30-14-44 0q24 8 44 0z" fill="#7cd36b" stroke="#2f6b2a" stroke-width="2"/></g>' +
+    '<path d="M0 150V80l40-30 40 30v70z" fill="#f4e3c6" stroke="#3a2a20" stroke-width="2.5"/><path d="M-6 82l46-38 46 38" fill="#c84b3a" stroke="#3a2a20" stroke-width="2.5"/><rect x="28" y="110" width="22" height="40" fill="#8a5a3b" stroke="#3a2a20" stroke-width="2"/>' +
+    '<g transform="translate(220 72)"><circle cx="20" cy="12" r="12" fill="#e0b48a" stroke="#3a2a20" stroke-width="2"/><path d="M8 10q12-14 24 0" fill="#fff" stroke="#3a2a20" stroke-width="2"/><rect x="6" y="24" width="28" height="26" rx="6" fill="#fff" stroke="#3a2a20" stroke-width="2"/><rect x="6" y="48" width="28" height="22" fill="#2f6f8f" stroke="#3a2a20" stroke-width="2"/><path d="M10 70v8M30 70v8" stroke="#3a2a20" stroke-width="5"/><path d="M34 34l20 8" stroke="#e0b48a" stroke-width="6" stroke-linecap="round"/><path d="M50 36h22l6 10-8 4-6-4H50z" fill="#3b8fd9" stroke="#3a2a20" stroke-width="2"/><g><circle class="water" cx="80" cy="56" r="2" fill="#7fc8ff"/><circle class="water" cx="84" cy="60" r="2" fill="#7fc8ff" style="animation-delay:-.4s"/><circle class="water" cx="78" cy="64" r="2" fill="#7fc8ff" style="animation-delay:-.7s"/></g></g>' +
+    '<g transform="translate(450 70)"><circle r="26" fill="#5fb85a" stroke="#2f6b2a" stroke-width="2.5"/><rect x="-4" y="22" width="8" height="58" fill="#8a5a3b" stroke="#3a2a20" stroke-width="2"/></g></svg>';
+}
+function claySVG() {
+  return '<svg viewBox="0 0 540 250" preserveAspectRatio="xMidYMid slice"><g filter="url(#boil)">' +
+    '<g class="sun"><circle cx="470" cy="50" r="28" fill="#ffc94a"/>' + [0, 45, 90, 135, 180, 225, 270, 315].map(function (a) { return '<rect x="466" y="6" width="8" height="14" rx="4" fill="#ffc94a" transform="rotate(' + a + ' 470 50)"/>'; }).join("") + '</g>' +
+    '<ellipse cx="120" cy="60" rx="50" ry="18" fill="#fff"/><ellipse cx="150" cy="48" rx="30" ry="18" fill="#fff"/>' +
+    '<path d="M0 210q90-40 200-10t200-6 140 0v60H0z" fill="#7cc576"/><path d="M0 230q120-20 270 0t270 0v20H0z" fill="#5aa84f"/>' +
+    '<g class="blob"><ellipse cx="280" cy="170" rx="44" ry="38" fill="#4d9de0"/><ellipse cx="268" cy="156" rx="14" ry="9" fill="#9ccbf2" opacity=".7"/><circle cx="266" cy="166" r="9" fill="#fff"/><circle cx="294" cy="166" r="9" fill="#fff"/><circle cx="268" cy="168" r="4.5" fill="#222"/><circle cx="296" cy="168" r="4.5" fill="#222"/><path d="M270 186q10 8 20 0" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M240 140q40-34 80 0q-40-12-80 0z" fill="#e0312b"/></g>' +
+    '<g><rect x="80" y="150" width="16" height="56" rx="8" fill="#a0673d"/><circle cx="88" cy="140" r="30" fill="#5aa84f"/><circle cx="72" cy="150" r="18" fill="#6bbf5f"/></g>' +
+    '<g transform="translate(400 180)"><rect x="-26" y="-30" width="52" height="40" rx="10" fill="#f4e3c6"/><path d="M-32-28l32-24 32 24z" fill="#d9583e"/><rect x="-8" y="-12" width="16" height="22" rx="4" fill="#a0673d"/></g></g></svg>';
+}
+function paperLayers() {
+  var L = [
+    [150, '<svg viewBox="0 0 540 150" preserveAspectRatio="none"><path d="M0 150V70Q90 10 180 60T360 40T540 70V150z" fill="#b9d9a8"/></svg>'],
+    [120, '<svg viewBox="0 0 540 120" preserveAspectRatio="none"><path d="M0 120V60Q120 20 240 55T540 40V120z" fill="#8cc47a"/></svg>'],
+    [110, '<svg viewBox="0 0 540 110" preserveAspectRatio="xMidYMax meet">' + [40, 100, 150, 230, 300, 360, 430].map(function (x, i) { var h = 40 + (i * 17) % 34; return '<rect x="' + x + '" y="' + (110 - h) + '" width="46" height="' + h + '" fill="' + ["#fbf4e6", "#f1e3c8", "#f6efe2"][i % 3] + '"/><rect x="' + (x + 8) + '" y="' + (118 - h) + '" width="10" height="10" fill="#9cc6dc"/><rect x="' + (x + 26) + '" y="' + (118 - h) + '" width="10" height="10" fill="#9cc6dc"/>'; }).join("") + '<rect x="250" y="20" width="6" height="90" fill="#cfb68a"/><rect x="262" y="12" width="6" height="98" fill="#cfb68a"/><rect x="274" y="26" width="6" height="84" fill="#cfb68a"/><rect x="246" y="10" width="40" height="5" fill="#cfb68a"/></svg>'],
+    [60, '<svg viewBox="0 0 540 60" preserveAspectRatio="none"><path d="M0 60V24Q140 0 270 20T540 16V60z" fill="#5aa36a"/></svg>']
+  ];
+  return L.map(function (l, i) { return '<div class="pl paper up" style="' + (i === 2 ? 'bottom:34px;' : '') + 'height:' + l[0] + 'px;animation-delay:' + (i * 0.14) + 's">' + l[1] + '</div>'; }).join("");
+}
+var BIRD = '<svg class="bird" viewBox="0 0 30 14"><path d="M0 8q8-10 15 0q7-10 15 0" fill="none" stroke="#5b4a3a" stroke-width="2.5"/></svg>';
+
+var STYLES = [
+  { c: "s1", n: "Brick Toy World", tag: "your pick", scene: function () { return '<div class="plate"></div><div class="fig">' + px(["..kkkk..", ".kssssk.", ".skssks.", ".ssssss.", "..smms..", ".rrrrrr.", "rrrrrrrr", "srrrrrrs", ".bbbbbb.", ".bb..bb.", ".kk..kk."], PAL) + '</div><div class="bricks"></div>'; },
+    feel: "Everything is built from chunky toy bricks with studs. Pages assemble brick by brick, buttons are bricks that press down and click into place, and every lesson you finish adds a brick to your own tower.",
+    motion: "Drop-and-snap with a little bounce; level-up = a whole building snaps together." },
+  { c: "s2", n: "Pixel Platformer", tag: "your pick", scene: function () { return '<div class="pxcloud" style="top:30px">' + px(CLOUD, {w:"#fff",l:"#cfe3ff"}) + '</div><div class="pxcloud" style="top:70px;animation-delay:-7s">' + px(CLOUD, {w:"#fff",l:"#cfe3ff"}) + '</div><div class="hills"></div><div class="ground"></div><div class="coin">' + px(COIN, PAL) + '</div><div class="hero">' + px(TOP.concat(LEGA), PAL, "f1") + px(TOP.concat(LEGB), PAL, "f2") + '</div>'; },
+    feel: "A 16-bit side-scrolling game: your guide runs through Jordanian levels, the map is a world map, coins pop for right answers and boss battles are level exams. An original hero in a red keffiyeh, not any famous plumber.",
+    motion: "Frame-by-frame sprites, step animations (no smooth easing), jump arcs, screen-flash level-ups, chiptune sounds." },
+  { c: "s3", n: "Anime Sparkle", tag: "your pick", scene: function () { var p = ""; for (var i = 0; i < 12; i++) p += '<span class="petal" style="left:' + (i * 9 + 4) + '%;animation-duration:' + (4 + i % 4) + 's;animation-delay:-' + i * 0.7 + 's"></span>'; var s = ""; [[12, 20], [30, 60], [70, 18], [85, 70], [50, 30]].forEach(function (q, i) { s += '<span class="star" style="left:' + q[0] + '%;top:' + q[1] + '%;animation-delay:-' + i * .3 + 's"></span>'; }); return '<div class="moon"></div>' + s + '<div class="city"></div>' + p + animeFace() + '<div class="speed"></div><div class="impact">عَفْيَة!</div>'; },
+    feel: "A slice-of-life anime: big sparkling eyes, falling black-iris petals (Jordan's national flower), glowing dusk skies over Amman, and shiny cards. Right answers get speed lines and a bold Arabic impact word.",
+    motion: "Expo-out easing, speed-line bursts, shine sweeps, gentle hair sway, screen shake on big moments." },
+  { c: "s4", n: "Amman Side-Scroller", tag: "from your TikTok #1", scene: function () { return '<div class="cloud" style="top:24px"></div><div class="cloud" style="top:60px;animation-delay:-15s;transform:scale(.7)"></div><div class="layer far">' + farHills() + farHills() + '</div><div class="layer mid">' + street() + street() + '</div><div class="road"></div><div class="taxi">' + taxi() + '</div><div class="runner">' + runner() + '</div>'; },
+    feel: "Like the motion-graphics video you sent, but in Amman: a never-ending street of limestone buildings, Arabic shop signs (فَلافِل، كُنافِة، قَهْوِة), yellow taxis, the Citadel and the flag on the hills. Your guide parkours across the rooftops as you progress.",
+    motion: "Continuous parallax camera pan, rooftop jumps and flips, cars driving by, “+10 XP” pop-ups like the video's “+10HP”." },
+  { c: "s5", n: "Storybook Cartoon", tag: "from your TikTok #2", scene: function () { return storySVG() + '<div class="yr">السَّنِة ١</div><div class="cap">' + STORY_WORDS.map(function (w) { return '<span class="ar">' + w + '</span>'; }).join(" ") + '</div>'; },
+    feel: "The simple 2D story style from your second video, used as the app's message: you water a little plant every day, the underground roots grow even when nothing shows above ground, and after the “years” it shoots up. Seasons, rain and word-by-word captions.",
+    motion: "Seasons cycling, roots drawing themselves, sudden growth spurts at level-up, captions appearing word by word." },
+  { c: "s6", n: "Claymation", tag: "new idea", scene: function () { return claySVG(); },
+    feel: "A stop-motion plasticine world: lumpy clay characters with thumbprint texture, outlines that 'boil' slightly every frame, and squishy buttons. Very warm and handmade.",
+    motion: "12 frames per second steps, boiling outlines, squash-and-stretch hops, clay splats for rewards." },
+  { c: "s7", n: "Paper Pop-up Book", tag: "new idea", scene: function () { return '<div class="sun"></div>' + BIRD + paperLayers(); },
+    feel: "A pop-up book of Jordan: layered paper hills, Amman houses and the Citadel columns fold up off the page with real paper shadows. Buttons are paper tags; rewards are confetti of paper scraps.",
+    motion: "Pages fold up in layers, tags lift on press, paper-scrap confetti, soft page-turn transitions." }
+];
+document.getElementById("grid").innerHTML = STYLES.map(function (s, i) {
+  return '<section class="opt ' + s.c + '" data-i="' + i + '"><div class="stage">' + s.scene() + '<button class="replay">Replay</button></div>' + quiz() +
+    '<div class="meta"><h2><span class="num">' + (i + 1) + '</span>' + s.n + '<span class="src">' + s.tag + '</span></h2><p>' + s.feel + '</p><p><b>Motion:</b> ' + s.motion + '</p></div></section>';
+}).join("");
+
+/* brick tower builder */
+var BCOL = ["#e3342f", "#1f6fd1", "#f5b400", "#3cae4b", "#ff7a1a"];
+function brickLoop(st) {
+  var box = st.querySelector(".bricks"); box.innerHTML = ""; var n = 0;
+  var slots = [[150, 0, 104], [254, 0, 78], [180, 1, 104], [284, 1, 52], [200, 2, 78], [214, 3, 52]];
+  (function add() {
+    if (!document.body.contains(box)) return;
+    if (n >= slots.length) { setTimeout(function () { box.innerHTML = ""; n = 0; add(); }, 1800); return; }
+    var s = slots[n], b = document.createElement("div"); b.className = "brick drop";
+    b.style.cssText = "left:" + s[0] + "px;bottom:" + (46 + s[1] * 30) + "px;width:" + s[2] + "px;background:" + BCOL[n % 5] + ";color:" + BCOL[n % 5];
+    box.appendChild(b); n++; setTimeout(add, 650);
+  })();
+}
+function addBrick(st) {
+  var box = st.querySelector(".bricks"), b = document.createElement("div"), k = box.children.length;
+  b.className = "brick drop"; b.style.cssText = "left:" + (330 + (k % 2) * 30) + "px;bottom:" + (46 + Math.min(k, 5) * 30) + "px;width:104px;background:#3cae4b;color:#3cae4b";
+  box.appendChild(b);
+}
+/* story caption, year pill */
+function storyLoop(st) {
+  var spans = st.querySelectorAll(".cap span"), yr = st.querySelector(".yr"), t = 0, AR = ["١", "٢", "٣", "٤"];
+  setInterval(function () {
+    t = (t + 1) % 32;
+    spans.forEach(function (s, i) { s.classList.toggle("on", t >= i * 2 && t < 28); });
+    yr.textContent = "السَّنِة " + AR[Math.min(3, Math.floor(t / 8))];
+  }, 500);
+}
+/* clay boil: change the noise seed every 125 ms (12 fps feel) */
+var seed = 1; setInterval(function () { seed = seed % 3 + 1; document.getElementById("boilT").setAttribute("seed", seed); document.getElementById("boilT2").setAttribute("seed", seed); }, 125);
+
+function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function popAt(st, text, cls) { var p = document.createElement("div"); p.className = "pop " + (cls || ""); p.textContent = text; p.style.left = "46%"; p.style.top = "40%"; st.appendChild(p); setTimeout(function () { p.remove(); }, 1200); }
+var WIN = {
+  s1: function (st) { addBrick(st); },
+  s2: function (st) { var h = st.querySelector(".hero"); restart(h, "jump"); popAt(st, "+10", ""); },
+  s3: function (st) { restart(st.querySelector(".speed"), "on"); restart(st.querySelector(".impact"), "on"); restart(st, "shake"); },
+  s4: function (st) { restart(st.querySelector(".runner"), "flip"); popAt(st, "+10 XP", ""); setTimeout(function () { st.querySelector(".runner").classList.remove("flip"); }, 800); },
+  s5: function (st) { var sh = st.querySelector(".shoot"); sh.style.animation = "none"; sh.style.transition = "transform .6s cubic-bezier(.34,1.56,.64,1)"; sh.style.transform = "scaleY(1)"; setTimeout(function () { sh.style.transition = ""; sh.style.transform = ""; sh.style.animation = ""; }, 1600); },
+  s6: function (st) { restart(st.querySelector(".blob"), "big"); },
+  s7: function (st) { var r = st.getBoundingClientRect(); for (var i = 0; i < 24; i++) { var b = document.createElement("span"); b.className = "bit"; b.style.left = "50%"; b.style.top = "45%"; b.style.background = ["#e0312b", "#5aa36a", "#ffb547", "#3b8fd9", "#fffdf7"][i % 5]; b.style.setProperty("--dx", (Math.random() * 300 - 150) + "px"); b.style.setProperty("--dy", (Math.random() * 160 - 40) + "px"); b.style.setProperty("--r", (Math.random() * 720 - 360) + "deg"); st.appendChild(b); setTimeout(b.remove.bind(b), 1300); } $$pl(st); }
+};
+function $$pl(st) { st.querySelectorAll(".pl").forEach(function (p) { restart(p, "up"); }); }
+document.querySelectorAll(".opt").forEach(function (sec) {
+  var st = sec.querySelector(".stage"), c = sec.classList[1];
+  if (c === "s1") brickLoop(st);
+  if (c === "s5") storyLoop(st);
+  var prog = sec.querySelector(".prog i"), p = 30;
+  sec.addEventListener("click", function (e) {
+    var o = e.target.closest(".o");
+    if (o) {
+      sec.querySelectorAll(".o").forEach(function (x) { x.classList.remove("ok", "no"); });
+      if (o.getAttribute("data-ok") === "1") { o.classList.add("ok"); p = p >= 100 ? 30 : Math.min(100, p + 25); prog.style.width = p + "%"; WIN[c](st); }
+      else { o.classList.add("no"); restart(sec.querySelector(".ui"), "shake"); }
+      return;
+    }
+    if (e.target.closest(".replay")) {
+      if (c === "s1") brickLoop(st);
+      if (c === "s7") $$pl(st);
+      st.querySelectorAll("*").forEach(function (x) { var a = x.getAnimations ? x.getAnimations() : []; a.forEach(function (an) { try { an.currentTime = 0; } catch (er) { } }); });
+    }
+  });
+});
+</script>
+</body>
+</html>
