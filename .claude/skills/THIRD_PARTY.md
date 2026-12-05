@@ -24,8 +24,11 @@ Notes:
 | `taste-skill` | https://github.com/Leonxlnx/taste-skill | 952435f | MIT |
 | `web-design-guidelines` | https://github.com/vercel-labs/agent-skills (`.zip` removed) | 5a37a63 | MIT (per repo) |
 | `animate`, `gestures`, `choreograph`, `emil-design-eng`, `animation-performance`, `find-animation-opportunities`, `improve-animations`, `review-animations`, `pick-ui-library`, `apple-design` | Emil Kowalski's skills repo | f2a50de | MIT |
+| lemo-opuscar | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | 439b98a | MIT (code) + CC BY-NC 4.0 (STYLE.md guides), © SecondFirst Pty Ltd t/a LemoLab, by Lemomo |
 
 Notes:
 - `impeccable`'s `scripts/` folder was **not** copied: its launcher downloads a prebuilt binary. SKILL.md still mentions `scripts/impeccable`; those commands won't run here, the design guidance in `reference/` does.
 - `web-design-guidelines` fetches the latest rules with curl when asked to update itself; otherwise it works offline.
 - `ui-ux-pro-max` search scripts are local Python over bundled CSVs (no network).
+
+- `lemo-opuscar`: only `SKILL.md`, `scripts/setup.sh` and six style guides (`styles-ref/`: paper-popup, midcentury-toon, isometric-picture-book, pixel-rpg, map-explainer, tilt-shift) were copied, for art direction. The full film library (257 MB) is not vendored; `setup.sh` clones it to `~/lemo-opuscar` on first use. The style guides are CC BY-NC 4.0: non-commercial use with credit.
