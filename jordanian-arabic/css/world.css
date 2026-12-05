@@ -280,7 +280,7 @@
 .tnpc,.tme{position:absolute;bottom:2px;z-index:9;height:78%;pointer-events:none}
 .tnpc{right:8%}.tme{left:8%}
 .tnpc .av2,.tme .av2{height:100%;width:auto;display:block}
-.tlog{display:grid;gap:8px;margin:12px 0;max-height:none}
+.tlog{display:grid;gap:8px;margin:12px 0;max-height:300px;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;padding:2px 4px}
 .tline{display:flex}.tl-npc{justify-content:flex-end}.tl-me{justify-content:flex-start}
 .tb{max-width:min(80%,520px);border:2.5px solid var(--line);border-radius:16px;padding:6px 12px;display:flex;flex-direction:column;gap:2px;box-shadow:0 3px 0 var(--line);animation:wrise .35s var(--spring)}
 .tl-npc .tb{background:var(--card2);border-bottom-right-radius:4px;text-align:right}

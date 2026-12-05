@@ -529,7 +529,7 @@ VIEWS.talk = function () {
 VIEWS.talk.after = function () {
   var id = plCur(), T = PL[id].talk, i = 0, tries = 0, good = 0, log = $("#tlog"), opt = $("#topt"), npcSvg = $(".tnpc svg"), meSvg = $(".tme svg"), tm = null;
   wWatch(MAIN);
-  function line(who, ar, en) { var d = document.createElement("div"); d.className = "tline tl-" + who; d.innerHTML = '<div class="tb">' + A(ar) + '<span class="tl"></span><small>' + esc(en) + '</small></div>'; log.appendChild(d); fillTL(d); return d; }
+  function line(who, ar, en) { var d = document.createElement("div"); d.className = "tline tl-" + who; d.innerHTML = '<div class="tb">' + A(ar) + '<span class="tl"></span><small>' + esc(en) + '</small></div>'; log.appendChild(d); fillTL(d); log.scrollTop = log.scrollHeight; return d; }
   function turn() {
     if (i >= T.lines.length) return finish();
     var L = T.lines[i]; tries = 0;
