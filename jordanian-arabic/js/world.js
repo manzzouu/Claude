@@ -1,511 +1,231 @@
-/* WORLD: the Jordan Journey. Living side-scrolling scenes of real Jordanian places, drawn as cut-paper layers
-   that pop up like a picture book. Your avatar runs through them with your pet, your guide stands by to teach
-   the words of each place, and each rank takes you to a new place (and changes the app's background).
-   All drawing is original SVG made in code. Art direction: thick warm-brown ink, flat colour, one hue family per place,
-   paper edge + drop shadow on each layer, grain on top, back-to-front pop-up with an overshoot. */
+/* WORLD: the Jordan Journey engine. Layered street scenes (drawn in art.js and places.js), seasons and weather,
+   actors crossing the scene, place sounds and music, the journey map, travel cards, and the game modes:
+   Word Run, Street Talk and the passport. */
 "use strict";
-var WI = "#3a2418", WW = 800, WH = 300, GY = 262;
+var WH = 300;
 
-/* ---------- tiny drawing kit ---------- */
-function wS(sw) { return sw === 0 ? "" : ' stroke="' + WI + '" stroke-width="' + (sw == null ? 3 : sw) + '" stroke-linejoin="round" stroke-linecap="round"'; }
-function wP(d, f, sw, x) { return '<path d="' + d + '" fill="' + f + '"' + wS(sw) + (x || "") + '/>'; }
-function wR(x, y, w, h, f, sw, rx, ex) { return '<rect x="' + r1(x) + '" y="' + r1(y) + '" width="' + r1(w) + '" height="' + r1(h) + '"' + (rx ? ' rx="' + rx + '"' : "") + ' fill="' + f + '"' + wS(sw == null ? 2.5 : sw) + (ex || "") + '/>'; }
-function wC(cx, cy, r, f, sw, ex) { return '<circle cx="' + r1(cx) + '" cy="' + r1(cy) + '" r="' + r1(r) + '" fill="' + f + '"' + wS(sw == null ? 2.5 : sw) + (ex || "") + '/>'; }
-function wE(cx, cy, rx, ry, f, sw, ex) { return '<ellipse cx="' + r1(cx) + '" cy="' + r1(cy) + '" rx="' + r1(rx) + '" ry="' + r1(ry) + '" fill="' + f + '"' + wS(sw == null ? 2.5 : sw) + (ex || "") + '/>'; }
-function wL(d, c, w, ex) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' + (ex || "") + '/>'; }
-function wTx(x, y, t, size, f, ex) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Baloo Bhaijaan 2,Noto Naskh Arabic,sans-serif" font-weight="800" font-size="' + size + '" fill="' + f + '" direction="rtl"' + (ex || "") + '>' + t + '</text>'; }
-function r1(n) { return Math.round(n * 10) / 10; }
-function wRng(s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
-function wY(x, base, wv) { var y = base; for (var i = 0; i < wv.length; i++) y -= wv[i][0] * Math.sin(2 * Math.PI * wv[i][1] * x / WW + wv[i][2]); return y; }
-/* a hill that loops seamlessly over the tile width; ink only on the ridge so tile seams never show */
-function wHill(base, wv, fill, rim, sw) {
-  var d = "M0 312", r = "", x;
-  for (x = 0; x <= WW; x += 8) d += " L" + x + " " + r1(wY(x, base, wv));
-  d += " L" + WW + " 312Z";
-  for (x = 0; x <= WW; x += 8) r += (x ? " L" : "M") + x + " " + r1(wY(x, base, wv));
-  var o = wP(d, fill, 0) + wL(r, WI, sw || 3);
-  if (rim) { var q = ""; for (x = 0; x <= WW; x += 8) q += (x ? " L" : "M") + x + " " + r1(wY(x, base, wv) + 5); o += wL(q, rim, 3.5, ' opacity=".75"'); }
-  return o;
+/* ---------- actors that cross the scene ---------- */
+function birdsSVG(c) { return '<svg viewBox="0 0 90 40">' + [[10, 20], [34, 10], [58, 24], [76, 12]].map(function (p, i) { return '<g class="wflap" style="animation-delay:' + i * 0.12 + 's">' + Ln("M" + (p[0] - 8) + " " + p[1] + "q4 -6 8 0q4 -6 8 0", c || K, 2.6) + '</g>'; }).join("") + '</svg>'; }
+function shootSVG() { return '<svg viewBox="0 0 120 60" class="wshoot"><path d="M4 4L110 54" stroke="url(#gshoot)" stroke-width="3" stroke-linecap="round"/>' + C(110, 54, 3, "#fff", 0) + '</svg>'; }
+function fishSVG() { var o = '<svg viewBox="0 0 120 40">'; [[14, 14, "#ffd23f"], [44, 26, "#ff8a1f"], [70, 12, "#1fd1c1"], [96, 24, "#ff3d8b"]].forEach(function (f) { o += P("M" + (f[0] - 10) + " " + f[1] + "q10 -9 20 0q-10 9 -20 0z", f[2], 1.8) + P("M" + (f[0] - 10) + " " + f[1] + "l-6 -5v10z", f[2], 1.6) + C(f[0] + 5, f[1] - 1, 1.2, K, 0); }); return o + '</svg>'; }
+function sailSVG() { return '<svg viewBox="0 0 80 70">' + P("M10 54h60l-8 10h-44z", "#f4f1ea", 2.4) + Ln("M40 54V6", K, 2.4) + P("M42 8l26 42h-26z", "#ff3d8b", 2.2) + P("M38 14l-22 36h22z", "#fff6ea", 2.2) + '</svg>'; }
+function petWalk(id) { return '<svg viewBox="0 -4 70 58">' + petArt(id) + '</svg>'; }
+function cartSVG(c, rider) {
+  return '<svg viewBox="0 0 170 74"><g transform="translate(92 14) scale(1.05)">' + petArt("horse") + '</g>' + Ln("M60 46l40 -6", K, 2.6) +
+    P("M8 26h56v22h-56z", c, 2.6) + P("M4 26q32 -20 64 0z", "#ffd23f", 2.4) + (rider ? npcAt(36, 30, rider, 0.6) : "") + wheel(22, 54, 13) + wheel(52, 56, 10) + '</svg>';
 }
-function wStar7(cx, cy, R, r, f) { var d = ""; for (var i = 0; i < 14; i++) { var a = -Math.PI / 2 + i * Math.PI / 7, rr = i % 2 ? r : R; d += (i ? "L" : "M") + r1(cx + rr * Math.cos(a)) + " " + r1(cy + rr * Math.sin(a)); } return '<path d="' + d + 'Z" fill="' + f + '"/>'; }
-function wFlag(x, y, w) {
-  var h = w / 2;
-  return '<g class="wflag" style="transform-origin:' + x + 'px ' + y + 'px">' + wR(x, y, w, h / 3, "#1a1412", 0) + wR(x, y + h / 3, w, h / 3, "#fff", 0) + wR(x, y + 2 * h / 3, w, h / 3, "#1f8a4c", 0) +
-    wP("M" + x + " " + y + "L" + (x + w * 0.5) + " " + (y + h / 2) + "L" + x + " " + (y + h) + "Z", "#d8262c", 0) + wStar7(x + w * 0.16, y + h / 2, h * 0.15, h * 0.07, "#fff") + wR(x, y, w, h, "none", 2.4) + '</g>';
-}
-function palm(x, y, h, lean) {
-  var tx = x + (lean || 8), ty = y - h, o = wL("M" + x + " " + y + "Q" + (x + lean * 0.2) + " " + (y - h * 0.5) + " " + tx + " " + ty, WI, 11) + wL("M" + x + " " + y + "Q" + (x + lean * 0.2) + " " + (y - h * 0.5) + " " + tx + " " + ty, "#a0673d", 6);
-  for (var i = 0; i < 4; i++) o += wL("M" + (x + 2) + " " + (y - h * (0.2 + i * 0.18)) + "h7", "#7a4a2a", 2);
-  [[-38, 10], [-26, -14], [0, -20], [26, -14], [38, 12], [-14, 18], [16, 18]].forEach(function (f) { o += wP("M" + tx + " " + ty + "Q" + (tx + f[0] * 0.5) + " " + (ty + f[1] - 16) + " " + (tx + f[0]) + " " + (ty + f[1]) + "Q" + (tx + f[0] * 0.45) + " " + (ty + f[1] * 0.3 - 4) + " " + tx + " " + ty + "Z", f[1] > 12 ? "#2f8f4e" : "#3fae5c", 2.2); });
-  return o + wC(tx - 4, ty + 5, 4, "#8a5a1f", 1.8) + wC(tx + 4, ty + 6, 4, "#8a5a1f", 1.8);
-}
-function olive(x, y, s) { return wL("M" + x + " " + y + "q-2 -" + 14 * s + " 3 -" + 22 * s, WI, 6 * s) + wL("M" + x + " " + y + "q-2 -" + 14 * s + " 3 -" + 22 * s, "#8a6a4a", 3 * s) + wC(x - 6 * s, y - 26 * s, 11 * s, "#7f9a4a", 2.2) + wC(x + 8 * s, y - 28 * s, 12 * s, "#8fae55", 2.2) + wC(x + 1 * s, y - 36 * s, 11 * s, "#9cbb60", 2.2); }
-function shrub(x, y, c) { return wP("M" + (x - 12) + " " + y + "q-2-12 6-14q2-8 10-4q8-2 8 8q4 6-2 10z", c || "#9a9a4a", 2.2); }
+function caravanSVG() { return '<svg viewBox="0 0 200 70"><g transform="translate(0 8)">' + petArt("camel") + '</g><g transform="translate(70 8)">' + petArt("camel") + '</g>' + npcAt(165, 66, { head: "bedouin", skin: 3, top: "#5a4a3a", robe: 1 }, 1.05) + '</svg>'; }
+function walker(o) { return '<svg viewBox="-2 -6 32 56">' + npc(o, true) + '</svg>'; }
+/* svg, direction, seconds, delay, bottom y and width (design units) */
+function A_(svg, dir, dur, del, y, w) { return { s: svg, d: dir, t: dur, l: del, y: y, w: w }; }
 
-/* ---------- AMMAN ---------- */
-var AM_W = [[16, 1, 0.6], [9, 3, 1.9], [5, 5, 0.3]];
-function ammanFar() {
-  var o = wHill(112, [[14, 2, 2.1], [7, 4, 0.2]], "#e6c4d6", "#f7e4ee", 2.4), r = wRng(11);
-  o += wHill(132, AM_W, "#d6a9c4", "#f2d6e6");
-  var cols = ["#fff6ee", "#fbeadf", "#fdefd6", "#f4e6f2", "#ffffff"];
-  for (var row = 0; row < 5; row++) {
-    for (var x = 12 + row * 9; x < 780; x += 19 + r() * 9) {
-      if (row < 2 && x > 175 && x < 265) continue;
-      if (x > 590 && x < 640 && row < 1) continue;
-      var y = wY(x, 132, AM_W) + 10 + row * 21 + r() * 5, w = 13 + r() * 10, h = 10 + r() * 11;
-      if (y > 250 || x + w > 792) continue;
-      o += wR(x, y - h, w, h, cols[Math.floor(r() * cols.length)], 1.5);
-      o += wR(x + 3, y - h + 3, 3, 3, "#a487b8", 0) + (w > 17 ? wR(x + w - 6, y - h + 3, 3, 3, "#a487b8", 0) : "");
-      if (r() < 0.45) o += wR(x + 2, y - h - 4, 5, 4, "#2b2234", 1) ;
-      if (r() < 0.2) o += wP("M" + (x + w - 5) + " " + (y - h - 1) + "a4 4 0 0 1 6 -5", "#fff", 1.2);
-    }
-  }
-  /* the Citadel: columns of the old temple on Citadel Hill */
-  var cy = wY(220, 132, AM_W);
-  o += wR(178, cy - 6, 86, 10, "#efd4a6", 2.4);
-  [190, 210, 230].forEach(function (x, i) { o += wR(x, cy - 66 + (i === 2 ? 14 : 0), 11, 60 - (i === 2 ? 14 : 0), "#f3dcb3", 2.2) + wL("M" + (x + 4) + " " + (cy - 60 + (i === 2 ? 14 : 0)) + "v52", "#d4b483", 1.5); });
-  o += wR(186, cy - 74, 37, 9, "#f3dcb3", 2.2) + wR(186, cy - 66, 37, 4, "#e2c08b", 1.4);
-  o += wR(244, cy - 22, 14, 16, "#f3dcb3", 2) + wR(240, cy - 26, 22, 5, "#f3dcb3", 2);
-  /* the giant flag on its pole */
-  var fy = wY(615, 132, AM_W);
-  o += wR(613, fy - 120, 4, 122, "#ddd", 1.6) + wC(615, fy - 122, 3.5, "#ffd23f", 1.4) + wFlag(617, fy - 118, 58);
-  return o;
-}
-function theatre(cx, by) {
-  var o = "", n = 9;
-  for (var i = n - 1; i >= 0; i--) {
-    var w = 110 + i * 22, y = by - 12 - i * 11;
-    o += wP("M" + (cx - w / 2) + " " + (y + 11) + "L" + (cx - w / 2 + 6) + " " + y + "H" + (cx + w / 2 - 6) + "L" + (cx + w / 2) + " " + (y + 11) + "Z", i % 2 ? "#e9c896" : "#f2d6a8", 1.8);
-  }
-  for (var a = -3; a <= 3; a++) o += wL("M" + (cx + a * 12) + " " + (by - 12) + "L" + (cx + a * 40) + " " + (by - 110), "#c9a26b", 2);
-  var tw = 110 + 8 * 22;
-  for (var k = 0; k < 9; k++) { var ax = cx - tw / 2 + 18 + k * (tw - 36) / 8; o += wP("M" + (ax - 6) + " " + (by - 110) + "v-10a6 6 0 0 1 12 0v10z", "#b8895a", 1.6); }
-  o += wR(cx - 80, by - 14, 160, 16, "#e4bd86", 2.4);
-  [-64, -40, 40, 64].forEach(function (d) { o += wR(cx + d - 4, by - 40, 8, 26, "#f6e2bd", 1.8); });
-  o += wR(cx - 70, by - 46, 140, 6, "#f6e2bd", 1.8);
-  return o;
-}
-function block(x, y, w, h, c, r) {
-  var o = wR(x, y, w, h, c, 2.4);
-  o += wR(x + w - 10, y + 2, 8, h - 2, "rgba(58,36,24,.08)", 0);
-  for (var fy = y + 10; fy < y + h - 12; fy += 22) for (var fx = x + 7; fx < x + w - 12; fx += 18) {
-    o += wR(fx, fy, 10, 12, r() < 0.3 ? "#ffd98a" : "#8fb6d8", 1.4);
-    if (r() < 0.35) o += wR(fx - 2, fy + 10, 14, 4, "#c9a26b", 1.2);
-  }
-  o += wR(x + 6, y - 7, 8, 7, "#2b2234", 1.3) + (w > 60 ? wP("M" + (x + w - 18) + " " + y + "l6 -9 10 0", "none", 1.6) + wR(x + w - 24, y - 4, 16, 4, "#6f8fb8", 1.2) : "");
-  return o;
-}
-function mosque(cx, by) {
-  var o = wR(cx - 46, by - 60, 92, 60, "#f4e6c8", 2.6);
-  o += wR(cx - 30, by - 70, 60, 12, "#efdcb4", 2.4);
-  o += wP("M" + (cx - 34) + " " + (by - 70) + "Q" + (cx - 34) + " " + (by - 122) + " " + cx + " " + (by - 126) + "Q" + (cx + 34) + " " + (by - 122) + " " + (cx + 34) + " " + (by - 70) + "Z", "#3d6fd6", 2.8);
-  o += wL("M" + (cx - 20) + " " + (by - 74) + "Q" + (cx - 18) + " " + (by - 112) + " " + cx + " " + (by - 120), "#7fa6ff", 3, ' opacity=".7"');
-  o += wL("M" + (cx - 30) + " " + (by - 86) + "h60", "#ffd23f", 2.4) + wL("M" + cx + " " + (by - 126) + "v-12", WI, 2.4) + wP("M" + (cx + 3) + " " + (by - 146) + "a6 6 0 1 0 0 9a4.5 4.5 0 1 1 0 -9z", "#ffd23f", 1.6);
-  [-30, -12, 6, 24].forEach(function (d) { o += wP("M" + (cx + d) + " " + (by - 4) + "v-26a6 6 0 0 1 12 0v26z", "#8fb6d8", 1.6); });
-  var mx = cx + 70;
-  o += wR(mx - 7, by - 150, 14, 150, "#f4e6c8", 2.4) + wR(mx - 11, by - 112, 22, 8, "#efdcb4", 2.2) + wP("M" + (mx - 7) + " " + (by - 150) + "L" + mx + " " + (by - 172) + "L" + (mx + 7) + " " + (by - 150) + "Z", "#3d6fd6", 2.2);
-  return o;
-}
-function ammanMid() {
-  var r = wRng(5), o = "";
-  o += theatre(190, 254);
-  o += block(330, 120, 70, 140, "#f1e2c4", r) + block(404, 150, 56, 110, "#eedcbc", r) + block(700, 136, 66, 124, "#f3e7cc", r);
-  o += mosque(560, 254);
-  return o;
-}
-var SHOPS = [["كْنافِة", "#e0312b", "knafeh"], ["فَلافِل", "#1f8a4c", "falafel"], ["قَهْوِة", "#7a4a2a", "coffee"], ["حَلَوِيّات", "#2b4fa8", "sweets"]];
-function shopFront(x, w, s) {
-  var top = 160, o = wR(x, top, w, GY - top + 4, "#f5e4c3", 2.6);
-  for (var yy = top + 12; yy < GY; yy += 14) o += wL("M" + (x + 3) + " " + yy + "h" + (w - 6), "#e0c99f", 1.4);
-  o += wR(x + 10, top + 8, w - 20, 24, s[1], 2.4, 6) + wTx(x + w / 2, top + 26, s[0], 17, "#fff");
-  var aw = "", n = Math.floor((w - 8) / 16);
-  for (var i = 0; i < n; i++) aw += wP("M" + (x + 4 + i * 16) + " " + (top + 36) + "h16v12a8 6 0 0 1 -16 0z", i % 2 ? "#fff6ea" : s[1], 1.8);
-  o += aw;
-  o += wR(x + 12, top + 56, w - 24, GY - top - 56, "#bfe0ef", 2.4) + wL("M" + (x + 18) + " " + (top + 62) + "l14 0", "#fff", 3, ' opacity=".8"');
-  var cx = x + w / 2, by = GY - 18;
-  o += wR(x + 10, by, w - 20, 18, "#c08a5a", 2.4);
-  if (s[2] === "knafeh") { o += wE(cx, by - 6, 34, 9, "#d9a441", 2.4) + wE(cx, by - 9, 30, 7, "#ff7a2a", 2.2); for (var k = 0; k < 9; k++) o += wC(cx - 22 + k * 5.5, by - 9 + (k % 2 ? 2 : -1), 1.6, "#4caf50", 0); o += wP("M" + (cx + 14) + " " + (by - 10) + "l12 -4 4 8z", "#ff9a4a", 1.6); }
-  if (s[2] === "falafel") { o += wP("M" + (cx - 30) + " " + (by - 2) + "q30 -22 60 0z", "#f4f1ea", 2.4); [[-14, -10], [-4, -14], [6, -10], [16, -12], [-9, -18], [10, -19], [1, -22]].forEach(function (q) { o += wC(cx + q[0], by + q[1], 5, "#8a5a2b", 1.8); }); }
-  if (s[2] === "coffee") { o += wP("M" + (cx - 8) + " " + (by - 2) + "v-14q0-8 8-8t8 8v14z", "#e3b43c", 2.2) + wP("M" + (cx + 8) + " " + (by - 14) + "q10-4 14-14", "none", 2.4) + wP("M" + (cx - 6) + " " + (by - 24) + "q6-10 12 0", "#e3b43c", 2) + wC(cx - 26, by - 4, 4, "#fff", 1.6) + wC(cx + 26, by - 4, 4, "#fff", 1.6); }
-  if (s[2] === "sweets") { [[-22, 0], [-8, -2], [8, 0], [22, -1]].forEach(function (q, i) { o += i % 2 ? wP("M" + (cx + q[0] - 7) + " " + (by + q[1]) + "a7 7 0 0 1 14 0z", "#f0c27a", 1.8) + wL("M" + (cx + q[0] - 3) + " " + (by + q[1] - 3) + "l6 0", "#c9883a", 1.2) : wP("M" + (cx + q[0] - 7) + " " + (by + q[1]) + "q7 -14 14 0z", "#f7d9a0", 1.8) + wC(cx + q[0], by + q[1] - 3, 1.5, "#4caf50", 0); }); }
-  return o;
-}
-function lamp(x) { return wR(x - 2.5, 170, 5, GY - 170, "#2f6b4a", 1.8) + wP("M" + (x - 9) + " 170l4 -16h10l4 16z", "#ffd98a", 2.2) + wP("M" + (x - 11) + " 154h22l-11 -8z", "#2f6b4a", 2); }
-function cat(x, y, c) { return wP("M" + (x + 8) + " " + y + "q14 0 12 -12", "none", 3) + wP("M" + (x - 8) + " " + y + "q-2 -14 8 -16q10 2 8 16z", c || "#f0a04b", 2) + wP("M" + (x - 6) + " " + (y - 14) + "l1 -9 4 5h4l4 -5 1 9q0 8 -7 8t-7 -8z", c || "#f0a04b", 2) + wC(x - 2.5, y - 16, 1.2, WI, 0) + wC(x + 3.5, y - 16, 1.2, WI, 0); }
-function ammanNear() {
-  var o = "";
-  o += shopFront(14, 150, SHOPS[0]);
-  var cols = ["#e0312b", "#ff8a1f", "#ffd23f", "#19a35a", "#1fd1c1", "#2b4fa8", "#7b5cff"];
-  for (var i = 0; i < 7; i++) o += wR(196 + i * 9, GY - 10 - i * 12, 74 - i * 9, 12, cols[i], 2);
-  o += wR(190, 176, 6, GY - 176, "#c9a26b", 1.6) + cat(250, GY - 72, "#f0a04b");
-  o += shopFront(300, 140, SHOPS[1]) + lamp(470);
-  o += shopFront(500, 140, SHOPS[2]);
-  o += wP("M656 " + GY + "v-30h22v30z", "#c08a5a", 2.2) + wC(667, GY - 44, 16, "#3fae5c", 2.2) + wC(660, GY - 52, 5, "#fff", 1.2) + wC(673, GY - 40, 4, "#fff", 1.2) + wC(669, GY - 56, 3.5, "#fff", 1.2);
-  o += shopFront(692, 100, SHOPS[3]);
-  return o;
-}
-function ammanRoad() {
-  var o = wR(-2, GY, WW + 4, 10, "#ead6c0", 0) + wL("M0 " + GY + "H" + WW, WI, 3) + wR(-2, GY + 10, WW + 4, 40, "#4b3f5a", 0) + wL("M0 " + (GY + 10) + "H" + WW, WI, 2.6);
-  for (var x = 0; x < WW; x += 40) o += wL("M" + (x + 4) + " " + (GY + 1) + "v8", "#cdb59a", 1.4);
-  for (x = 10; x < WW; x += 80) o += wR(x, GY + 24, 40, 4, "#fff6d6", 0, 2);
-  return o;
-}
-
-/* ---------- JERASH ---------- */
-function column(x, top, by, w, c, broken) {
-  var o = "";
-  if (broken) top += 20 + (x % 30);
-  o += wR(x - w / 2, top, w, by - top, c, 2.2);
-  o += wL("M" + (x - w / 6) + " " + (top + 6) + "V" + (by - 4) + "M" + (x + w / 6) + " " + (top + 6) + "V" + (by - 4), "rgba(58,36,24,.25)", 1.4);
-  if (!broken) o += wR(x - w / 2 - 4, top - 8, w + 8, 8, c, 2) + wC(x - w / 2 - 2, top - 4, 3, c, 1.6) + wC(x + w / 2 + 2, top - 4, 3, c, 1.6);
-  else o += wP("M" + (x - w / 2) + " " + top + "l4 -5 5 4 4 -6 " + (w - 13) + " 7z", c, 2);
-  return o + wR(x - w / 2 - 3, by - 6, w + 6, 6, c, 2);
-}
-function jerashFar() {
-  var o = wHill(158, [[10, 2, 0.4], [6, 5, 1.2]], "#c9cf8e", "#e6ebb5", 2.4) + wHill(190, [[14, 1, 2.2], [7, 3, 0.7]], "#a9bb6a", "#cbd98e");
-  var r = wRng(3);
-  for (var x = 20; x < 780; x += 26 + r() * 20) { var y = wY(x, 190, [[14, 1, 2.2], [7, 3, 0.7]]) + 12 + r() * 30; o += olive(x, y, 0.55 + r() * 0.2); }
-  return o;
-}
-function jerashMid() {
-  var o = "", c = "#f0c987", by = 254;
-  /* Hadrian's Arch: three arches */
-  o += wR(60, 120, 230, by - 120, c, 2.8) + wR(54, 112, 242, 12, "#f6d9a3", 2.4) + wR(64, 100, 222, 14, c, 2.4);
-  o += wP("M150 " + by + "V178a25 25 0 0 1 50 0V" + by + "z", "#8a5a3b", 2.6) + wP("M84 " + by + "V196a15 15 0 0 1 30 0V" + by + "z", "#8a5a3b", 2.4) + wP("M236 " + by + "V196a15 15 0 0 1 30 0V" + by + "z", "#8a5a3b", 2.4);
-  [74, 124, 226, 276].forEach(function (x) { o += wR(x - 5, 132, 10, by - 132, "#f6d9a3", 1.8) + wR(x - 8, 126, 16, 6, "#f6d9a3", 1.6); });
-  o += wP("M142 160a33 33 0 0 1 66 0", "none", 2) + wP("M80 160a19 19 0 0 1 38 0M232 160a19 19 0 0 1 38 0", "none", 2);
-  o += wR(160, 144, 30, 8, "rgba(58,36,24,.2)", 0);
-  /* Oval Plaza colonnade on a curve */
-  for (var i = 0; i < 12; i++) { var a = i / 11, x = 360 + a * 300, sc = 0.7 + Math.sin(a * Math.PI) * 0.3; o += column(x, by - 100 * sc, by - 6 * (1 - sc), 12 * sc + 4, i % 3 === 1 ? "#f3d49d" : c, i === 7); }
-  o += wL("M352 " + (by - 100 * 0.7 - 10) + "Q510 " + (by - 118) + " 668 " + (by - 100 * 0.7 - 10), WI, 2.2);
-  /* Temple of Artemis on its rise */
-  o += wP("M690 " + by + "l10 -40h80l10 40z", "#e3c38a", 2.4);
-  [708, 728, 748, 768].forEach(function (x) { o += column(x, 100, by - 40, 12, c); });
-  return o;
-}
-function jerashNear() {
-  var o = "", by = GY + 2;
-  [40, 180, 330, 560, 720].forEach(function (x, i) { o += column(x, 96 + (i % 2) * 8, by, 20, i % 2 ? "#f3d49d" : "#f0c987", i === 2); });
-  o += olive(110, by, 1.2) + olive(460, by, 1.1);
-  [[250, 6], [270, 4], [610, 5], [640, 7]].forEach(function (p) { o += wL("M" + p[0] + " " + by + "v-" + (14 + p[1]), "#4c8a3a", 2) + wC(p[0], by - 16 - p[1], 4.5, "#e0312b", 1.6) + wC(p[0], by - 16 - p[1], 1.4, WI, 0); });
-  o += wR(500, by - 18, 36, 18, "#e3c38a", 2.2) + wR(504, by - 26, 28, 8, "#f0c987", 2);
-  return o;
-}
-function jerashRoad() {
-  var o = wR(-2, GY, WW + 4, 40, "#e4cd9e", 0) + wL("M0 " + GY + "H" + WW, WI, 3), r = wRng(9);
-  for (var row = 0; row < 3; row++) for (var x = (row % 2) * 16; x < WW - 20; x += 32) o += wR(x + 2, GY + 3 + row * 12, 28, 10, row % 2 ? "#d8bd88" : "#ead6aa", 1.4, 4);
-  return o;
-}
-
-/* ---------- DEAD SEA ---------- */
-function floater(x, y) { return '<g class="wbob">' + wE(x, y, 22, 5, "rgba(255,255,255,.55)", 0) + wP("M" + (x - 18) + " " + (y - 2) + "q18 -8 34 -2", "none", 9) + wP("M" + (x - 18) + " " + (y - 2) + "q18 -8 34 -2", "none", 0) + wL("M" + (x - 18) + " " + (y - 2) + "q18 -8 34 -2", "#e0312b", 6) + wC(x - 22, y - 7, 6, "#f1c27d", 2) + wL("M" + (x + 14) + " " + (y - 4) + "l8 -8", "#f1c27d", 4) + wR(x - 14, y - 22, 16, 12, "#fff", 1.8) + wL("M" + (x - 11) + " " + (y - 17) + "h10M" + (x - 11) + " " + (y - 14) + "h8", "#888", 1) + '</g>'; }
-function deadFar() { return wHill(150, [[12, 1, 1.4], [8, 3, 0.4], [4, 7, 2]], "#c5a3d6", "#e7d2f0", 2.4) + wHill(176, [[8, 2, 0.2], [5, 5, 1.1]], "#b08ac6", "#d7bde6"); }
-function deadMid() {
-  var o = wR(-2, 196, WW + 4, 80, "#7fd6de", 0) + wL("M0 196H" + WW, WI, 2.6), r = wRng(21);
-  for (var i = 0; i < 26; i++) { var x = 14 + r() * 770, y = 204 + r() * 50; o += wL("M" + r1(x) + " " + r1(y) + "h" + r1(8 + r() * 14), "#e8fbff", 2, ' opacity=".8"'); }
-  [[120, 214], [420, 230], [660, 212]].forEach(function (p) { o += floater(p[0], p[1]); });
-  [[260, 1], [560, 0.8]].forEach(function (p) { var x = p[0], s = p[1]; o += wP("M" + (x - 26 * s) + " 236q4 -26 " + 26 * s + " -30q" + 22 * s + " 4 " + 26 * s + " 30z", "#f7f3ea", 2.2) + wP("M" + (x - 10 * s) + " 210q10 -16 " + 20 * s + " 0z", "#ffffff", 2); });
-  return o;
-}
-function deadNear() {
-  var o = "";
-  o += wP("M20 " + GY + "q10 -40 40 -46q30 4 36 46z", "#efe8dc", 2.4) + wP("M40 " + (GY - 40) + "l6 -10 6 8 8 -6 4 10", "#fff", 1.8);
-  [[170, "#e0312b"], [430, "#ffd23f"], [690, "#1fd1c1"]].forEach(function (u) { var x = u[0]; o += wL("M" + x + " " + GY + "V" + (GY - 70), WI, 3) + wP("M" + (x - 42) + " " + (GY - 66) + "Q" + x + " " + (GY - 104) + " " + (x + 42) + " " + (GY - 66) + "Z", "#e2b86a", 2.4); for (var k = -36; k <= 36; k += 9) o += wL("M" + (x + k) + " " + (GY - 66) + "l-2 8", "#c9934a", 2); o += wR(x - 30, GY - 14, 60, 8, u[1], 2, 3); });
-  /* ibex on a rock */
-  o += wP("M540 " + GY + "q6 -56 40 -60q34 6 40 60z", "#d4a483", 2.6);
-  var ix = 578, iy = GY - 60;
-  o += wP("M" + (ix - 16) + " " + iy + "v-18q0 -8 10 -8h18q8 0 8 8v18", "#c9a26b", 2.4) + wL("M" + (ix - 12) + " " + iy + "v10M" + (ix - 6) + " " + iy + "v10M" + (ix + 12) + " " + iy + "v10M" + (ix + 16) + " " + iy + "v10", WI, 3);
-  o += wP("M" + (ix + 14) + " " + (iy - 24) + "q0 -12 10 -12q8 2 6 12l-6 6z", "#c9a26b", 2.2) + wL("M" + (ix + 22) + " " + (iy - 36) + "q-8 -20 -24 -18", WI, 4) + wL("M" + (ix + 22) + " " + (iy - 36) + "q-8 -20 -24 -18", "#a0673d", 2);
-  o += wP("M300 " + GY + "v-26q0 -8 8 -8h20q8 0 8 8v26z", "#8a5a3b", 2.4) + wE(318, GY - 34, 14, 4, "#6a4128", 2);
-  return o;
-}
-function deadRoad() {
-  var o = wR(-2, GY, WW + 4, 40, "#f4efe6", 0) + wL("M0 " + GY + "H" + WW, WI, 3), r = wRng(4);
-  for (var i = 0; i < 34; i++) { var x = 8 + r() * 780, y = GY + 6 + r() * 28, s = 3 + r() * 5; o += wP("M" + r1(x) + " " + r1(y) + "l" + r1(s) + " " + r1(-s) + "l" + r1(s) + " " + r1(s) + "l" + r1(-s) + " " + r1(s * 0.6) + "z", "#ffffff", 1.2); }
-  return o;
-}
-
-/* ---------- AQABA ---------- */
-function aqabaFar() {
-  var o = "", d = "M0 312", x;
-  for (x = 0; x <= WW; x += 20) d += " L" + x + " " + r1(wY(x, 150, [[18, 2, 0.5], [10, 5, 1.3], [6, 11, 0.2]]));
-  o += wP(d + " L" + WW + " 312Z", "#e7978a", 0);
-  var q = ""; for (x = 0; x <= WW; x += 20) q += (x ? " L" : "M") + x + " " + r1(wY(x, 150, [[18, 2, 0.5], [10, 5, 1.3], [6, 11, 0.2]]));
-  o += wL(q, WI, 2.6);
-  for (x = 30; x < 780; x += 46) o += wL("M" + x + " " + r1(wY(x, 150, [[18, 2, 0.5], [10, 5, 1.3], [6, 11, 0.2]]) + 6) + "l-10 40", "#c9766a", 2.4);
-  return o;
-}
-function boat(x, y, c) { return wP("M" + (x - 30) + " " + y + "h60l-10 14h-40z", c, 2.4) + wR(x - 14, y - 14, 26, 14, "#fff", 2) + wR(x - 10, y - 10, 6, 5, "#7fc8e8", 1.2) + wR(x + 1, y - 10, 6, 5, "#7fc8e8", 1.2); }
-function aqabaMid() {
-  var o = wR(-2, 190, WW + 4, 90, "#1fb5c9", 0) + wL("M0 190H" + WW, WI, 2.6), r = wRng(8);
-  for (var i = 0; i < 22; i++) o += wL("M" + r1(10 + r() * 770) + " " + r1(198 + r() * 50) + "h" + r1(10 + r() * 12), "#bff4fb", 2, ' opacity=".8"');
-  o += wL("M60 190V60", WI, 4) + wL("M60 190V60", "#ddd", 2) + wFlag(62, 62, 64);
-  o += wP("M520 236v-40l8 -4v-8h10v6h20v-6h10v6h20v-6h10v8l8 4v40z", "#d8b98a", 2.4) + wP("M560 236v-24a12 12 0 0 1 24 0v24z", "#6a4128", 2.2);
-  o += boat(320, 212, "#ffd23f");
-  return o;
-}
-function coral(x, y, c, s) { return wP("M" + x + " " + y + "c-" + 8 * s + " -" + 8 * s + " -" + 10 * s + " -" + 20 * s + " -" + 4 * s + " -" + 22 * s + "M" + x + " " + y + "c" + 2 * s + " -" + 12 * s + " " + 8 * s + " -" + 16 * s + " " + 6 * s + " -" + 26 * s + "M" + x + " " + y + "c" + 10 * s + " -" + 4 * s + " " + 14 * s + " -" + 12 * s + " " + 16 * s + " -" + 18 * s, "none", 7 * s) + wL("M" + x + " " + y + "c-" + 8 * s + " -" + 8 * s + " -" + 10 * s + " -" + 20 * s + " -" + 4 * s + " -" + 22 * s + "M" + x + " " + y + "c" + 2 * s + " -" + 12 * s + " " + 8 * s + " -" + 16 * s + " " + 6 * s + " -" + 26 * s + "M" + x + " " + y + "c" + 10 * s + " -" + 4 * s + " " + 14 * s + " -" + 12 * s + " " + 16 * s + " -" + 18 * s, c, 4 * s); }
-function aqabaNear() {
-  var o = "";
-  o += palm(90, GY, 120, 14) + palm(330, GY, 100, -10) + palm(610, GY, 130, 12);
-  [[200, "#ff3d8b"], [470, "#ff8a1f"], [720, "#7b5cff"]].forEach(function (u) { var x = u[0]; o += wL("M" + x + " " + GY + "V" + (GY - 64), WI, 3) + wP("M" + (x - 38) + " " + (GY - 60) + "Q" + x + " " + (GY - 98) + " " + (x + 38) + " " + (GY - 60) + "Z", u[1], 2.4) + wP("M" + (x - 13) + " " + (GY - 60) + "Q" + x + " " + (GY - 96) + " " + (x + 13) + " " + (GY - 60) + "Z", "#fff", 1.8); });
-  return o;
-}
-function aqabaRoad() {
-  var o = wR(-2, GY, WW + 4, 9, "#c08a5a", 0) + wL("M0 " + GY + "H" + WW + "M0 " + (GY + 9) + "H" + WW, WI, 2.4);
-  for (var x = 0; x < WW; x += 20) o += wL("M" + x + " " + GY + "v9", "#8a5a3b", 1.6);
-  o += wR(-2, GY + 9, WW + 4, 40, "#1595b0", 0);
-  var r = wRng(13), cs = ["#ff7a8a", "#ffb347", "#c77dff", "#ff5fa2", "#ffd23f"];
-  for (var i = 0; i < 14; i++) o += coral(20 + i * 56 + r() * 12, 304, cs[i % cs.length], 0.6 + r() * 0.35);
-  for (i = 0; i < 10; i++) o += wC(10 + r() * 780, GY + 14 + r() * 18, 1.6 + r() * 1.5, "rgba(255,255,255,.7)", 0);
-  return o;
-}
-
-/* ---------- WADI RUM ---------- */
-function jebel(x0, w, top, c, r) {
-  var n = 3 + Math.floor(r() * 3), bw = w / n, d = "M" + x0 + " 312L" + r1(x0 + bw * 0.12) + " " + r1(top + 70), pts = [], i;
-  for (i = 0; i <= n; i++) pts.push([x0 + bw * 0.12 + i * (w - bw * 0.24) / n, top + 26 + r() * 30 + (i === 0 || i === n ? 40 : 0)]);
-  for (i = 1; i < pts.length; i++) { var cx = (pts[i - 1][0] + pts[i][0]) / 2, cy = Math.min(pts[i - 1][1], pts[i][1]) - 34 - r() * 22; d += "L" + r1(pts[i - 1][0]) + " " + r1(pts[i - 1][1]) + "Q" + r1(cx) + " " + r1(cy) + " " + r1(pts[i][0]) + " " + r1(pts[i][1]); }
-  d += "L" + r1(x0 + w) + " 312Z";
-  var sh = shadeHex(c, -0.2), hi = shadeHex(c, 0.25), o = wP(d, c, 2.8);
-  for (var x = x0 + bw * 0.4; x < x0 + w - bw * 0.3; x += 11 + r() * 8) { var y = top + 64 + r() * 40, L = 40 + r() * 110; o += wL("M" + r1(x) + " " + r1(y) + "q" + r1(-3 + r() * 6) + " " + r1(L / 2) + " 0 " + r1(L), r() < 0.25 ? hi : sh, 2 + r() * 1.5, ' opacity=".85"'); }
-  o += wL("M" + r1(x0 + w - bw * 0.25) + " " + (top + 90) + "q-6 80 0 180", sh, 9, ' opacity=".5"');
-  return o;
-}
-function rumFar() {
-  var r = wRng(31), o = "";
-  o += wHill(170, [[12, 2, 0.3], [6, 5, 1.1]], "#f3c4a6", "#fbe0cc", 2.2);
-  o += jebel(10, 260, 46, "#e8946f", r) + jebel(330, 180, 80, "#eea283", r) + jebel(536, 250, 36, "#e8946f", r);
-  return o;
-}
-function tent(x, by) {
-  var o = wP("M" + x + " " + by + "V" + (by - 40) + "L" + (x + 30) + " " + (by - 54) + "L" + (x + 60) + " " + (by - 44) + "L" + (x + 90) + " " + (by - 56) + "L" + (x + 120) + " " + (by - 44) + "L" + (x + 150) + " " + (by - 52) + "V" + by + "z", "#2b2220", 2.6);
-  for (var k = 0; k < 9; k++) o += wP("M" + (x + 8 + k * 15) + " " + (by - 36) + "l7 -8 7 8z", k % 2 ? "#e0312b" : "#f4f1ea", 1.2);
-  o += wR(x + 8, by - 28, 134, 28, "#3a2c28", 2) + wR(x + 54, by - 26, 40, 26, "#c0392b", 1.8);
-  for (k = 0; k < 4; k++) o += wL("M" + (x + 58 + k * 10) + " " + (by - 22) + "v18", "#ffd23f", 1.4);
-  return o;
-}
-function rumMid() {
-  var o = "";
-  o += wP("M40 254C40 160 70 110 140 104C220 98 260 150 262 254H208C206 214 190 186 152 186C116 186 98 214 96 254Z", "#e07a52", 2.8);
-  o += wP("M60 250C62 180 84 132 132 120", "none", 0) + wL("M58 240C60 180 82 134 136 120", "#f2a07a", 4, ' opacity=".8"');
-  o += wL("M90 150q20 -6 40 0M160 132q20 4 40 18", "#b85a3a", 2);
-  o += wP("M420 254c-4 -30 -16 -40 -12 -60c-30 -6 -40 -30 -20 -46c20 -14 70 -14 90 0c20 16 10 40 -20 46c4 20 -8 30 -12 60z", "#e8865a", 2.6);
-  o += tent(600, 254) + wP("M560 254l8 -14 8 14z", "#ff8a1f", 1.8) + '<g class="wsmoke">' + wC(568, 228, 6, "rgba(255,255,255,.7)", 0) + wC(572, 212, 8, "rgba(255,255,255,.5)", 0) + '</g>';
-  return o;
-}
-function rumNear() {
-  var o = wHill(232, [[10, 2, 1.1], [6, 3, 0.4]], "#f08a52", "#ffb27a"), r = wRng(17);
-  for (var i = 0; i < 7; i++) { var x = 40 + i * 110 + r() * 30; o += shrub(x, wY(x, 232, [[10, 2, 1.1], [6, 3, 0.4]]) + 8, i % 2 ? "#a7a55a" : "#8f9a4c"); }
-  var cx = 300, cy = 236;
-  o += wP("M" + (cx - 30) + " " + cy + "q0 -20 20 -22q8 -14 22 -4q12 0 18 14q8 4 6 12z", "#d9a96a", 2.4) + wP("M" + (cx + 32) + " " + (cy - 6) + "q8 -26 0 -36q10 -6 16 2l-4 8q-4 10 -4 26z", "#d9a96a", 2.2) + wC(cx + 43, cy - 38, 1.6, WI, 0) + wL("M" + (cx - 16) + " " + (cy - 22) + "h26", "#e0312b", 3);
-  return o;
-}
-function rumRoad() {
-  var o = wR(-2, GY, WW + 4, 40, "#e8703a", 0) + wL("M0 " + GY + "H" + WW, WI, 3), r = wRng(6);
-  for (var i = 0; i < 26; i++) { var x = r() * 760, y = GY + 8 + r() * 26; o += wL("M" + r1(x) + " " + r1(y) + "q10 -4 20 0", "#c95a2a", 2); }
-  return o;
-}
-
-/* ---------- WADI RUM BY NIGHT ---------- */
-function starsFar() { var r = wRng(41), o = ""; o += jebel(10, 290, 70, "#3a2a5e", r) + jebel(360, 160, 96, "#40306a", r) + jebel(560, 226, 60, "#3a2a5e", r); return o.replace(/stroke="#3a2418"/g, 'stroke="#15102a"'); }
-function bubbleTent(x, by, s) { return wP("M" + (x - 26 * s) + " " + by + "a" + 26 * s + " " + 26 * s + " 0 0 1 " + 52 * s + " 0z", "#ffe7a8", 2.4) + wP("M" + (x - 26 * s) + " " + by + "a" + 26 * s + " " + 26 * s + " 0 0 1 " + 52 * s + " 0", "none", 0) + wL("M" + (x - 18 * s) + " " + (by - 18 * s) + "q8 -8 18 -8", "#fff", 2.4, ' opacity=".9"') + wR(x - 6 * s, by - 16 * s, 12 * s, 16 * s, "#ffb84a", 1.8); }
-function starsMid() {
-  var o = tent(80, 254).replace(/#2b2220/, "#1c1530") + wP("M250 254l10 -16 10 16z", "#ff8a1f", 1.8);
-  o += '<g class="wfire">' + wP("M252 250q8 -26 8 -34q8 12 8 34z", "#ffd23f", 0) + wP("M256 250q4 -14 4 -20q6 8 4 20z", "#fff3c4", 0) + '</g>' + wE(260, 254, 40, 6, "rgba(255,190,90,.35)", 0);
-  o += bubbleTent(420, 254, 1.1) + bubbleTent(500, 254, 0.9) + bubbleTent(570, 254, 1);
-  var d = "M380 200"; for (var i = 1; i <= 10; i++) d += " Q" + (380 + i * 24 - 12) + " " + (210 + (i % 2) * 4) + " " + (380 + i * 24) + " 200";
-  o += wL(d, "#15102a", 1.4);
-  for (i = 0; i < 10; i++) o += wC(392 + i * 24, 207, 2.6, i % 3 ? "#ffd98a" : "#ff9ad5", 0, ' class="wtw" style="animation-delay:' + (i * 0.3) + 's"');
-  return o.replace(/stroke="#3a2418"/g, 'stroke="#15102a"');
-}
-function starsNear() {
-  var o = wHill(248, [[7, 2, 0.7], [4, 3, 2.2]], "#2b2350", "#7d6fc8");
-  o += wL("M620 230l-12 30M620 230l12 30M620 230v30", "#c9c3e8", 2.4) + wP("M600 214l40 -16 4 8 -40 16z", "#4a3f80", 2.2) + wC(642, 202, 5, "#9fd8ff", 1.6);
-  o += wP("M180 238q4 -10 14 -10h14l8 -8 2 10q6 4 2 8z", "#c46a2a", 2) + wC(212, 226, 1.6, "#ffe36a", 0) + wP("M180 236q-14 -2 -20 -14q10 0 20 8", "#c46a2a", 2);
-  return o.replace(/stroke="#3a2418"/g, 'stroke="#15102a"');
-}
-function starsRoad() { return (wR(-2, GY, WW + 4, 40, "#221c40", 0) + wL("M0 " + GY + "H" + WW, "#15102a", 3) + wL("M0 " + (GY + 4) + "H" + WW, "#5e52a0", 2, ' opacity=".6"')); }
-
-/* ---------- PETRA ---------- */
-function petraFar() {
-  var o = "", wv = [[16, 1, 0.9], [9, 3, 2.4], [5, 6, 0.4]];
-  o += wHill(120, wv, "#e9a08a", "#f7c3b0", 2.4);
-  ["#d9826e", "#f0b29a", "#c97a72", "#e9a08a", "#d9826e"].forEach(function (c, i) { var b = 140 + i * 22, q = "M0 312"; for (var x = 0; x <= WW; x += 8) q += " L" + x + " " + r1(wY(x, b, wv) + Math.sin(x / 37 + i) * 4); o += wP(q + " L" + WW + " 312Z", c, 0); });
-  return o;
-}
-function tholos(cx, y, w, h, c) {
-  var o = wR(cx - w / 2, y, w, h, c, 2.2);
-  for (var i = 0; i < 4; i++) o += wR(cx - w / 2 + 4 + i * (w - 12) / 3, y + 3, 4, h - 6, "rgba(58,36,24,.15)", 0);
-  return o + wP("M" + (cx - w / 2 - 3) + " " + y + "Q" + cx + " " + (y - h * 0.6) + " " + (cx + w / 2 + 3) + " " + y + "Z", c, 2.2) + wR(cx - 4, y - h * 0.5 - 12, 8, 10, c, 1.8) + wE(cx, y - h * 0.5 - 15, 6, 5, c, 1.8);
-}
-function treasury(cx, by) {
-  var c = "#f2a48c", s = "#d9826e", o = "";
-  o += wP("M" + (cx - 150) + " " + by + "V60Q" + (cx - 140) + " 10 " + (cx - 80) + " 16Q" + cx + " -4 " + (cx + 90) + " 14Q" + (cx + 150) + " 16 " + (cx + 152) + " 70V" + by + "Z", "#e58f78", 2.8);
-  o += wR(cx - 96, 30, 192, by - 30, s, 2.4);
-  /* upper order */
-  o += tholos(cx, 70, 46, 46, c);
-  o += wR(cx - 90, 82, 40, 34, c, 2.2) + wR(cx + 50, 82, 40, 34, c, 2.2) + wP("M" + (cx - 90) + " 82h40v-16z", c, 2.2) + wP("M" + (cx + 90) + " 82h-40v-16z", c, 2.2);
-  [-84, -64, 58, 78].forEach(function (d) { o += wR(cx + d, 88, 6, 26, "rgba(58,36,24,.18)", 0); });
-  o += wR(cx - 96, 116, 192, 10, c, 2.2);
-  /* pediment + entablature */
-  o += wP("M" + (cx - 52) + " 140L" + cx + " 120L" + (cx + 52) + " 140Z", c, 2.2) + wR(cx - 96, 140, 192, 14, c, 2.2);
-  for (var k = 0; k < 12; k++) o += wC(cx - 86 + k * 15.6, 147, 2.2, s, 0);
-  /* six columns and the door */
-  [-84, -60, -30, 22, 52, 76].forEach(function (d) { o += wR(cx + d, 162, 12, by - 170, c, 2) + wR(cx + d - 3, 154, 18, 8, c, 1.8); });
-  o += wP("M" + (cx - 12) + " " + (by - 8) + "V186h24V" + (by - 8) + "z", "#4a1e22", 2.4);
-  o += wR(cx - 100, by - 8, 200, 8, c, 2.2);
-  return o;
-}
-function monastery(cx, by) {
-  var c = "#ecb38c", o = wP("M" + (cx - 130) + " " + by + "V80Q" + (cx - 120) + " 36 " + (cx - 60) + " 40Q" + cx + " 24 " + (cx + 70) + " 38Q" + (cx + 130) + " 40 " + (cx + 130) + " 90V" + by + "Z", "#dd9a74", 2.8);
-  o += wR(cx - 90, 62, 180, by - 62, c, 2.4) + tholos(cx, 92, 50, 40, c);
-  o += wP("M" + (cx - 90) + " 100h50v-16zM" + (cx + 90) + " 100h-50v-16z", c, 2.2) + wR(cx - 90, 132, 180, 10, c, 2.2);
-  [-80, -50, 40, 70].forEach(function (d) { o += wR(cx + d, 148, 10, by - 150, "rgba(58,36,24,.16)", 0); });
-  o += wP("M" + (cx - 14) + " " + by + "V172h28V" + by + "z", "#4a1e22", 2.4);
-  return o;
-}
-function petraMid() { return treasury(200, 254) + monastery(590, 254); }
-function petraNear() {
-  var o = "";
-  o += wP("M0 " + (GY + 2) + "V80Q20 60 30 90L44 " + (GY + 2) + "Z", "#c46a5e", 2.6) + wP("M800 " + (GY + 2) + "V70Q780 56 768 92L752 " + (GY + 2) + "Z", "#c46a5e", 2.6);
-  o += wL("M10 120q10 6 22 2M6 170q12 6 26 0", "#e8957f", 3) + wL("M790 120q-10 6 -22 2M794 180q-12 6 -26 0", "#e8957f", 3);
-  o += wR(300, GY - 46, 90, 46, "#c08a5a", 2.4) + wP("M292 " + (GY - 46) + "h106l-8 -16h-90z", "#e0312b", 2.2);
-  [["#e0312b", "#ffd23f", "#1fd1c1"], ["#2b4fa8", "#ff8a1f", "#fff6ea"], ["#7b5cff", "#ff3d8b", "#ffd23f"], ["#19a35a", "#f4f1ea", "#e0312b"]].forEach(function (b, i) {
-    var x = 314 + i * 18, y = GY - 46;
-    o += wR(x, y - 30, 12, 30, "#f4f1ea", 1.8, 3) + wR(x + 1.5, y - 10, 9, 8, b[0], 0) + wR(x + 1.5, y - 18, 9, 8, b[1], 0) + wR(x + 1.5, y - 26, 9, 8, b[2], 0) + wR(x + 3, y - 36, 6, 6, "#8a5a3b", 1.4);
-  });
-  var dx = 560, dy = GY;
-  o += wP("M" + (dx - 22) + " " + (dy - 16) + "q0 -14 14 -14h22q10 0 10 12v6z", "#9a8a80", 2.2) + wL("M" + (dx - 16) + " " + (dy - 12) + "v12M" + (dx - 8) + " " + (dy - 12) + "v12M" + (dx + 12) + " " + (dy - 12) + "v12M" + (dx + 18) + " " + (dy - 12) + "v12", WI, 3);
-  o += wP("M" + (dx + 18) + " " + (dy - 26) + "l8 -14 4 2 -2 10 10 6 -4 8z", "#9a8a80", 2.2) + wP("M" + (dx + 22) + " " + (dy - 40) + "l-2 -10 4 8M" + (dx + 26) + " " + (dy - 40) + "l2 -10 0 10", "none", 2) + wR(dx - 14, dy - 32, 24, 6, "#e0312b", 1.6);
-  return o;
-}
-function petraRoad() {
-  var o = wR(-2, GY, WW + 4, 40, "#efc0a6", 0) + wL("M0 " + GY + "H" + WW, WI, 3), r = wRng(12);
-  for (var i = 0; i < 30; i++) o += wE(r() * 790 + 5, GY + 8 + r() * 26, 2 + r() * 4, 1.5 + r() * 2, "#d99a82", 1.2);
-  return o;
-}
-function petraNightNear() {
-  var o = "";
-  for (var row = 0; row < 3; row++) for (var x = 20 + row * 14; x < 790; x += 30) { var y = GY - 4 - row * 4; o += wR(x - 5, y - 10, 10, 11, "#ffe2a8", 1.4) + wE(x, y - 7, 3, 3.5, "#ffb84a", 0, ' class="wcand" style="animation-delay:' + ((x * 7 + row * 13) % 17) / 10 + 's"'); }
-  return o;
-}
-
-/* ---------- actors that move across a scene ---------- */
-function taxiSVG(c) { return '<svg viewBox="0 0 120 56" width="120" height="56">' + wP("M8 40v-12q0-6 6-7l14-2 12-12h40l14 13 14 3q6 1 6 7v10z", c || "#ffd23f", 2.8) + wP("M44 18l8-9h24l10 10z", "#bfe6f5", 2.2) + wR(54, 2, 18, 7, "#fff", 2, 2) + wTx(63, 8, "تاكْسي", 6, WI) + wR(8, 26, 106, 4, "#2b2234", 0) + '<g class="wwheel">' + wC(32, 42, 10, "#2b2234", 2.6) + wC(32, 42, 4, "#ccc", 1.6) + wL("M32 34v16", "#888", 1.4) + '</g><g class="wwheel">' + wC(92, 42, 10, "#2b2234", 2.6) + wC(92, 42, 4, "#ccc", 1.6) + wL("M92 34v16", "#888", 1.4) + '</g>' + wC(112, 30, 3, "#fff6a8", 1.4) + '</svg>'; }
-function busSVG() { return '<svg viewBox="0 0 150 64" width="150" height="64">' + wP("M6 50V12q0-6 6-6h118q10 0 14 12l2 32z", "#f4f1ea", 2.8) + wR(6, 30, 140, 5, "#1f8a4c", 0) + [14, 38, 62, 86, 110].map(function (x) { return wR(x, 12, 20, 14, "#9fd0ec", 2, 2); }).join("") + wP("M134 12h6q4 0 6 10v6h-12z", "#9fd0ec", 2) + '<g class="wwheel">' + wC(34, 52, 10, "#2b2234", 2.6) + wC(34, 52, 4, "#ccc", 1.6) + '</g><g class="wwheel">' + wC(118, 52, 10, "#2b2234", 2.6) + wC(118, 52, 4, "#ccc", 1.6) + '</g></svg>'; }
-function birdsSVG(c) { return '<svg viewBox="0 0 90 40" width="90" height="40">' + [[10, 20], [34, 10], [58, 24], [76, 12]].map(function (p, i) { return '<g class="wflap" style="animation-delay:' + i * 0.12 + 's">' + wL("M" + (p[0] - 8) + " " + p[1] + "q4 -6 8 0q4 -6 8 0", c || WI, 2.6) + '</g>'; }).join("") + '</svg>'; }
-function chariotSVG() { return '<svg viewBox="0 0 150 70" width="150" height="70">' + wP("M18 46q-6 -18 10 -26h24q10 -12 20 -6l-6 10 4 6q-2 6 -10 6l-6 10z", "#f4f1ea", 2.4) + wL("M24 46l-8 18M34 46l4 18M52 46l8 18M60 44l-4 20", WI, 3.4) + wL("M66 28l40 12", WI, 2.4) + wP("M96 30h30v16h-30z", "#c0392b", 2.4) + wP("M104 30v-18h10v18", "#f1c27d", 2.2) + wC(109, 8, 6, "#f1c27d", 2) + wP("M102 4q7 -8 14 0z", "#d9a441", 1.8) + '<g class="wwheel">' + wC(112, 52, 13, "#8a5a3b", 2.6) + wL("M99 52h26M112 39v26", WI, 1.8) + '</g></svg>'; }
-function fishSVG() { var o = '<svg viewBox="0 0 120 40" width="120" height="40">'; [[14, 14, "#ffd23f"], [44, 26, "#ff8a1f"], [70, 12, "#1fd1c1"], [96, 24, "#ff3d8b"]].forEach(function (f) { o += wP("M" + (f[0] - 10) + " " + f[1] + "q10 -9 20 0q-10 9 -20 0z", f[2], 1.8) + wP("M" + (f[0] - 10) + " " + f[1] + "l-6 -5v10z", f[2], 1.6) + wC(f[0] + 5, f[1] - 1, 1.2, WI, 0); }); return o + '</svg>'; }
-function turtleSVG() { return '<svg viewBox="0 0 70 40" width="70" height="40">' + wP("M18 28l-10 6M50 28l10 6M18 14l-10 -6M50 14l12 -4", "none", 5) + wL("M18 28l-10 6M50 28l10 6M18 14l-10 -6M50 14l12 -4", "#8fd07f", 3) + wE(34, 21, 18, 12, "#3a9a5a", 2.4) + wP("M26 21l8 -7 8 7 -8 7z", "#2c7a46", 1.4) + wE(56, 20, 6, 5, "#8fd07f", 2) + wC(58, 18, 1.2, WI, 0) + '</svg>'; }
-function sailSVG() { return '<svg viewBox="0 0 80 70" width="80" height="70">' + wP("M10 54h60l-8 10h-44z", "#f4f1ea", 2.4) + wL("M40 54V6", WI, 2.4) + wP("M42 8l26 42h-26z", "#ff3d8b", 2.2) + wP("M38 14l-22 36h22z", "#fff6ea", 2.2) + '</svg>'; }
-function camelSVG() {
-  var leg = function (x, cls) { return '<g class="' + cls + '">' + wL("M" + x + " 44v22", WI, 5) + wL("M" + x + " 44v22", "#d9a96a", 2.6) + '</g>'; };
-  return '<svg viewBox="0 0 90 72" width="90" height="72">' + leg(22, "wlegA") + leg(30, "wlegB") + leg(54, "wlegA") + leg(62, "wlegB") + wP("M14 46q-4 -20 14 -22q6 -14 18 -6q10 -10 22 4q8 4 6 24z", "#d9a96a", 2.6) + wP("M70 34q10 -20 6 -30q10 -4 14 4l-4 6q-4 8 -8 24z", "#d9a96a", 2.4) + wC(83, 7, 1.4, WI, 0) + wR(28, 22, 30, 8, "#e0312b", 2, 3) + wP("M32 22v-14q0 -4 6 -4h4q6 0 6 4v14", "#f4f1ea", 2) + wC(42, 0, 5, "#a8683c", 1.8) + wP("M36 -2q6 -6 12 0v4h-12z", "url(#wck)", 1.4) + '</svg>';
-}
-function jeepSVG() { return '<svg viewBox="0 0 130 64" width="130" height="64">' + wP("M6 48v-16q0-4 4-4h40l10 -16h30l10 16h18q6 0 6 6v14z", "#f4f1ea", 2.8) + wP("M62 14l-8 14h34l-6 -14z", "#bfe6f5", 2) + wR(10, 32, 40, 4, "#c0392b", 0) + wC(24, 22, 6, "#f1c27d", 2) + wC(40, 20, 6, "#a8683c", 2) + wP("M18 18q6 -8 12 0zM34 16q6 -8 12 0z", "#e0312b", 1.6) + '<g class="wwheel">' + wC(30, 50, 11, "#2b2234", 2.6) + wC(30, 50, 4, "#ccc", 1.4) + wL("M30 41v18", "#777", 1.2) + '</g><g class="wwheel">' + wC(102, 50, 11, "#2b2234", 2.6) + wC(102, 50, 4, "#ccc", 1.4) + wL("M102 41v18", "#777", 1.2) + '</g></svg>'; }
-function dustSVG() { return '<svg viewBox="0 0 60 40" width="60" height="40" class="wdust">' + wC(46, 26, 10, "rgba(255,200,160,.8)", 0) + wC(30, 22, 12, "rgba(255,200,160,.6)", 0) + wC(12, 26, 9, "rgba(255,200,160,.4)", 0) + '</svg>'; }
-function carriageSVG() { return '<svg viewBox="0 0 150 70" width="150" height="70">' + wP("M96 46q-4 -18 10 -24h20q10 -12 18 -4l-4 10q-4 6 -10 6l-6 12z", "#5a3825", 2.4) + wL("M104 46l-4 18M114 46l2 18M126 44l4 20M134 44l-2 20", WI, 3.2) + wL("M60 34l40 4", WI, 2.4) + wP("M14 22h50v22h-50z", "#e0312b", 2.4) + wP("M10 22q30 -20 58 0z", "#ffd23f", 2.2) + wC(36, 16, 6, "#f1c27d", 2) + '<g class="wwheel">' + wC(26, 50, 12, "#8a5a3b", 2.4) + wL("M14 50h24M26 38v24", WI, 1.6) + '</g><g class="wwheel">' + wC(54, 52, 10, "#8a5a3b", 2.4) + wL("M44 52h20M54 42v20", WI, 1.6) + '</g></svg>'; }
-function shootSVG() { return '<svg viewBox="0 0 120 60" width="120" height="60" class="wshoot">' + '<path d="M4 4L110 54" stroke="url(#wsh)" stroke-width="3" stroke-linecap="round"/>' + wC(110, 54, 3, "#fff", 0) + '</svg>'; }
-function finchSVG() { return '<svg viewBox="0 0 40 30" width="40" height="30">' + '<g class="wflap">' + wP("M16 14q-10 -12 -16 -8q6 8 16 12z", "#e86a8e", 1.8) + '</g>' + wE(20, 16, 10, 7, "#ef7fa0", 2) + wP("M29 14l7 2 -7 2z", "#d9a441", 1.4) + wC(25, 14, 1.4, WI, 0) + '</svg>'; }
-
-/* ---------- places ---------- */
+/* ---------- the places ---------- */
 var PL = {
-  amman: { n: "Amman", ar: "عَمّان", ic: "home", sky: "linear-gradient(180deg,#6f86ef 0%,#b98ae0 38%,#ff9fa0 66%,#ffd3a0 100%)", sun: "sun", tint: "#fff3ee", bg: "#d6a9c4",
-    L: [ammanFar, ammanMid, ammanNear, ammanRoad], A: [[taxiSVG(), "ltr", 9, 0, 0.03], [busSVG(), "rtl", 13, 3, 0.07], [birdsSVG("#5b3d6e"), "ltr", 24, 2, 0.7]],
-    say: "Amman is built on hills, so streets climb and houses stack like boxes. Downtown has the Roman theatre, the Citadel above it, and sweet shops everywhere.",
-    words: [["عَمّان", "Amman"], ["تاكْسي", "taxi"], ["كْنافِة", "knafeh"], ["فَلافِل", "falafel"], ["قَهْوِة", "coffee"], ["المُدَرَّج", "the (Roman) theatre"], ["جَبَل القَلْعَة", "Citadel Hill"], ["بَسِّة", "cat"], ["عَلَم", "flag"]] },
-  jerash: { n: "Jerash", ar: "جَرَش", ic: "flag", sky: "linear-gradient(180deg,#ffb35c 0%,#ffd88f 45%,#fff1cf 100%)", sun: "sun", tint: "#fdf6e4", bg: "#a9bb6a",
-    L: [jerashFar, jerashMid, jerashNear, jerashRoad], A: [[chariotSVG(), "ltr", 8, 1, 0.03], [birdsSVG("#6a4128"), "rtl", 26, 4, 0.72]],
-    say: "Jerash is one of the best-kept Roman cities anywhere: Hadrian's Arch, the oval plaza and a long street of columns among olive groves.",
-    words: [["جَرَش", "Jerash"], ["قَوْس", "arch"], ["عَواميد", "columns"], ["زيتون", "olives"], ["حْصان", "horse"], ["شارِع", "street"], ["حِجارَة", "stones"], ["قَديم", "old"]] },
-  deadsea: { n: "Dead Sea", ar: "البَحِر المَيِّت", ic: "drop", sky: "linear-gradient(180deg,#a99ae6 0%,#e8b6d2 50%,#ffe1bd 100%)", sun: "sun", tint: "#f2f1fb", bg: "#b08ac6",
-    L: [deadFar, deadMid, deadNear, deadRoad], A: [[birdsSVG("#6a4f80"), "ltr", 30, 0, 0.75]],
-    say: "The lowest place on land. The water is so salty that you float without trying, and people cover themselves in its mud.",
-    words: [["البَحِر المَيِّت", "the Dead Sea"], ["مِلِح", "salt"], ["طين", "mud"], ["بِعوم", "he floats"], ["مَيِّة", "water"], ["وَعِل", "ibex"], ["شَمْسِيِّة", "umbrella"], ["شوب", "hot (weather)"]] },
-  aqaba: { n: "Aqaba", ar: "العَقَبَة", ic: "sun", sky: "linear-gradient(180deg,#3fb6f0 0%,#8fd9ff 55%,#d9f6ff 100%)", sun: "sun", tint: "#ecfbfa", bg: "#e7978a",
-    L: [aqabaFar, aqabaMid, aqabaNear, aqabaRoad], A: [[fishSVG(), "ltr", 12, 0, -0.02], [turtleSVG(), "rtl", 18, 5, -0.03], [sailSVG(), "rtl", 34, 2, 0.24], [birdsSVG("#fff"), "ltr", 22, 6, 0.74]],
-    say: "Jordan's only city on the sea. The Red Sea here has coral reefs full of fish, right off the beach.",
-    words: [["العَقَبَة", "Aqaba"], ["بَحِر", "sea"], ["سَمَك", "fish"], ["مَرْجان", "coral"], ["فْلوكِة", "small boat"], ["سَلَحْفِة", "turtle"], ["نَخْلِة", "palm tree"], ["بِسْبَح", "he swims"]] },
-  rum: { n: "Wadi Rum", ar: "وادي رَم", ic: "map", sky: "linear-gradient(180deg,#4aa8e8 0%,#9fd0f0 40%,#ffd2a0 80%,#ffb27a 100%)", sun: "sun", tint: "#fff1e8", bg: "#e07a52",
-    L: [rumFar, rumMid, rumNear, rumRoad], A: [[camelSVG(), "rtl", 30, 0, 0.03], [camelSVG(), "rtl", 30, 1.6, 0.03], [jeepSVG() , "ltr", 9, 4, 0.02], [birdsSVG("#7a3a20"), "ltr", 32, 1, 0.8]],
-    say: "A desert valley of red sand and huge sandstone mountains. Bedouin families host visitors in goat-hair tents with sweet tea.",
-    words: [["وادي رَم", "Wadi Rum"], ["جَمَل", "camel"], ["رَمِل", "sand"], ["جَبَل", "mountain"], ["بيت شَعَر", "Bedouin tent"], ["شاي", "tea"], ["مَها", "oryx"], ["صَحْرا", "desert"]] },
-  stars: { n: "Wadi Rum by night", ar: "رَم بِاللّيل", ic: "moon", sky: "linear-gradient(180deg,#07082a 0%,#1b1650 45%,#4a2f74 85%,#7a4a7a 100%)", sun: "moon", night: 1, tint: "#efeefb", bg: "#3a2a5e",
-    L: [starsFar, starsMid, starsNear, starsRoad], A: [[shootSVG(), "shoot", 6, 1, 0.62], [shootSVG(), "shoot", 9, 4, 0.7]],
-    say: "With no city lights, the desert sky is full of stars and the Milky Way. Camps light fires and people stay up to watch shooting stars.",
-    words: [["نُجوم", "stars"], ["قَمَر", "moon"], ["سَما", "sky"], ["نار", "fire"], ["شِهاب", "shooting star"], ["ليل", "night"], ["حُصْني", "fox"], ["بَرْد", "cold"]] },
-  petra: { n: "Petra", ar: "البَتْرا", ic: "star", sky: "linear-gradient(180deg,#ff9f8a 0%,#ffc9b3 50%,#fff0e2 100%)", sun: "sun", tint: "#fdf0ef", bg: "#d9826e",
-    L: [petraFar, petraMid, petraNear, petraRoad], A: [[carriageSVG(), "rtl", 14, 0, 0.03], [finchSVG(), "ltr", 16, 3, 0.66], [finchSVG(), "ltr", 19, 7, 0.58]],
-    say: "The rose-red city, carved into the cliffs by the Nabataeans more than 2,000 years ago. A wonder of the world.",
-    words: [["البَتْرا", "Petra"], ["الخَزْنِة", "the Treasury"], ["الدّير", "the Monastery"], ["السّيق", "the Siq (canyon)"], ["حْمار", "donkey"], ["صَخِر", "rock"], ["قَنّينِة رَمِل", "sand bottle"], ["حِلْو", "beautiful"]] },
-  petranight: { n: "Petra by Night", ar: "البَتْرا بِاللّيل", ic: "moon", sky: "linear-gradient(180deg,#090b2a 0%,#1d1a4e 60%,#3c2a5e 100%)", sun: "moon", night: 1, dim: 1, tint: "#efeefb", bg: "#5a3a4a",
-    L: [petraFar, petraMid, petraNightNear, petraRoad], A: [[shootSVG(), "shoot", 8, 2, 0.66]],
-    say: "On some nights the path to the Treasury is lit by hundreds of candles in paper bags, and music plays in the dark.",
-    words: [["شَمْعَة", "candle"], ["ضَوّ", "light"], ["ليل", "night"], ["هادي", "quiet"], ["موسيقى", "music"], ["عَتْمِة", "darkness"], ["نُجوم", "stars"]] }
+  amman: { n: "Amman", ar: "عَمّان", track: "bayati", snowy: 1, leafy: 1, tw: [1600, 1600, 1920], L: [ammanFar, ammanSky, ammanStreet], ink: "#d8262c",
+    sky: "linear-gradient(180deg,#4f8fe8 0%,#8ec3f2 45%,#ffd1b0 82%,#ffb59a 100%)",
+    A: function () { return [A_(car({ c: "#ffd23f", taxi: 1 }), "ltr", 8, 0, 292, 110), A_(car({ c: "#f4f1ea", kind: "van", stripe: "#2f9a4a" }), "rtl", 11, 4, 292, 110), A_(walker({ head: "hijab", hc: "#7b5cff", skin: 1, top: "#ff3d8b", item: "bag" }), "ltr", 34, 6, 258, 30), A_(walker({ head: "shemagh", skin: 3, top: "#5a4a3a", robe: 1, item: "coffee" }), "rtl", 22, 12, 258, 30), A_(birdsSVG(), "ltr", 24, 2, 80, 70)]; },
+    say: "Amman is built on hills: limestone houses stack up like boxes, with water tanks and satellite dishes on every roof. Downtown has the Roman theatre, the Citadel above it, and knafeh and falafel shops on every corner.",
+    words: [["عَمّان", "Amman"], ["تاكْسي", "taxi"], ["كْنافِة", "knafeh"], ["فَلافِل", "falafel"], ["قَهْوِة", "coffee"], ["كَعِك", "sesame bread ring"], ["المُدَرَّج", "the Roman theatre"], ["جَبَل القَلْعَة", "Citadel Hill"], ["بَسِّة", "cat"], ["عَلَم", "flag"]],
+    food: ["knafeh", "falafel", "kaak"],
+    talk: { who: "Abu Salem, knafeh seller", look: { skin: 2, fh: "mustache", hair: "short", top: "tshirt", topC: "#f4f1ea", acc: "none" },
+      lines: [["أَهْلا وْسَهْلا! شو بِتْحِبّ؟", "Welcome! What would you like?", [["بِدّي صَحِن كْنافِة، لَوْ سَمَحِت", "A plate of knafeh, please", 1], ["وين الحَمّام؟", "Where's the bathroom?"], ["أَنا مِن عَمّان", "I'm from Amman"]]],
+        ["ناعْمِة وَلّا خَشْنِة؟", "Smooth or crunchy (knafeh)?", [["ناعْمِة، يِسْلَمو", "Smooth, thanks", 1], ["بُكْرا", "Tomorrow"], ["شو اسْمَك؟", "What's your name?"]]],
+        ["تْفَضَّل! صَحْتين.", "Here you go! Enjoy.", [["يِسْلَمو إيدَيْك! قَدّيش حَقّها؟", "Bless your hands! How much is it?", 1], ["صَباح الخير", "Good morning"], ["لا، شُكْرًا", "No, thanks"]]]],
+      end: ["دينار بَسّ. نَوَّرِت!", "Just one dinar. You lit up the place!"] } },
+  irbid: { n: "Irbid", ar: "إرْبِد", track: "dabke", snowy: 1, leafy: 1, tw: [1600, 1600, 2800], L: [irbidFar, irbidSky, irbidStreet], ink: "#2f6b4a",
+    sky: "linear-gradient(180deg,#3a4fb0 0%,#7a6fd0 26%,#f27fa0 55%,#ffa766 78%,#ffd27a 100%)", sunset: 1,
+    A: function () { return [A_(car({ c: "#f4f1ea", kind: "bus", w: 168, stripe: "#2f6b4a", label: "جامِعَة اليَرْموك" }), "ltr", 13, 0, 292, 160), A_(car({ c: "#ffd23f", taxi: 1 }), "rtl", 8, 3, 292, 110), A_(car({ c: "#f4f1ea", kind: "van", stripe: "#2b4fa8" }), "ltr", 10, 7, 292, 110), A_(walker({ head: "hijab", hc: "#1fd1c1", skin: 1, top: "#2b4fa8", item: "books", bag: "back", bagC: "#ff3d8b" }), "ltr", 30, 4, 258, 30), A_(walker({ head: "cap", hc: "#ff8a1f", skin: 3, top: "#19a35a", bag: "back" }), "rtl", 20, 10, 258, 30), A_(birdsSVG("#3a2a50"), "rtl", 26, 5, 70, 70)]; },
+    say: "Irbid is Jordan's student city in the green north. Yarmouk University fills the middle of town: the library, the faculties, the university mosque and the PHU building. University Street is lined with shawarma and coffee shops, the old town has black basalt houses, Aydoun climbs the hill in square blocks, and the Ajloun cable car rises to the castle in the pine hills.",
+    words: [["إرْبِد", "Irbid"], ["جامْعَة", "university"], ["مَكْتَبِة", "library"], ["مُحاضْرَة", "lecture"], ["طالِب / طالْبِة", "student (m / f)"], ["كُلِّيِّة", "faculty, college"], ["جامِع", "mosque"], ["شاوَرْما", "shawarma"], ["تِلِفْريك", "cable car"], ["غُروب", "sunset"]],
+    food: ["shawarma", "tea", "kaak"],
+    talk: { who: "Rama, a Yarmouk student", look: { skin: 1, head: "hijab", headC: "#2f6b4a", top: "yu", topC: "#2b4fa8", acc: "backpack", eyes: "sparkle" },
+      lines: [["مَرْحَبا! إِنْتَ طالِب جْديد؟", "Hi! Are you a new student?", [["آه، أَوَّل يوم إِلي بِاليَرْموك", "Yes, it's my first day at Yarmouk", 1], ["لا، أَنا جوعان", "No, I'm hungry"], ["قَدّيش السّاعَة؟", "What time is it?"]]],
+        ["أَهْلين! وين بِدَّك تْروح؟", "Welcome! Where do you want to go?", [["عَالمَكْتَبِة، وين هِيِّ؟", "To the library, where is it?", 1], ["بِدّي أَنام", "I want to sleep"], ["الجَوّ حِلو", "The weather is nice"]]],
+        ["قَريبِة، جَنْب مَبْنى الحُسَيْن. بَعْدين يَلّا نِشْرَب شاي بِشارِع الجامْعَة؟", "It's close, next to the Hussein (PHU) building. Then shall we have tea on University Street?", [["أَكيد، يَلّا!", "Sure, let's go!", 1], ["ما بَعْرِف", "I don't know"], ["مَعَ السَّلامِة", "Goodbye"]]]],
+      end: ["تَمام، بَسْتَنّاك عَالبَوّابِة السّاعَة أَرْبَعَة.", "Great, I'll wait for you at the gate at four."] } },
+  jerash: { n: "Jerash", ar: "جَرَش", track: "hijaz", snowy: 1, leafy: 1, tw: [1600, 1600, 1700], L: [jerashFar, jerashSky, jerashStreet], ink: "#b8862a",
+    sky: "linear-gradient(180deg,#5aa0e6 0%,#a8d4f4 50%,#ffe7b8 100%)",
+    A: function () { return [A_(cartSVG("#c0392b", { head: "helmet", skin: 2, top: "#c0392b" }), "ltr", 14, 1, 290, 150), A_(walker({ head: "helmet", skin: 3, top: "#c0392b" }), "rtl", 24, 6, 262, 30), A_(birdsSVG(), "rtl", 26, 4, 70, 70)]; },
+    say: "Jerash is one of the best-kept Roman cities anywhere: Hadrian's Arch, the oval plaza, the Temple of Artemis and a long street of columns among olive groves. Soldiers in Roman armour and bagpipers put on a show in the hippodrome.",
+    words: [["جَرَش", "Jerash"], ["قَوْس", "arch"], ["عَواميد", "columns"], ["زيتون", "olives"], ["حْصان", "horse"], ["شارِع", "street"], ["حِجارَة", "stones"], ["قَديم", "old"], ["مَسْرَح", "theatre"]],
+    food: ["olives", "falafel", "tea"],
+    talk: { who: "Abu Fadi, a tour guide", look: { skin: 2, head: "shemagh", fh: "beard", top: "jacket", topC: "#2f6b4a" },
+      lines: [["أَهْلا! أَوَّل مَرَّة بِجَرَش؟", "Hello! First time in Jerash?", [["آه، أَوَّل مَرَّة", "Yes, the first time", 1], ["لا، مِش جوعان", "No, I'm not hungry"], ["عَلى اليَمين", "On the right"]]],
+        ["لازِم تْشوف القَوْس والشّارِع المُعَمَّد.", "You have to see the arch and the colonnaded street.", [["وين التَّذاكِر؟", "Where are the tickets?", 1], ["بَرْد كْتير", "It's very cold"], ["مَعَ السَّلامِة", "Goodbye"]]],
+        ["هِناك، جَنْب البَوّابِة.", "Over there, by the gate.", [["شُكْرًا كْتير!", "Thanks a lot!", 1], ["قَدّيش عُمْرَك؟", "How old are you?"], ["بِدّي أَسْبَح", "I want to swim"]]]],
+      end: ["العَفو! اسْتَمْتِع بِالجَوْلِة.", "You're welcome! Enjoy the tour."] } },
+  deadsea: { n: "Dead Sea", ar: "البَحِر المَيِّت", track: "sea", snowy: 0, tw: [1600, 1400, 1700], L: [deadFar, deadSky, deadStreet], ink: "#7b5cff",
+    sky: "linear-gradient(180deg,#7f9ae6 0%,#c7b6ec 45%,#ffd6c0 100%)",
+    A: function () { return [A_(walker({ head: "hijab", hc: "#f4f1ea", skin: 2, top: "#f4f1ea", robe: 1 }), "ltr", 30, 3, 262, 30), A_(birdsSVG("#6a4f80"), "ltr", 30, 0, 66, 70)]; },
+    say: "The lowest place on land, 430 metres below the sea. The water is so salty that you float without trying, and people cover themselves in its black mud. Salt crystals build white towers along the shore.",
+    words: [["البَحِر المَيِّت", "the Dead Sea"], ["مِلِح", "salt"], ["طين", "mud"], ["بِعوم", "he floats"], ["مَيِّة", "water"], ["وَعِل", "ibex"], ["شَمْسِيِّة", "umbrella"], ["شوب", "hot (weather)"]],
+    food: ["dates", "juice", "falafel"],
+    talk: { who: "Khaled, the lifeguard", look: { skin: 3, head: "cap", headC: "#e0312b", top: "tshirt", topC: "#e0312b", bottom: "shorts", acc: "sunglasses" },
+      lines: [["دير بالَك! لا تْغَطِّس راسَك بِالمَيِّة.", "Careful! Don't put your head under the water.", [["ليش؟ شو بِصير؟", "Why? What happens?", 1], ["بِدّي قَهْوِة", "I want coffee"], ["بَحِبّ السَّمَك", "I love fish"]]],
+        ["المِلِح بِحْرِق العْيون. نام عَظَهْرَك وْبَسّ.", "The salt burns your eyes. Just lie on your back.", [["تَمام، فْهِمِت", "OK, I understand", 1], ["وين المَطْعَم؟", "Where's the restaurant?"], ["يَلّا نِغْطُس", "Let's dive"]]],
+        ["وْلا تِنْسى تِشْرَب مَيِّة، الجَوّ شوب.", "And don't forget to drink water, it's hot.", [["يِسْلَمو، الله يِعْطيك العافْيِة", "Thanks, God give you strength", 1], ["بَرْد كْتير اليوم", "It's very cold today"], ["مِش مُهِمّ", "It doesn't matter"]]]],
+      end: ["وْإِنْتَ كَمان. اسْتَمْتِع!", "You too. Enjoy!"] } },
+  aqaba: { n: "Aqaba", ar: "العَقَبَة", track: "sea", snowy: 0, tw: [1600, 1600, 1400], L: [aqabaFar, aqabaSky, aqabaStreet], ink: "#1597b4",
+    sky: "linear-gradient(180deg,#2f9fe8 0%,#7fd0fa 55%,#dff7ff 100%)",
+    A: function () { return [A_(fishSVG(), "ltr", 13, 0, 298, 70), A_(petWalk("turtle"), "rtl", 22, 5, 300, 46), A_(sailSVG(), "rtl", 40, 2, 214, 40), A_(walker({ head: "cap", hc: "#ffd23f", skin: 4, top: "#1fd1c1" }), "ltr", 28, 8, 259, 30), A_(birdsSVG("#fff"), "ltr", 22, 6, 76, 70)]; },
+    say: "Jordan's only city on the sea. The Red Sea here has coral reefs full of fish right off the beach, a giant flag over the port and a Mamluk fort by the palms. Try the sayadieh: spiced fish on rice.",
+    words: [["العَقَبَة", "Aqaba"], ["بَحِر", "sea"], ["سَمَك", "fish"], ["مَرْجان", "coral"], ["فْلوكِة", "small boat"], ["سَلَحْفِة", "turtle"], ["نَخْلِة", "palm tree"], ["بِسْبَح", "he swims"], ["صَيّادِيِّة", "fish and rice dish"]],
+    food: ["fish", "juice", "dates"],
+    talk: { who: "Sami, a waiter at the fish place", look: { skin: 4, hair: "curly", fh: "stubble", top: "tshirt", topC: "#2b6fd8" },
+      lines: [["أَهْلين! شو بِتْحِبّ تاكُل؟", "Hi! What would you like to eat?", [["بِدّي صَيّادِيِّة سَمَك", "I'd like fish sayadieh", 1], ["بِدّي أَسْبَح", "I want to swim"], ["وين الباص؟", "Where's the bus?"]]],
+        ["مَعْ رُزّ وَلّا بَطاطا؟", "With rice or potatoes?", [["مَعْ رُزّ، لَوْ سَمَحِت", "With rice, please", 1], ["البَحِر أَحْمَر", "The sea is red"], ["أَنا تَعْبان", "I'm tired"]]],
+        ["وْبِدَّك إِشي تِشْرَب؟", "Anything to drink?", [["لَيْمون بِالنَّعْنَع", "Lemon with mint", 1], ["صَباح النّور", "Good morning (reply)"], ["قَدّيش عُمْرَك؟", "How old are you?"]]]],
+      end: ["عُيوني! خَمْس دَقايِق وْبِكون جاهِز.", "With pleasure! Five minutes and it's ready."] } },
+  rum: { n: "Wadi Rum", ar: "وادي رَم", track: "rababa", snowy: 0, tw: [1300, 1400, 1600], L: [rumFar, rumSky, rumStreet], ink: "#c95a2a",
+    sky: "linear-gradient(180deg,#3d8fe0 0%,#8cc8f0 40%,#ffd2a0 80%,#ffb27a 100%)",
+    A: function () { return [A_(car({ c: "#f4f1ea", kind: "pickup", riders: 1 }), "ltr", 10, 4, 292, 120), A_(caravanSVG(), "rtl", 34, 0, 292, 200), A_(birdsSVG("#7a3a20"), "ltr", 32, 1, 70, 70)]; },
+    say: "A desert valley of red sand and huge sandstone mountains. Bedouin families host visitors in black goat-hair tents with cardamom coffee and sweet tea, and cook zarb, a feast buried in the hot sand.",
+    words: [["وادي رَم", "Wadi Rum"], ["جَمَل", "camel"], ["رَمِل", "sand"], ["جَبَل", "mountain"], ["بيت شَعَر", "Bedouin tent"], ["شاي", "tea"], ["قَهْوِة سادِة", "Arabic coffee"], ["صَحْرا", "desert"], ["زَرْب", "zarb (sand-oven feast)"]],
+    food: ["mansaf", "tea", "dates"],
+    talk: { who: "Abu Eid, a Bedouin host", look: { skin: 3, head: "bedouin", fh: "beard", top: "farwa" },
+      lines: [["حَيّاك الله! تْفَضَّل اقْعُد.", "God greet you! Please, sit.", [["الله يْحَيّيك! يِسْلَمو", "God greet you too! Thanks", 1], ["وين الفُنْدُق؟", "Where's the hotel?"], ["لا، بَدّيش", "No, I don't want to"]]],
+        ["بْتِشْرَب قَهْوِة سادِة؟", "Will you have Arabic coffee?", [["أَكيد، يِسْلَمو", "Of course, thanks", 1], ["بِدّي كولا", "I want a cola"], ["مِش هَلَّق", "Not now"]]],
+        ["بِدَّك كَمان فِنْجان؟", "Another cup?", [["بَكَفّي، يِسْلَمو", "That's enough, thanks (and you shake the cup)", 1], ["آه، عَشْر فَناجين", "Yes, ten cups"], ["ما بَعْرِف", "I don't know"]]]],
+      end: ["دايْمِة! البيت بيتَك.", "May it always be so! My home is your home."], tip: "Hosts keep refilling the small cup. To say you're done, shake it gently from side to side before you hand it back." } },
+  stars: { n: "Wadi Rum by night", ar: "رَم بِاللّيل", track: "rababa", snowy: 0, night: 1, tw: [1300, 900, 1200], L: [starsFar, starsSky, starsStreet], ink: "#7b5cff",
+    sky: "linear-gradient(180deg,#07082a 0%,#1b1650 45%,#4a2f74 85%,#7a4a7a 100%)",
+    A: function () { return [A_(shootSVG(), "shoot", 6, 1, 0, 120), A_(shootSVG(), "shoot", 9, 4, 0, 120)]; },
+    say: "With no city lights, the desert sky is full of stars and the Milky Way. Camps light fires, play the rababa and stay up to watch shooting stars.",
+    words: [["نُجوم", "stars"], ["قَمَر", "moon"], ["سَما", "sky"], ["نار", "fire"], ["شِهاب", "shooting star"], ["ليل", "night"], ["حُصْني", "fox"], ["بَرْد", "cold"], ["تِلِسْكوب", "telescope"]],
+    food: ["tea", "dates", "mansaf"],
+    talk: { who: "Salma, the camp's star guide", look: { skin: 2, head: "beanie", headC: "#7b5cff", hair: "long", top: "jacket", topC: "#2b2d3a" },
+      lines: [["شوف السَّما! شايِف دَرْب التَّبّانِة؟", "Look at the sky! Do you see the Milky Way?", [["آه! كْتير حِلو", "Yes! It's so beautiful", 1], ["وين الشَّمِس؟", "Where's the sun?"], ["أَنا جوعان", "I'm hungry"]]],
+        ["الجَوّ بارِد بِاللّيل. بِدَّك حِرام؟", "It's cold at night. Do you want a blanket?", [["آه، الله يْخَلّيك", "Yes, please (God keep you)", 1], ["لا، شوب كْتير", "No, it's very hot"], ["بِدّي أَسْبَح", "I want to swim"]]],
+        ["شِفِت؟ شِهاب! تْمَنّى أُمْنِيِّة.", "Did you see? A shooting star! Make a wish.", [["يا سَلام! حِلو كْتير", "Wow! So nice", 1], ["مَعَ السَّلامِة", "Goodbye"], ["قَدّيش الحِساب؟", "How much is the bill?"]]]],
+      end: ["تِصْبَح عَلى خير!", "Good night!"] } },
+  petra: { n: "Petra", ar: "البَتْرا", track: "hijaz", snowy: 1, tw: [1600, 1200, 1400], L: [petraFar, petraSky, petraStreet], ink: "#c46a5e",
+    sky: "linear-gradient(180deg,#5b9be6 0%,#a9cdf2 45%,#ffd8c4 100%)",
+    A: function () { return [A_(cartSVG("#e0312b", null), "rtl", 16, 0, 290, 150), A_(petWalk("camel"), "ltr", 30, 5, 292, 70), A_(birdsSVG("#a0404a"), "ltr", 18, 3, 70, 70)]; },
+    say: "The rose-red city, carved into the cliffs by the Nabataeans more than 2,000 years ago. Walk the narrow Siq until the Treasury appears, then climb 800 steps to the Monastery. A wonder of the world.",
+    words: [["البَتْرا", "Petra"], ["الخَزْنِة", "the Treasury"], ["الدّير", "the Monastery"], ["السّيق", "the Siq (canyon)"], ["حْمار", "donkey"], ["صَخِر", "rock"], ["قَنّينِة رَمِل", "sand bottle"], ["حِلْو", "beautiful"]],
+    food: ["tea", "falafel", "dates"],
+    talk: { who: "Abu Ali, with his donkey", look: { skin: 4, head: "hatta", fh: "mustache", top: "thobe", topC: "#2b2d3a" },
+      lines: [["بِدَّك حْمار لَلدّير؟", "Want a donkey up to the Monastery?", [["لا شُكْرًا، بَمْشي", "No thanks, I'll walk", 1], ["آه، بِدّي سَمَك", "Yes, I want fish"], ["وين البَحِر؟", "Where's the sea?"]]],
+        ["الطَّريق طَويل، ٨٠٠ دَرَجِة!", "It's a long way, 800 steps!", [["ما في مُشْكِلِة، بَحِبّ المَشي", "No problem, I love walking", 1], ["بَرْد", "Cold"], ["صَباح الخير", "Good morning"]]],
+        ["ماشي، الله مَعَك. خُذ مَيِّة مَعَك.", "OK, God be with you. Take water with you.", [["يِسْلَمو، الله يِعْطيك العافْيِة", "Thanks, God give you strength", 1], ["ليش؟", "Why?"], ["بِدّي أَنام", "I want to sleep"]]]],
+      end: ["وْإِذا تْعِبِت، أَنا هون!", "And if you get tired, I'm right here!"] } },
+  petranight: { n: "Petra by Night", ar: "البَتْرا بِاللّيل", track: "nahawand", snowy: 0, night: 1, dim: 1, tw: [1600, 1200, 1400], L: [petraFar, petraSky, petraNightStreet], ink: "#ffb84a",
+    sky: "linear-gradient(180deg,#090b2a 0%,#1d1a4e 60%,#3c2a5e 100%)",
+    A: function () { return [A_(shootSVG(), "shoot", 8, 2, 0, 120)]; },
+    say: "On some nights the path to the Treasury is lit by more than a thousand candles in paper bags, and a flute plays in the dark.",
+    words: [["شَمْعَة", "candle"], ["ضَوّ", "light"], ["ليل", "night"], ["هادي", "quiet"], ["موسيقى", "music"], ["عَتْمِة", "darkness"], ["نُجوم", "stars"], ["شَبّابِة", "reed flute"]],
+    food: ["tea", "dates", "kaak"],
+    talk: { who: "Hamzeh, the night guide", look: { skin: 3, head: "shemagh", top: "farwa" },
+      lines: [["أَهْلا بِالبَتْرا بِاللّيل! امْشي بِهُدوء.", "Welcome to Petra by Night! Walk quietly.", [["حاضِر", "Will do", 1], ["ليش؟ بِدّي أَغَنّي", "Why? I want to sing"], ["وين الشَّمِس؟", "Where's the sun?"]]],
+        ["شايِف الشُّموع؟ في أَكْتَر مِن أَلْف شَمْعَة.", "See the candles? There are more than a thousand.", [["واو، كْتير حِلو!", "Wow, so beautiful!", 1], ["بِدّي كْنافِة", "I want knafeh"], ["أَنا مِش هون", "I'm not here"]]],
+        ["اقْعُد هون وِاسْمَع الشَّبّابِة.", "Sit here and listen to the flute.", [["تَمام، يِسْلَمو", "OK, thanks", 1], ["لا، بِدّي أَرْكُض", "No, I want to run"], ["قَدّيش السّاعَة؟", "What time is it?"]]]],
+      end: ["لَيْلْتَك سَعيدِة!", "Have a lovely night!"] } }
 };
-var PL_ORDER = ["amman", "jerash", "deadsea", "aqaba", "rum", "stars", "petra", "petranight"];
+var PL_ORDER = ["amman", "irbid", "jerash", "deadsea", "aqaba", "rum", "stars", "petra", "petranight"];
 function plOpen(id) { return rankOf(S.xp) >= PLACE_RANK[id]; }
 function plLatest() { var r = rankOf(S.xp), best = "amman"; PL_ORDER.forEach(function (id) { if (PLACE_RANK[id] <= r) best = id; }); return best; }
 function plCur() { return S.place && S.place !== "auto" && PL[S.place] && plOpen(S.place) ? S.place : plLatest(); }
 function plNext() { var r = rankOf(S.xp); for (var i = 0; i < PL_ORDER.length; i++) if (PLACE_RANK[PL_ORDER[i]] > r) return PL_ORDER[i]; return null; }
 
-/* ---------- scene builder ---------- */
-var WCACHE = {};
-function wTile(id, li) {
-  var key = id + li; if (WCACHE[key]) return WCACHE[key];
-  return (WCACHE[key] = PL[id].L[li]());
+/* ---------- seasons ---------- */
+var SEASON_ORDER = ["spring", "summer", "autumn", "winter"];
+function seasonFor() { return seasonNow(); }
+function seasonPal(id, sk) {
+  if (sk === "winter" && !PL[id].snowy) return Object.assign({}, SEASONS.spring, { bloom: null });
+  return SEASONS[sk];
 }
-function wDefs() {
-  if ($("#wdefs")) return;
-  var d = document.createElement("div");
-  d.innerHTML = '<svg id="wdefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
-    '<filter id="wpaper" x="-2%" y="-6%" width="104%" height="114%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="d"/><feFlood flood-color="#fff8ec"/><feComposite in2="d" operator="in" result="edge"/><feOffset in="d" dy="4" result="o"/><feFlood flood-color="#3a2418" flood-opacity=".3"/><feComposite in2="o" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
-    '<linearGradient id="wsh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>' +
-    '<pattern id="wck" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#fff"/><rect width="2" height="2" fill="#e0312b"/><rect x="2" y="2" width="2" height="2" fill="#e0312b"/></pattern>' +
-    '<radialGradient id="wglow"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".75"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient></defs></svg>';
-  document.body.appendChild(d.firstChild);
+var SKY_W = "linear-gradient(180deg,#8296b8 0%,#b9c6da 50%,#e8edf4 100%)", SKY_A = "linear-gradient(180deg,#6d8fd0 0%,#b7c3e0 45%,#ffcf9a 100%)";
+function skyOf(id, sk) { var P = PL[id]; if (P.night || P.sunset) return P.sky; if (sk === "winter" && P.snowy) return SKY_W; if (sk === "autumn" && P.leafy) return SKY_A; return P.sky; }
+
+/* ---------- tiles are drawn once per place, layer and season, then reused with <use> ---------- */
+var WSYM = {};
+function wSym(id, li, sk) {
+  var key = "t-" + id + "-" + li + "-" + sk;
+  if (WSYM[key]) return key;
+  var host = document.getElementById("wsyms");
+  if (!host) { var d = document.createElement("div"); d.innerHTML = '<svg id="wsyms" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>'; host = d.firstChild; document.body.appendChild(host); }
+  var keep = SZ, keepK = SZK; SZ = seasonPal(id, sk); SZK = sk;
+  var g = "";
+  try { g = PL[id].L[li](PL[id].tw[li]); } catch (e) { g = ""; if (window.console) console.warn("tile", id, li, e); }
+  SZ = keep; SZK = keepK;
+  var tmp = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  tmp.innerHTML = '<g id="' + key + '">' + g + '</g>';
+  host.querySelector("defs").appendChild(tmp.firstChild);
+  WSYM[key] = 1;
+  return key;
 }
-function wSky(P, k) {
-  var o = "";
+function tileSVG(id, li, sk, k) { var w = PL[id].tw[li]; return '<svg viewBox="0 0 ' + w + ' ' + WH + '" width="' + n1(w * k) + '" height="' + n1(WH * k) + '" aria-hidden="true"><use href="#' + wSym(id, li, sk) + '"/></svg>'; }
+
+/* ---------- sky ---------- */
+function skyHTML(id, k, sk) {
+  var P = PL[id], o = "";
   if (P.night) {
-    var r = wRng(77), st = "";
-    for (var i = 0; i < 90; i++) { var x = r() * 100, y = r() * 62, s = r() < 0.12 ? 2.2 : 1 + r(); st += '<circle cx="' + r1(x) + '%" cy="' + r1(y) + '%" r="' + r1(s) + '" fill="#fff" class="' + (i % 3 ? "" : "wtw") + '" style="animation-delay:' + r1(r() * 3) + 's"/>'; }
-    o += '<svg class="wstars" width="100%" height="100%" aria-hidden="true">' + (P.dim ? "" : '<ellipse cx="55%" cy="30%" rx="62%" ry="9%" fill="rgba(190,170,255,.18)" transform="rotate(-18 500 90)"/><ellipse cx="55%" cy="30%" rx="40%" ry="4%" fill="rgba(255,230,255,.16)" transform="rotate(-18 500 90)"/>') + st + '</svg>';
-    o += '<svg class="wcel moon" viewBox="0 0 60 60" style="width:' + 54 * k + 'px"><path d="M34 8a22 22 0 1 0 18 30a18 18 0 1 1 -18 -30z" fill="#fff6d8" stroke="#3a2418" stroke-width="2.5"/></svg>';
-  } else {
-    o += '<svg class="wcel sun" viewBox="0 0 100 100" style="width:' + 110 * k + 'px"><circle cx="50" cy="50" r="46" fill="rgba(255,255,255,.22)"/><circle cx="50" cy="50" r="34" fill="rgba(255,255,255,.3)"/><circle cx="50" cy="50" r="24" fill="#fff4c2" stroke="' + WI + '" stroke-width="3"/></svg>';
-    var cl = '<svg viewBox="0 0 800 120" width="' + 800 * k + '" height="' + 120 * k + '">' + [[90, 50, 1], [330, 30, 0.8], [560, 64, 1.1], [720, 26, 0.7]].map(function (c) { var x = c[0], y = c[1], s = c[2]; return '<g filter="url(#wpaper)">' + wP("M" + (x - 40 * s) + " " + (y + 14 * s) + "a14 14 0 0 1 10 -22a20 20 0 0 1 36 -8a16 16 0 0 1 30 10a12 12 0 0 1 4 20z", "#fff", 2.4) + '</g>'; }).join("") + '</svg>';
-    o += '<div class="wclouds"><div class="ws" style="animation-duration:220s">' + cl + cl + cl + '</div></div>';
+    var r = rng(77), st = "";
+    for (var i = 0; i < 110; i++) { var x = r() * 100, y = r() * 64, s = r() < 0.1 ? 2.2 : 0.8 + r(); st += '<circle cx="' + n1(x) + '%" cy="' + n1(y) + '%" r="' + n1(s) + '" fill="' + (r() < 0.2 ? "#ffe6b0" : "#fff") + '"' + (i % 3 ? "" : ' class="wtw" style="animation-delay:' + n1(r() * 3) + 's"') + '/>'; }
+    o += '<svg class="wstars" width="100%" height="100%" aria-hidden="true">' + (P.dim ? "" : '<g transform="rotate(-16 500 90)"><ellipse cx="55%" cy="28%" rx="64%" ry="10%" fill="rgba(190,170,255,.16)"/><ellipse cx="55%" cy="28%" rx="44%" ry="4.5%" fill="rgba(255,225,255,.16)"/></g>') + st + '</svg>';
+    o += '<svg class="wcel moon" viewBox="0 0 60 60" style="width:' + n1(54 * k) + 'px" aria-hidden="true"><path d="M34 8a22 22 0 1 0 18 30a18 18 0 1 1 -18 -30z" fill="#fff6d8" stroke="' + K + '" stroke-width="2.5"/><circle cx="22" cy="30" r="3" fill="#efe2b8"/><circle cx="30" cy="44" r="2" fill="#efe2b8"/></svg>';
+    return o;
   }
+  var sunC = P.sunset ? "#ffcf6a" : "#fff4c2", sy = P.sunset ? "40%" : "7%";
+  o += '<svg class="wcel sun' + (P.sunset ? " low" : "") + '" viewBox="0 0 100 100" style="width:' + n1((P.sunset ? 150 : 110) * k) + 'px;top:' + sy + '" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="rgba(255,255,255,.18)"/><circle cx="50" cy="50" r="36" fill="rgba(255,255,255,.26)"/><circle cx="50" cy="50" r="25" fill="' + sunC + '" stroke="' + K + '" stroke-width="3"/><path d="M38 40a14 14 0 0 1 14 -8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/></svg>';
+  var cs = [[160, 70, 0.9], [560, 46, 0.7], [900, 84, 1.1], [1300, 52, 0.8]], cl = '<svg viewBox="0 0 1600 150" width="' + n1(1600 * k) + '" height="' + n1(150 * k) + '" aria-hidden="true">' + cs.map(function (c) { return cloud(c[0], c[1], c[2]); }).join("") + '</svg>';
+  if (sk === "winter" && P.snowy) cl = cl.replace(/#cfe0f5/g, "#b8c3d6").replace(/fill="#fff"/g, 'fill="#e9edf4"');
+  if (P.sunset) cl = cl.replace(/#cfe0f5/g, "#f6a3b8").replace(/fill="#fff"/g, 'fill="#ffe0c8"');
+  o += '<div class="wclouds"><div class="ws" style="animation-duration:180s;--tw:-' + n1(1600 * k) + 'px">' + cl + cl + '</div></div>';
   return o;
 }
-function sceneHTML(id, h, opt) {
-  wDefs(); opt = opt || {};
-  var P = PL[id], k = h / WH, tw = WW * k, sp = [170, 90, 44, 16];
-  var o = '<div class="wscene w-' + id + (P.night ? " wnight" : "") + (P.dim ? " wdim" : "") + (opt.pop ? " wpop" : "") + '" data-place="' + id + '" style="height:' + h + 'px;--k:' + k.toFixed(3) + ';background:' + P.sky + '" role="img" aria-label="' + esc(P.n) + ' scene">';
-  o += wSky(P, k);
-  P.L.forEach(function (fn, i) {
-    var t = '<svg viewBox="0 0 ' + WW + ' ' + WH + '" width="' + r1(tw) + '" height="' + h + '" aria-hidden="true"><g filter="url(#wpaper)">' + wTile(id, i) + '</g></svg>';
-    o += '<div class="wl wl' + i + '" style="animation-delay:' + (i * 0.12) + 's"><div class="ws" style="animation-duration:' + sp[i] + 's">' + t + t + t + '</div></div>';
-    if (i === 2 && !opt.noRun) o += runnerHTML(k, id);
-  });
-  if (P.dim) o += '<div class="wglowc"></div>';
-  P.A.forEach(function (a) {
-    var y = a[4], cls = a[1];
-    o += '<div class="wa ' + cls + '" style="animation-duration:' + a[2] + 's;animation-delay:-' + a[3] + 's;bottom:' + (cls === "shoot" ? "auto" : (y * 100).toFixed(1) + "%") + ';' + (cls === "shoot" ? "top:" + ((1 - y) * 60).toFixed(0) + "%;" : "") + '"><div class="wai" style="transform:scale(' + (k * (y > 0.5 ? 0.55 : 1)).toFixed(2) + ')">' + a[0] + (a[0].indexOf("jeep") >= 0 ? "" : "") + '</div></div>';
-  });
-  o += '<div class="wgrain"></div>';
-  if (!opt.noTag) o += '<div class="wtag"><b>' + esc(P.n) + '</b> <span class="ar">' + P.ar + '</span></div>';
+/* ---------- weather ---------- */
+function weatherHTML(id, sk) {
+  var P = PL[id], kind = null;
+  if (sk === "winter" && P.snowy) kind = "snow"; else if (sk === "autumn" && P.leafy) kind = "leaf"; else if (sk === "spring" && P.leafy) kind = "petal"; else if (id === "rum") kind = "dust";
+  if (!kind) return "";
+  var r = rng(id.length * 31 + sk.length), o = '<div class="wwx wx-' + kind + '" aria-hidden="true">', n = kind === "snow" ? 36 : 14;
+  for (var i = 0; i < n; i++) o += '<i style="left:' + n1(r() * 100) + '%;animation-duration:' + n1((kind === "snow" ? 5 : 7) + r() * 5) + 's;animation-delay:-' + n1(r() * 10) + 's;--s:' + n1(0.6 + r() * 0.8) + ';--dx:' + n1(-40 + r() * 80) + 'px"></i>';
   return o + '</div>';
 }
-function runnerHTML(k, id) {
-  var A = S.av || AV0, ah = 92 * k, pet = A.pet && A.pet !== "none" ? '<div class="wpet" style="width:' + r1(46 * k) + 'px">' + petSVG(A.pet) + '</div>' : "";
-  var gd = (typeof guideArt === "function") ? '<div class="wguide" style="width:' + r1(64 * k) + 'px">' + guideArt("happy", "", S.guide) + '</div>' : "";
-  return '<div class="wrunner" style="bottom:' + r1((WH - GY - 6) * k) + 'px;height:' + r1(ah) + 'px">' + pet + '<div class="wbody" style="width:' + r1(ah / 1.5) + 'px">' + avatarSVG(A, "run") + '</div></div>' + gd + '<div class="wbub" hidden></div>';
+
+/* ---------- the guide as a character in the scene ---------- */
+function guideAv() {
+  var G = S.guide || {}, look = G.look || "hatta";
+  return { skin: G.skin || 1, head: { hatta: "hatta", shemagh: "shemagh", hijab: "hijab", cap: "cap" }[look] || "none", headC: G.scarf || "#e0312b", hair: look === "long" ? "long" : "short", hairC: G.hair || "#1f1622",
+    top: "jacket", topC: G.outfit || "#19a35a", bottom: "jeans", bottomC: "#2b2d3a", acc: G.acc === "glasses" ? "glasses" : "scarf", eyes: "happy", mouth: "grin", pet: "none" };
 }
 
-/* ---------- interaction: tap the scene for words, avatar jumps ---------- */
+/* ---------- a scene ---------- */
+var SPD = [9, 24, 70];
+function layerHTML(id, li, sk, k, js) {
+  var w = PL[id].tw[li], t = tileSVG(id, li, sk, k), n = Math.max(2, Math.ceil(1500 / (w * k)) + 1), o = "";
+  for (var i = 0; i < n; i++) o += t;
+  return '<div class="wl wl' + li + '"><div class="ws' + (js ? " jsx" : "") + '" style="animation-duration:' + n1(w / SPD[li]) + 's;--tw:-' + n1(w * k) + 'px">' + o + '</div></div>';
+}
+function actorsHTML(id, k) {
+  return PL[id].A().map(function (a) {
+    var vb = a.s.match(/viewBox="([^"]+)"/), q = vb ? vb[1].split(/\s+/).map(Number) : [0, 0, 100, 50], w = a.w * k, h = w * q[3] / q[2];
+    if (a.d === "shoot") return '<div class="wa shoot" style="animation-duration:' + a.t + 's;animation-delay:-' + a.l + 's;top:' + (6 + a.l * 4) + '%"><div class="wai" style="width:' + n1(w) + 'px">' + a.s + '</div></div>';
+    return '<div class="wa ' + a.d + '" style="animation-duration:' + a.t + 's;animation-delay:-' + a.l + 's;bottom:' + n1((WH - a.y) * k) + 'px"><div class="wai" style="width:' + n1(w) + 'px;height:' + n1(h) + 'px">' + a.s + '</div></div>';
+  }).join("");
+}
+function runnerHTML(k) {
+  var A = S.av || AV0, ah = 84 * k, pet = A.pet && A.pet !== "none" ? '<div class="wpet" style="width:' + n1(40 * k) + 'px">' + petSVG(A.pet) + '</div>' : "";
+  return '<div class="wrunner" style="bottom:' + n1((WH - 258) * k) + 'px;height:' + n1(ah) + 'px">' + pet + '<div class="wbody" style="width:' + n1(ah * 120 / 164) + 'px">' + avatarSVG(A, "run") + '</div></div>';
+}
+function guideHTML(k) { return '<div class="wguide" style="width:' + n1(80 * k * 120 / 164) + 'px;bottom:' + n1((WH - 258) * k) + 'px">' + avatarSVG(guideAv(), "idle") + '</div><div class="wbub" hidden></div>'; }
+function sceneHTML(id, h, opt) {
+  artDefs(); opt = opt || {};
+  var P = PL[id], k = h / WH, sk = seasonFor(id);
+  var o = '<div class="wscene w-' + id + ' s-' + sk + (P.night ? " wnight" : "") + (P.dim ? " wdim" : "") + (opt.pop ? " wpop" : "") + (opt.game ? " wgame" : "") + '" data-place="' + id + '" data-season="' + sk + '" style="height:' + h + 'px;--k:' + k.toFixed(3) + ';background:' + skyOf(id, sk) + '" role="img" aria-label="' + esc(P.n + ", " + SEASONS[sk].n) + ' scene">';
+  o += skyHTML(id, k, sk);
+  for (var li = 0; li < 3; li++) { o += layerHTML(id, li, sk, k, opt.game); if (li === 1 && P.dim) o += '<div class="wdimv"></div>'; }
+  if (!opt.game) o += actorsHTML(id, k);
+  if (P.dim) o += '<div class="wglowc"></div>';
+  o += weatherHTML(id, sk);
+  if (!opt.noRun && !opt.game) o += runnerHTML(k) + guideHTML(k);
+  if (!opt.noTag) o += '<div class="wtag"><b>' + esc(P.n) + '</b> <span class="ar">' + P.ar + '</span><i>' + esc(SEASONS[sk].n) + '</i></div>';
+  if (opt.amb) o += '<button class="wamb" data-amb aria-label="Place sounds" title="Place sounds">' + ic(S.amb ? "speaker" : "mute") + '</button>';
+  return o + '</div>';
+}
+
+/* ---------- tap the scene: the guide says a word, you jump ---------- */
 var WSTATE = { i: {} };
 function wTap(sc) {
   var id = sc.getAttribute("data-place"), P = PL[id]; if (!P) return;
@@ -513,127 +233,421 @@ function wTap(sc) {
   var b = sc.querySelector(".wbub"), body = sc.querySelector(".wbody");
   if (body) { body.classList.remove("wjump"); void body.offsetWidth; body.classList.add("wjump"); }
   if (b) { b.hidden = false; b.innerHTML = '<span class="ar">' + w[0] + '</span><small>' + esc(w[1]) + '</small>'; b.classList.remove("in"); void b.offsetWidth; b.classList.add("in"); clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove("in"); }, 2600); }
+  var gs = sc.querySelector(".wguide svg"); if (gs) { gs.setAttribute("data-pose", "wave"); clearTimeout(gs._t); gs._t = setTimeout(function () { gs.setAttribute("data-pose", "idle"); }, 2200); }
   FX.play("pop");
   try { speak(w[0]); } catch (e) { }
+  stampHeard(id, i);
 }
-document.addEventListener("click", function (e) { var sc = e.target.closest && e.target.closest(".wscene"); if (sc && !e.target.closest("a,button")) wTap(sc); });
-var WIO = ("IntersectionObserver" in window) ? new IntersectionObserver(function (es) { es.forEach(function (en) { en.target.classList.toggle("paused", !en.isIntersecting); }); }) : null;
-function wWatch(root) { if (!WIO) return; $$(".wscene", root || document).forEach(function (s) { WIO.observe(s); }); }
+document.addEventListener("click", function (e) {
+  var a = e.target.closest && e.target.closest("[data-amb]");
+  if (a) { e.stopPropagation(); S.amb = S.amb ? 0 : 1; save(); $$("[data-amb]").forEach(function (x) { x.innerHTML = ic(S.amb ? "speaker" : "mute"); }); if (S.amb) { var sc0 = a.closest(".wscene"); if (sc0) AMB.start(sc0.getAttribute("data-place")); } else AMB.stop(); return; }
+  var sc = e.target.closest && e.target.closest(".wscene:not(.wgame)"); if (sc && !e.target.closest("a,button") && !sc.closest(".talkc")) wTap(sc);
+});
+var WIO = ("IntersectionObserver" in window) ? new IntersectionObserver(function (es) {
+  es.forEach(function (en) {
+    en.target.classList.toggle("paused", !en.isIntersecting);
+    if (en.target.hasAttribute("data-ambhost")) { if (en.isIntersecting && S.amb) AMB.start(en.target.getAttribute("data-place")); else if (!en.isIntersecting) AMB.stop(); }
+  });
+}) : null;
+function wWatch(root) { root = root || document; if (!WIO) return; $$(".wscene", root).forEach(function (s) { if (s.querySelector(".wamb")) s.setAttribute("data-ambhost", "1"); WIO.observe(s); }); }
 
 /* ---------- app background follows your place ---------- */
-function wBgSVG(id) {
-  var P = PL[id], c = P.bg;
-  return '<svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" width="100%" height="100%">' + wTile(id, 0).replace(/filter="[^"]*"/g, "") + '</svg>';
-}
 function applyPlace() {
-  var id = plCur();
+  var id = plCur(), sk = seasonFor(id);
   document.body.setAttribute("data-place", id);
   var bg = $("#wbg");
   if (!bg) { bg = document.createElement("div"); bg.id = "wbg"; bg.setAttribute("aria-hidden", "true"); document.body.insertBefore(bg, document.body.firstChild); }
-  if (bg.getAttribute("data-p") !== id) { bg.setAttribute("data-p", id); bg.innerHTML = '<div class="wbg-sky" style="background:' + PL[id].sky + '"></div>' + wBgSVG(id); }
-  document.documentElement.style.setProperty("--ptint", PL[id].tint);
+  var key = id + sk;
+  if (bg.getAttribute("data-p") !== key) { bg.setAttribute("data-p", key); bg.innerHTML = '<svg viewBox="0 0 ' + PL[id].tw[0] + ' 300" preserveAspectRatio="xMidYMax slice" width="100%" height="100%"><use href="#' + wSym(id, 0, sk) + '"/></svg>'; }
+}
+
+/* ---------- seasons picker ---------- */
+function seasonPicker() {
+  var cur = S.season || "auto";
+  return '<div class="wseas" role="group" aria-label="Season">' + [["auto", "Auto", "حَسَب الشَّهِر"]].concat(SEASON_ORDER.map(function (k) { return [k, SEASONS[k].n, SEASONS[k].ar]; })).map(function (s) {
+    return '<button class="chipb' + (cur === s[0] ? " on" : "") + '" data-season="' + s[0] + '" aria-pressed="' + (cur === s[0]) + '"><i class="sdot sd-' + s[0] + '"></i>' + s[1] + ' <span class="ar">' + s[2] + '</span></button>';
+  }).join("") + '</div>';
+}
+function setSeason(s) { S.season = s; save(); FX.play("flip"); applyPlace(); route(); }
+
+/* ---------- passport stamps ---------- */
+function stampP(id) { S.stampP = S.stampP || {}; return S.stampP[id] = S.stampP[id] || { w: [], r: 0, t: 0 }; }
+function stampTasks(id) { var p = stampP(id), nw = PL[id].words.length; return [["w", "Hear all " + nw + " words of the place", Math.min(p.w.length, nw) + "/" + nw, p.w.length >= nw], ["r", "Score 100 in Word Run here", (p.r || 0) + "/100", (p.r || 0) >= 100], ["t", "Finish the street talk", p.t ? "done" : "0/1", !!p.t]]; }
+function stampCheck(id) {
+  S.stamps = S.stamps || {};
+  if (S.stamps[id]) return;
+  if (stampTasks(id).every(function (t) { return t[3]; })) {
+    S.stamps[id] = today(); save(); coins(50, "stamp");
+    setTimeout(function () { confetti(90); FX.play("badge"); modal('<div class="stampwin">' + stampArt(id, 1) + '<h2>Passport stamp!</h2><p>You explored <b>' + esc(PL[id].n) + '</b> <span class="ar">' + PL[id].ar + '</span>: words, Word Run and street talk. <b>+50 coins</b>.</p><button class="btn pink" data-close>Yalla</button></div>'); avCheckUnlocks(); }, 600);
+  }
+}
+function stampHeard(id, i) { var p = stampP(id); if (p.w.indexOf(i) < 0) { p.w.push(i); save(); if (p.w.length === PL[id].words.length) { toast("You heard every word of " + PL[id].n, "v"); stampCheck(id); } } }
+function stampArt(id, big) {
+  var P = PL[id], got = S.stamps && S.stamps[id], c = got ? P.ink : "#b9bccb", r = big ? 0 : (PL_ORDER.indexOf(id) * 37 % 17) - 8;
+  return '<svg class="stamp' + (got ? " got" : "") + '" viewBox="0 0 120 120" style="transform:rotate(' + r + 'deg)" role="img" aria-label="' + esc(P.n) + (got ? " stamp" : " (not yet)") + '"><circle cx="60" cy="60" r="54" fill="none" stroke="' + c + '" stroke-width="5" stroke-dasharray="' + (got ? "0" : "6 6") + '"/><circle cx="60" cy="60" r="44" fill="none" stroke="' + c + '" stroke-width="2"/>' +
+    '<text x="60" y="58" text-anchor="middle" font-family="Baloo Bhaijaan 2,Noto Naskh Arabic,sans-serif" font-weight="800" font-size="' + (P.ar.length > 9 ? 14 : 19) + '" fill="' + c + '" direction="rtl">' + P.ar + '</text><text x="60" y="80" text-anchor="middle" font-family="Baloo Bhaijaan 2,sans-serif" font-weight="800" font-size="' + (P.n.length > 12 ? 7.5 : 10) + '" fill="' + c + '" letter-spacing="1">' + esc(P.n.toUpperCase()) + '</text>' + (got ? '<text x="60" y="96" text-anchor="middle" font-size="9" font-weight="700" fill="' + c + '">' + esc(S.stamps[id]) + '</text>' : "") + '</svg>';
+}
+function passportHTML(focus) {
+  var n = Object.keys(S.stamps || {}).length, id = focus || plCur();
+  return '<div class="card pass"><div class="passh"><h2>' + ic("star") + 'Passport <span class="ar">جَواز السَّفَر</span></h2><span class="pill">' + n + ' / ' + PL_ORDER.length + ' stamps</span></div>' +
+    '<div class="passg">' + PL_ORDER.map(function (p) { return '<div class="passs' + (plOpen(p) ? "" : " lock") + (p === id ? " cur" : "") + '">' + stampArt(p) + '</div>'; }).join("") + '</div>' +
+    '<h3>To stamp ' + esc(PL[id].n) + '</h3><ul class="ptask">' + stampTasks(id).map(function (t) { return '<li class="' + (t[3] ? "ok" : "") + '">' + ic(t[3] ? "check" : "clock") + '<span>' + esc(t[1]) + '</span><b>' + esc(t[2]) + '</b>' + (t[3] ? "" : t[0] === "r" ? '<a class="btn sm" href="#run">Play</a>' : t[0] === "t" ? '<a class="btn sm" href="#talk">Talk</a>' : "") + '</li>'; }).join("") + '</ul>' +
+    '<p class="k">All ' + PL_ORDER.length + ' stamps unlock the golden crown.</p></div>';
 }
 
 /* ---------- home banner ---------- */
 function worldBanner() {
-  var id = plCur(), P = PL[id], nx = plNext(), mob = window.innerWidth < 560;
-  var prog = "";
+  var id = plCur(), P = PL[id], nx = plNext(), mob = window.innerWidth < 560, prog = "";
   if (nx) { var need = PLACE_RANK[nx] * RANK_XP - S.xp, pc = Math.max(4, Math.min(100, 100 - need / ((PLACE_RANK[nx] - PLACE_RANK[plLatest()]) * RANK_XP) * 100)); prog = '<div class="wnext"><span>Next stop: <b>' + esc(PL[nx].n) + '</b> <span class="ar">' + PL[nx].ar + '</span></span><div class="bar"><i style="width:' + pc.toFixed(0) + '%"></i></div><small>' + need + ' XP to go</small></div>'; }
   else prog = '<div class="wnext"><span>You have travelled all of Jordan. <b>Ya nashmi!</b></span></div>';
-  return '<div class="card wcard"><div class="wtop"><div><span class="k">Jordan Journey · stop ' + (PL_ORDER.indexOf(plLatest()) + 1) + ' of ' + PL_ORDER.length + '</span><h2>' + esc(P.n) + ' <span class="ar">' + P.ar + '</span></h2></div><div class="row"><a class="btn sm ghost" href="#avatar">' + ic("face") + 'Avatar</a><a class="btn sm" href="#journey">' + ic("map") + 'Map</a></div></div>' +
-    sceneHTML(id, mob ? 200 : 250) + '<p class="wtip">' + ic("speaker") + 'Tap the scene to hear the words of ' + esc(P.n) + '.</p>' + prog + '</div>';
+  return '<div class="card wcard"><div class="wtop"><div><span class="k">Jordan Journey · stop ' + (PL_ORDER.indexOf(plLatest()) + 1) + ' of ' + PL_ORDER.length + '</span><h2>' + esc(P.n) + ' <span class="ar">' + P.ar + '</span></h2></div>' +
+    '<div class="row"><a class="btn sm pink" href="#run">' + ic("rocket") + 'Word Run</a><a class="btn sm" href="#talk">' + ic("chat") + 'Street talk</a><a class="btn sm ghost" href="#journey">' + ic("map") + 'Map</a><a class="btn sm ghost" href="#avatar">' + ic("face") + 'Avatar</a></div></div>' +
+    sceneHTML(id, mob ? 210 : 270, { amb: 1 }) + '<p class="wtip">' + ic("speaker") + 'Tap the scene: your guide says the words of ' + esc(P.n) + '. Passport: ' + Object.keys(S.stamps || {}).length + '/' + PL_ORDER.length + ' stamps.</p>' + prog + '</div>';
 }
 
-/* ---------- journey view: map + every place ---------- */
-var JPOS = { amman: [35.93, 31.95], jerash: [35.89, 32.28], deadsea: [35.5, 31.5], aqaba: [35.0, 29.53], rum: [35.42, 29.58], stars: [35.75, 29.45], petra: [35.44, 30.33], petranight: [35.75, 30.3] };
+/* ---------- journey view: map, seasons, passport and every place ---------- */
+var JPOS = { amman: [35.93, 31.95], irbid: [35.85, 32.55], jerash: [35.89, 32.28], deadsea: [35.5, 31.5], aqaba: [35.0, 29.53], rum: [35.42, 29.58], stars: [35.75, 29.45], petra: [35.44, 30.33], petranight: [35.75, 30.3] };
 function jxy(ll) { return [(ll[0] - 34.8) * 62, (33.5 - ll[1]) * 70]; }
 var JORDAN = [[35.55, 32.68], [35.78, 32.74], [36.07, 32.52], [36.48, 32.38], [36.84, 32.31], [38.79, 33.37], [39.3, 32.23], [38.98, 32.0], [37.0, 31.5], [37.99, 30.5], [37.67, 30.34], [37.5, 29.99], [36.75, 29.86], [36.5, 29.5], [36.07, 29.19], [34.96, 29.36], [35.0, 29.6], [35.13, 30.0], [35.28, 30.5], [35.44, 31.0], [35.47, 31.3], [35.52, 31.8], [35.55, 32.3]];
+function jp(ll) { return jxy(ll).map(n1).join(" "); }
 function jMap() {
-  var pts = JORDAN.map(function (p) { var q = jxy(p); return r1(q[0]) + "," + r1(q[1]); }).join(" ");
-  var o = '<svg class="jmap" viewBox="-10 -10 310 320" role="img" aria-label="Map of Jordan with your journey"><polygon points="' + pts + '" fill="#f6e3c4" stroke="' + WI + '" stroke-width="3" stroke-linejoin="round" filter="url(#wpaper)"/>';
-  o += '<path d="M' + jxy([35.5, 31.8]).map(r1).join(" ") + 'Q' + jxy([35.45, 31.55]).map(r1).join(" ") + ' ' + jxy([35.4, 31.15]).map(r1).join(" ") + 'L' + jxy([35.5, 31.15]).map(r1).join(" ") + 'Q' + jxy([35.6, 31.5]).map(r1).join(" ") + ' ' + jxy([35.56, 31.8]).map(r1).join(" ") + 'Z" fill="#7fd6de" stroke="' + WI + '" stroke-width="2"/>';
-  o += '<path d="M' + jxy([34.9, 29.3]).map(r1).join(" ") + 'L' + jxy([35.0, 29.55]).map(r1).join(" ") + '" stroke="#1fb5c9" stroke-width="8" stroke-linecap="round"/>';
-  var route = PL_ORDER.map(function (id) { return jxy(JPOS[id]).map(r1).join(" "); });
+  var pts = JORDAN.map(function (p) { return jxy(p).map(n1).join(","); }).join(" ");
+  var o = '<svg class="jmap" viewBox="-10 -14 310 324" role="img" aria-label="Map of Jordan with your journey"><polygon points="' + pts + '" fill="#e8d2a6" stroke="none" transform="translate(0 5)"/><polygon points="' + pts + '" fill="#f6e7c8" stroke="' + K + '" stroke-width="3" stroke-linejoin="round"/>';
+  o += '<path d="M' + jp([35.5, 31.8]) + 'Q' + jp([35.45, 31.55]) + ' ' + jp([35.4, 31.15]) + 'L' + jp([35.5, 31.15]) + 'Q' + jp([35.6, 31.5]) + ' ' + jp([35.56, 31.8]) + 'Z" fill="#7fd6de" stroke="' + K + '" stroke-width="2"/>';
+  o += '<path d="M' + jp([34.9, 29.3]) + 'L' + jp([35.0, 29.55]) + '" stroke="#1fb5c9" stroke-width="8" stroke-linecap="round"/>';
+  o += [[35.75, 32.33], [35.8, 32.4], [35.69, 32.27]].map(function (p) { var q = jxy(p); return P("M" + n1(q[0] - 5) + " " + n1(q[1] + 4) + "l5 -11 5 11z", "#4f9a5a", 1.4); }).join("");
+  var aj = jxy([35.6, 32.36]);
+  o += '<text x="' + n1(aj[0]) + '" y="' + n1(aj[1]) + '" font-size="7" font-weight="700" fill="#3f6a4a" text-anchor="middle">Ajloun</text>';
+  var route = PL_ORDER.map(function (id) { return jp(JPOS[id]); });
   o += '<path d="M' + route.join(" L") + '" fill="none" stroke="#e0312b" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" class="jroute"/>';
   var cur = plCur();
   PL_ORDER.forEach(function (id, i) {
-    var q = jxy(JPOS[id]), op = plOpen(id);
-    o += '<g class="jpin' + (op ? "" : " lock") + (id === cur ? " cur" : "") + '" data-jp="' + id + '" style="animation-delay:' + (0.2 + i * 0.08) + 's;transform-origin:' + r1(q[0]) + 'px ' + r1(q[1]) + 'px" tabindex="0" role="button" aria-label="' + esc(PL[id].n) + (op ? "" : " (locked)") + '">' +
-      wP("M" + r1(q[0]) + " " + r1(q[1]) + "c-10 -12 -12 -18 -12 -22a12 12 0 0 1 24 0c0 4 -2 10 -12 22z", op ? (id === cur ? "#ff3d8b" : "#ffd23f") : "#c9b9c9", 2.4) + '<text x="' + r1(q[0]) + '" y="' + r1(q[1] - 18) + '" text-anchor="middle" font-size="11" font-weight="800" font-family="Baloo Bhaijaan 2,sans-serif" fill="' + WI + '">' + (i + 1) + '</text></g>';
+    var q = jxy(JPOS[id]), op = plOpen(id), got = S.stamps && S.stamps[id];
+    o += '<g class="jpin' + (op ? "" : " lock") + (id === cur ? " cur" : "") + '" data-jp="' + id + '" style="animation-delay:' + (0.2 + i * 0.08) + 's;transform-origin:' + n1(q[0]) + 'px ' + n1(q[1]) + 'px" tabindex="0" role="button" aria-label="' + esc(PL[id].n) + (op ? "" : " (locked)") + '">' +
+      P("M" + n1(q[0]) + " " + n1(q[1]) + "c-10 -12 -12 -18 -12 -22a12 12 0 0 1 24 0c0 4 -2 10 -12 22z", op ? (id === cur ? "#ff3d8b" : got ? "#19a35a" : "#ffd23f") : "#c9c3d4", 2.4) + '<text x="' + n1(q[0]) + '" y="' + n1(q[1] - 18) + '" text-anchor="middle" font-size="11" font-weight="800" font-family="Baloo Bhaijaan 2,sans-serif" fill="' + K + '">' + (got ? "✓" : i + 1) + '</text></g>';
   });
   return o + '</svg>';
 }
+function unlocksFor(id) { var items = []; Object.keys(AV_ITEMS).forEach(function (c) { AV_ITEMS[c].forEach(function (it) { if (it[2] === "place " + id) items.push([c, it]); }); }); return items; }
 VIEWS.journey = function () {
   var cur = plCur(), mob = window.innerWidth < 560;
   var cards = PL_ORDER.map(function (id, i) {
-    var P = PL[id], op = plOpen(id), items = [];
-    Object.keys(AV_ITEMS).forEach(function (c) { AV_ITEMS[c].forEach(function (it) { if (it[2] === "place " + id) items.push(it[1]); }); });
-    return '<div class="card jcard' + (op ? "" : " lock") + (id === cur ? " cur" : "") + '" id="jc-' + id + '"><div class="jthumb" style="background:' + P.sky + '">' + (op ? sceneHTML(id, 96, { noRun: true, noTag: true }) : '<div class="jlock">' + ic("lock") + '</div>') + '</div><div class="jinfo"><span class="k">Stop ' + (i + 1) + ' · rank ' + (PLACE_RANK[id] + 1) + ' (' + esc(RANKS_EN[PLACE_RANK[id]]) + ')</span><h3>' + esc(P.n) + ' <span class="ar">' + P.ar + '</span></h3><p>' + esc(P.say) + '</p>' +
+    var P = PL[id], op = plOpen(id), items = unlocksFor(id).map(function (x) { return x[1][1]; });
+    return '<div class="card jcard' + (op ? "" : " lock") + (id === cur ? " cur" : "") + '" id="jc-' + id + '"><div class="jthumb">' + (op ? sceneHTML(id, 110, { noRun: true, noTag: true }) : '<div class="jlockbg" style="background:' + P.sky + '"></div><div class="jlock">' + ic("lock") + '</div>') + '</div><div class="jinfo"><span class="k">Stop ' + (i + 1) + ' · rank ' + (PLACE_RANK[id] + 1) + ' (' + esc(RANKS_EN[PLACE_RANK[id]]) + ')' + (S.stamps && S.stamps[id] ? ' · stamped' : '') + '</span><h3>' + esc(P.n) + ' <span class="ar">' + P.ar + '</span></h3><p>' + esc(P.say) + '</p>' +
       (items.length ? '<p class="jit">' + ic("gift") + 'Unlocks: ' + esc(items.join(", ")) + '</p>' : "") +
       (op ? (id === cur ? '<span class="pill">You are here</span>' : '<button class="btn sm" data-goto="' + id + '">' + ic("map") + 'Go here</button>') : '<span class="pill">' + ic("lock") + ' Reach ' + (PLACE_RANK[id] * RANK_XP) + ' XP</span>') + '</div></div>';
   }).join("");
-  return '<h1>Jordan Journey <span class="ar" style="font-size:1.2rem">رِحْلِة الأُرْدُن</span></h1><p>Every rank takes you somewhere new. Each place has its own scene, words to learn, outfits and a pet to unlock, and it repaints the app around you.</p>' +
-    '<div class="card jtop"><div id="jScene">' + sceneHTML(cur, mob ? 210 : 300, { pop: true }) + '</div><p class="wtip">' + ic("speaker") + 'Tap the scene: your guide says the words of the place.</p><div class="jwords">' + PL[cur].words.map(function (w) { return '<button class="chipb" data-w="' + esc(w[0]) + '"><span class="ar">' + w[0] + '</span> <small>' + esc(w[1]) + '</small></button>'; }).join("") + '</div></div>' +
-    '<div class="jgrid"><div class="card jmapc"><h2>' + ic("route") + 'Your route</h2>' + jMap() + '<p class="k" style="text-align:center">Pins pop up as you rank up. Tap one to jump to it.</p></div><div class="jlist">' + cards + '</div></div>';
+  return '<h1>Jordan Journey <span class="ar" style="font-size:1.2rem">رِحْلِة الأُرْدُن</span></h1><p>Every rank takes you somewhere new. Each place has its own street, people, food, music and words, a Word Run track, a street talk, outfits and a pet to unlock, and a passport stamp.</p>' +
+    '<div class="card jtop"><div id="jScene">' + sceneHTML(cur, mob ? 220 : 320, { pop: true, amb: 1 }) + '</div>' + seasonPicker() + '<p class="wtip">' + ic("speaker") + 'Tap the scene: your guide says the words of the place. Each word you hear counts toward the stamp.</p><div class="jwords">' + PL[cur].words.map(function (w, i) { return '<button class="chipb' + (stampP(cur).w.indexOf(i) >= 0 ? " on" : "") + '" data-w="' + i + '"><span class="ar">' + w[0] + '</span> <small>' + esc(w[1]) + '</small></button>'; }).join("") + '</div>' +
+    '<div class="row jplay"><a class="btn pink" href="#run">' + ic("rocket") + 'Word Run in ' + esc(PL[cur].n) + '</a><a class="btn" href="#talk">' + ic("chat") + 'Street talk</a></div></div>' +
+    '<div class="jgrid"><div class="jside"><div class="card jmapc"><h2>' + ic("route") + 'Your route</h2>' + jMap() + '<p class="k" style="text-align:center">Pins pop up as you rank up. Green pins are stamped.</p></div>' + passportHTML(cur) + '</div><div class="jlist">' + cards + '</div></div>';
 };
 VIEWS.journey.after = function () {
   wWatch(MAIN);
   MAIN.onclick = function (e) {
-    var g = e.target.closest("[data-goto]"); if (g) { S.place = g.getAttribute("data-goto"); save(); applyPlace(); FX.play("flip"); travelShow(S.place, null, function () { route(); }); return; }
+    var s = e.target.closest("button[data-season]"); if (s) { setSeason(s.getAttribute("data-season")); return; }
+    var g = e.target.closest("[data-goto]"); if (g) { S.place = g.getAttribute("data-goto"); save(); applyPlace(); travelShow(S.place, null, function () { route(); }); return; }
     var p = e.target.closest("[data-jp]"); if (p) { var id = p.getAttribute("data-jp"), c = $("#jc-" + id); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); } return; }
-    var w = e.target.closest("[data-w]"); if (w) { try { speak(w.getAttribute("data-w")); } catch (x) { } FX.play("tap"); }
+    var w = e.target.closest("[data-w]"); if (w) { var cur = plCur(), i = +w.getAttribute("data-w"); try { speak(PL[cur].words[i][0]); } catch (x) { } FX.play("tap"); w.classList.add("on"); stampHeard(cur, i); }
   };
   cleanup = function () { MAIN.onclick = null; };
 };
 
-/* ---------- travel: the pop-up book opens on your new place ---------- */
+/* ---------- travel: a boarding pass, then the place builds itself ---------- */
 function travelShow(id, r, done) {
-  wDefs();
+  artDefs();
   var P = PL[id], old = $("#travel"); if (old) old.remove();
-  var items = [];
-  Object.keys(AV_ITEMS).forEach(function (c) { AV_ITEMS[c].forEach(function (it) { if (it[2] === "place " + id) items.push([c, it]); }); });
-  var t = document.createElement("div"); t.id = "travel"; t.setAttribute("role", "dialog"); t.setAttribute("aria-modal", "true");
+  var items = unlocksFor(id), prev = PL_ORDER[Math.max(0, PL_ORDER.indexOf(id) - 1)];
+  var t = document.createElement("div"); t.id = "travel"; t.setAttribute("role", "dialog"); t.setAttribute("aria-modal", "true"); t.setAttribute("aria-label", "Travelling to " + P.n);
   var w = Math.min(window.innerWidth - 24, 760), h = Math.round(Math.min(300, w * 0.42));
-  t.innerHTML = '<div class="tbook"><div class="tcover"><span class="ar">' + P.ar + '</span></div><div class="tpage">' + sceneHTML(id, h, { pop: true }) + '</div>' +
+  t.innerHTML = '<div class="tcard"><div class="tticket"><div><small>FROM</small><b>' + esc(PL[prev].n) + '</b></div><svg viewBox="0 0 60 20" width="60" aria-hidden="true">' + Ln("M2 10h42", "#fff", 2.4, ' stroke-dasharray="3 5"') + '<path d="M44 3l14 7 -14 7z" fill="#ffd23f"/></svg><div><small>TO</small><b>' + esc(P.n) + '</b></div><span class="ar">' + P.ar + '</span></div><div class="tpage">' + sceneHTML(id, h, { pop: true }) + '</div>' +
     '<div class="ttxt">' + (r != null ? '<span class="k">Rank up! ' + esc(RANKS_EN[r]) + ' <span class="ar">' + esc(RANKS[r]) + '</span></span>' : '<span class="k">Travelling to</span>') +
     '<h2>' + (r != null ? "Welcome to " : "") + esc(P.n) + ' <span class="ar">' + P.ar + '</span></h2><p>' + esc(P.say) + '</p>' +
     (items.length ? '<div class="tun">' + items.map(function (x) { var o = {}; o[x[0]] = x[1][0]; return '<div class="unl-i"><div class="unl-a">' + (x[0] === "pet" ? petSVG(x[1][0]) : avatarSVG(Object.assign({}, S.av, o), "wave", "headcrop")) + '</div><small>' + esc(x[1][1]) + '</small></div>'; }).join("") + '</div>' : "") +
     '<button class="btn pink" id="tGo">' + (r != null ? "Yalla, explore!" : "Let's go") + '</button></div></div>';
   document.body.appendChild(t);
-  FX.play("flip"); setTimeout(function () { FX.play(r != null ? "level" : "pop"); }, 700);
+  wWatch(t);
+  FX.play("swipe"); setTimeout(function () { FX.play(r != null ? "level" : "pop"); }, 700);
   if (r != null) setTimeout(function () { confetti(90); }, 900);
   var close = function () { t.classList.add("out"); setTimeout(function () { t.remove(); applyPlace(); if (done) done(); }, 320); };
   $("#tGo").onclick = close;
   t.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
   setTimeout(function () { $("#tGo") && $("#tGo").focus(); }, 900);
 }
+
+/* =====================================================================
+   WORD RUN: the runner keeps going; run into the Arabic word that matches the prompt, jump over the wrong ones,
+   grab food in the air for +10 HP.
+   ===================================================================== */
+var FOODS = {
+  knafeh: ["كْنافِة", "knafeh", function () { return E(30, 34, 24, 8, "#c9ccd8", 2.4) + R(10, 18, 40, 14, "#ff8a1f", 2.4, 3) + R(12, 20, 36, 4, "#ffb347", 0) + [16, 24, 32, 40].map(function (x) { return C(x, 20, 1.8, "#4cc25a", 0); }).join(""); }],
+  falafel: ["فَلافِل", "falafel", function () { return P("M14 18l16 28 16 -28z", "#f4f1ea", 2.4) + C(22, 16, 7, "#8a5a2b", 2.2) + C(36, 15, 7, "#9a6a35", 2.2) + C(29, 8, 7, "#7a4a22", 2.2) + C(27, 6, 1.2, "#4cc25a", 0); }],
+  kaak: ["كَعِك", "sesame ka'ak", function () { return E(30, 26, 22, 14, "none", 0, ' stroke="' + K + '" stroke-width="12"') + E(30, 26, 22, 14, "none", 0, ' stroke="#d99a4a" stroke-width="8"') + [[14, 22], [22, 14], [36, 13], [46, 22], [40, 37], [20, 36]].map(function (p) { return E(p[0], p[1], 1.2, 0.7, "#fff6d8", 0); }).join(""); }],
+  shawarma: ["شاوَرْما", "shawarma", function () { return P("M14 40l28 -30q6 0 6 6l-28 30z", "#f2d6a0", 2.4) + P("M20 34l18 -18 4 4 -18 18z", "#c0603a", 0) + Ln("M24 34l14 -14", "#4cc25a", 2) + R(10, 36, 18, 10, "#e0312b", 2, 2, ' transform="rotate(-45 19 41)"'); }],
+  tea: ["شاي", "mint tea", function () { return P("M18 14h24l-4 30h-16z", "#b8641c", 2.4) + R(20, 15, 20, 5, "#ffcf8a", 0) + E(30, 46, 16, 3, "#c9ccd8", 2) + P("M34 10q8 -8 4 -12q-6 2 -4 12z", "#4cc25a", 1.6) + Ln("M26 8q-4 -6 0 -10", "#fff", 2); }],
+  dates: ["تَمِر", "dates", function () { return E(30, 38, 24, 7, "#e9dcc0", 2.2) + [[18, 30], [30, 27], [42, 30], [24, 20], [36, 20]].map(function (p) { return E(p[0], p[1], 6, 8.5, "#7a3a1e", 2) + E(p[0] - 2, p[1] - 3, 1.4, 2.5, "#b86a3e", 0); }).join(""); }],
+  juice: ["عَصير", "fresh juice", function () { return P("M18 10h24l-3 34h-18z", "#ff8a1f", 2.4) + R(20, 11, 20, 5, "#ffd23f", 0) + Ln("M34 10l6 -10", K, 2.4) + C(40, 12, 6, "#ffd23f", 2); }],
+  fish: ["سَمَك", "fish", function () { return E(30, 40, 26, 6, "#f4f1ea", 2.2) + P("M10 28q16 -16 34 0q-16 16 -34 0z", "#ff8a5a", 2.4) + P("M44 28l10 -8v16z", "#ff8a5a", 2.2) + C(18, 26, 1.8, K, 0) + Ln("M24 24v8M30 23v10", "#c95a2a", 1.4); }],
+  olives: ["زيتون", "olives", function () { return E(30, 38, 24, 8, "#f4f1ea", 2.2) + [[18, 30], [30, 28], [42, 30], [24, 22], [36, 22]].map(function (p, i) { return E(p[0], p[1], 6, 5, i % 2 ? "#3f6a2a" : "#2a2a3a", 2) + C(p[0] - 2, p[1] - 2, 1.2, "#fff", 0); }).join(""); }],
+  mansaf: ["مَنْسَف", "mansaf", function () { return E(30, 40, 28, 8, "#c9ccd8", 2.4) + P("M6 38q24 -30 48 0z", "#f6e7a8", 2.4) + C(30, 18, 7, "#b8743a", 2) + C(22, 24, 5, "#a0602a", 2) + C(38, 24, 5, "#a0602a", 2) + [[16, 32], [26, 30], [36, 31], [44, 34]].map(function (p) { return E(p[0], p[1], 2.2, 1.2, "#fff", 0.8); }).join("") + C(20, 34, 1.2, "#4cc25a", 0) + C(40, 33, 1.2, "#4cc25a", 0); }]
+};
+function foodSVG(f) { return '<svg viewBox="0 -4 60 56">' + FOODS[f][2]() + '</svg>'; }
+function runPool(id) {
+  var pool = PL[id].words.map(function (w) { return [w[0].split(" / ")[0], w[1]]; });
+  if (typeof VOCAB !== "undefined") {
+    var lv = S.lvl || 1, v = VOCAB.filter(function (x) { return x && x[0] && x[2] && (x[4] || 1) <= lv + 1 && x[2].length < 22 && x[0].length < 16; });
+    for (var i = 0; i < 14 && v.length; i++) { var x = v.splice(Math.floor(Math.random() * v.length), 1)[0]; pool.push([x[0].split(" / ")[0], x[2]]); }
+  }
+  var seen = {}; return pool.filter(function (w) { var k2 = w[1].toLowerCase(); if (seen[k2] || seen[w[0]]) return false; seen[k2] = seen[w[0]] = 1; return true; });
+}
+VIEWS.run = function () {
+  var id = plCur(), P = PL[id], best = (S.runBest || {})[id] || 0;
+  return '<h1>Word Run <span class="ar" style="font-size:1.2rem">سِباق الكَلِمات</span></h1><p>You run through ' + esc(P.n) + '. The prompt shows an English word: <b>run into the matching Arabic word</b> and <b>jump over the wrong ones</b>. Grab food in the air for <b>+10 HP</b>. Tap, click or press Space to jump.</p>' +
+    '<div class="card runc"><div id="runStage"></div></div><div class="runfoot"><span class="pill">' + ic("trophy") + 'Best here: ' + best + '</span><span class="pill">' + ic("star") + 'Stamp needs 100</span><a class="btn sm ghost" href="#journey">' + ic("map") + 'Change place</a></div>';
+};
+VIEWS.run.after = function () {
+  var id = plCur(), mob = window.innerWidth < 560, h = mob ? 280 : 340, k = h / WH, host = $("#runStage");
+  host.innerHTML = sceneHTML(id, h, { game: 1, noTag: 1 });
+  var sc = host.firstChild, A = S.av || AV0;
+  sc.setAttribute("role", "application"); sc.setAttribute("aria-label", "Word Run game. Press Space to jump.");
+  var hud = document.createElement("div"); hud.className = "rhud"; sc.appendChild(hud);
+  var pr = document.createElement("div"); pr.className = "rprompt"; sc.appendChild(pr);
+  var layer = document.createElement("div"); layer.className = "ritems"; sc.appendChild(layer);
+  var RX = 70, GR = 258;
+  var rn = document.createElement("div"); rn.className = "rrun"; rn.style.height = n1(84 * k) + "px"; rn.style.left = n1((RX - 30) * k) + "px"; rn.style.bottom = n1((WH - GR) * k) + "px";
+  rn.innerHTML = (A.pet && A.pet !== "none" ? '<div class="wpet" style="width:' + n1(34 * k) + 'px">' + petSVG(A.pet) + '</div>' : "") + '<div class="rbody" style="width:' + n1(84 * k * 120 / 164) + 'px">' + avatarSVG(A, "run") + '</div>';
+  sc.appendChild(rn);
+  var ov = document.createElement("div"); ov.className = "rover"; sc.appendChild(ov);
+  var ws = $$(".ws.jsx", sc), tws = PL[id].tw.map(function (w) { return w * k; });
+  var G = { pool: runPool(id), hearts: 3, score: 0, combo: 0, bestCombo: 0, right: 0, missed: [], t: 75, dist: 0, v: 190, y: 0, vy: 0, items: [], wave: null, on: false, last: 0, raf: 0, nextFood: 2 };
+  function hudDraw() { hud.innerHTML = '<span class="rh" aria-label="' + G.hearts + ' hearts">' + [0, 1, 2].map(function (i) { return '<i class="' + (i < G.hearts ? "on" : "") + '">' + ic("heart") + '</i>'; }).join("") + '</span><span><b>' + G.score + '</b> pts</span>' + (G.combo > 1 ? '<span class="rc">x' + G.combo + '</span>' : "") + '<span>' + ic("clock") + Math.max(0, Math.ceil(G.t)) + 's</span>'; }
+  function say(t) { try { speak(t); } catch (e) { } }
+  function pop(txt, x, y, cls) { var d = document.createElement("div"); d.className = "rpop " + (cls || ""); d.textContent = txt; d.style.left = n1(x * k) + "px"; d.style.bottom = n1((WH - y) * k) + "px"; sc.appendChild(d); setTimeout(function () { d.remove(); }, 1000); }
+  function newWave() {
+    var pool = G.pool, tgt = pool[Math.floor(Math.random() * pool.length)], others = pool.filter(function (w) { return w !== tgt; }), ch = [tgt];
+    while (ch.length < 3 && others.length) ch.push(others.splice(Math.floor(Math.random() * others.length), 1)[0]);
+    ch.sort(function () { return Math.random() - 0.5; });
+    G.wave = { t: tgt, done: false };
+    pr.innerHTML = '<small>Find</small><b>' + esc(tgt[1]) + '</b><button class="rsay" aria-label="Hear the Arabic">' + ic("speaker") + '</button>';
+    pr.querySelector(".rsay").onclick = function (e) { e.stopPropagation(); say(tgt[0]); };
+    var x = sc.clientWidth / k + 40;
+    ch.forEach(function (w) {
+      var wd = 34 + w[0].length * 8, el = document.createElement("div"); el.className = "rchip"; el.innerHTML = '<span class="ar">' + w[0] + '</span>';
+      el.style.width = n1(wd * k) + "px"; el.style.bottom = n1((WH - GR) * k) + "px"; layer.appendChild(el);
+      G.items.push({ kind: "w", w: w, ok: w === tgt, x: x, wd: wd, el: el, wave: G.wave });
+      x += wd + 170 + Math.random() * 110;
+    });
+    if (--G.nextFood <= 0) {
+      G.nextFood = 2 + Math.floor(Math.random() * 2);
+      var fs = PL[id].food, f = fs[Math.floor(Math.random() * fs.length)], fe = document.createElement("div"); fe.className = "rfood"; fe.innerHTML = foodSVG(f) + '<em>+10 HP</em>';
+      fe.style.width = n1(44 * k) + "px"; fe.style.bottom = n1((WH - GR + 100) * k) + "px"; layer.appendChild(fe);
+      G.items.push({ kind: "f", f: f, x: sc.clientWidth / k + 130, wd: 44, el: fe });
+    }
+  }
+  function hit(it) {
+    it.gone = true;
+    if (it.kind === "f") {
+      it.el.classList.add("got"); var F = FOODS[it.f];
+      if (G.hearts < 3) { G.hearts++; pop("+10 HP", RX, GR - 120, "hp"); } else { G.score += 5; pop("+5", RX, GR - 120, "hp"); }
+      FX.play("coin"); toast(F[1] + "  " + F[0]); say(F[0]); hudDraw(); return;
+    }
+    if (it.ok) {
+      G.combo++; G.bestCombo = Math.max(G.bestCombo, G.combo); G.right++; var pts = 10 + Math.min(10, (G.combo - 1) * 2); G.score += pts;
+      it.el.classList.add("got"); pop("+" + pts, RX + 10, GR - 80); FX.play(G.combo > 2 ? "combo" : "ok"); say(it.w[0]);
+      it.wave.done = true; G.items.forEach(function (o) { if (o.wave === it.wave && !o.gone) { o.gone = true; o.el.classList.add("fade"); } });
+    } else {
+      G.hearts--; G.combo = 0; it.el.classList.add("bad"); sc.classList.remove("rshake"); void sc.offsetWidth; sc.classList.add("rshake"); FX.play("bad");
+      pop("✗ " + it.w[1], RX + 10, GR - 80, "no"); if (G.missed.indexOf(it.wave.t) < 0) G.missed.push(it.wave.t);
+    }
+    hudDraw();
+  }
+  function jump() { if (G.on && G.y >= -2) { G.vy = -640; FX.play("swipe"); } }
+  function step(ts) {
+    if (!G.on) return;
+    var dt = Math.min(0.05, (ts - (G.last || ts)) / 1000); G.last = ts;
+    G.t -= dt; G.v = Math.min(310, G.v + dt * 2.2); G.dist += G.v * dt;
+    G.vy += 1600 * dt; G.y = Math.min(0, G.y + G.vy * dt); if (G.y >= 0) G.vy = 0;
+    for (var i = 0; i < 3; i++) if (ws[i]) ws[i].style.transform = "translateX(" + n1(-((G.dist * [0.13, 0.34, 1][i] * k) % tws[i])) + "px)";
+    rn.style.transform = "translateY(" + n1(G.y * k) + "px)";
+    var bsvg = rn.querySelector(".av2"); if (bsvg) { var ps = G.y < -2 ? "jump" : "run"; if (bsvg.getAttribute("data-pose") !== ps) bsvg.setAttribute("data-pose", ps); }
+    G.items.forEach(function (it) {
+      it.x -= G.v * dt; it.el.style.transform = "translateX(" + n1(it.x * k) + "px)";
+      if (it.gone) return;
+      if (it.x < RX + 12 && it.x + it.wd > RX - 12) {
+        if (it.kind === "w" && G.y > -30) hit(it);
+        else if (it.kind === "f" && G.y < -60) hit(it);
+      }
+      if (it.kind === "w" && it.ok && !it.gone && it.x + it.wd < RX - 12) { it.gone = true; it.wave.done = true; G.hearts--; G.combo = 0; FX.play("bad"); it.el.classList.add("bad"); pop("Missed: " + it.w[0], RX, GR - 90, "no"); if (G.missed.indexOf(it.w) < 0) G.missed.push(it.w); hudDraw(); }
+    });
+    G.items = G.items.filter(function (it) { if (it.x + it.wd < -60) { it.el.remove(); return false; } return true; });
+    var waveLeft = G.items.some(function (it) { return it.kind === "w" && it.wave === G.wave && it.x + it.wd > RX - 30; });
+    if (!G.wave || !waveLeft) newWave();
+    if (Math.ceil(G.t) !== G._ts) { G._ts = Math.ceil(G.t); hudDraw(); }
+    if (G.hearts <= 0 || G.t <= 0) { end(); return; }
+    G.raf = requestAnimationFrame(step);
+  }
+  function start() {
+    layer.innerHTML = ""; G.items = []; G.hearts = 3; G.score = 0; G.combo = 0; G.bestCombo = 0; G.right = 0; G.missed = []; G.t = 75; G.v = 190; G.dist = 0; G.y = 0; G.vy = 0; G.wave = null; G.nextFood = 2; G.last = 0;
+    ov.hidden = true; G.on = true; hudDraw(); FX.play("tap"); G.raf = requestAnimationFrame(step);
+  }
+  function end() {
+    G.on = false; cancelAnimationFrame(G.raf);
+    var xp = Math.min(60, 5 + Math.round(G.score / 8)), cn = G.right + Math.floor(G.bestCombo / 3) * 2;
+    S.runBest = S.runBest || {}; var nb = G.score > (S.runBest[id] || 0); if (nb) S.runBest[id] = G.score;
+    var p = stampP(id); p.r = Math.max(p.r || 0, G.score); save();
+    ov.hidden = false;
+    ov.innerHTML = '<div class="rres"><h2>' + (G.hearts <= 0 ? "Out of hearts!" : "Time!") + '</h2><p class="rbig"><b>' + G.score + '</b> points' + (nb ? ' <span class="pill">New best</span>' : "") + '</p><p>' + G.right + ' words right · best combo x' + G.bestCombo + ' · +' + xp + ' XP · +' + cn + ' coins</p>' +
+      (G.missed.length ? '<div class="rmiss"><small>Words to practise:</small>' + G.missed.map(function (w) { return '<button class="chipb" data-say="' + esc(w[0]) + '"><span class="ar">' + w[0] + '</span> <small>' + esc(w[1]) + '</small></button>'; }).join("") + '</div>' : "") +
+      '<div class="row"><button class="btn pink" data-rgo>' + ic("play") + 'Run again</button><a class="btn" href="#talk">' + ic("chat") + 'Street talk</a></div></div>';
+    addXP(xp, "Word Run"); if (cn) coins(cn, "run"); FX.play(G.score >= 100 ? "win" : "level"); if (G.score >= 100) confetti(60);
+    stampCheck(id);
+  }
+  ov.innerHTML = '<div class="rres"><h2>Ready?</h2><p>Match the English prompt. Run into the right Arabic word, jump the rest. Food in the air: <b>+10 HP</b>.</p><div class="row"><button class="btn pink" data-rgo>' + ic("play") + 'Start</button></div><p class="k">Space, ↑ or tap to jump</p></div>';
+  sc.addEventListener("pointerdown", function (e) { if (e.target.closest("button,a")) return; if (G.on) { e.preventDefault(); jump(); } });
+  ov.addEventListener("click", function (e) {
+    if (e.target.closest("[data-rgo]")) { start(); return; }
+    if (e.target.closest("[data-rres]")) { ov.hidden = true; G.on = true; G.last = 0; G.raf = requestAnimationFrame(step); return; }
+    var s = e.target.closest("[data-say]"); if (s) say(s.getAttribute("data-say"));
+  });
+  var key = function (e) { if (e.code === "Space" || e.key === "ArrowUp") { if (G.on) { e.preventDefault(); jump(); } } };
+  document.addEventListener("keydown", key);
+  var vis = function () { if (document.hidden && G.on) { G.on = false; cancelAnimationFrame(G.raf); ov.hidden = false; ov.innerHTML = '<div class="rres"><h2>Paused</h2><div class="row"><button class="btn pink" data-rres>' + ic("play") + 'Keep running</button></div></div>'; } };
+  document.addEventListener("visibilitychange", vis);
+  hudDraw();
+  cleanup = function () { G.on = false; cancelAnimationFrame(G.raf); document.removeEventListener("keydown", key); document.removeEventListener("visibilitychange", vis); };
+};
+
+/* =====================================================================
+   STREET TALK: a short real conversation with someone who lives there. Pick the reply a local would say.
+   ===================================================================== */
+VIEWS.talk = function () {
+  var id = plCur(), P = PL[id], T = P.talk;
+  return '<h1>Street talk <span class="ar" style="font-size:1.2rem">حَكي الشّارِع</span></h1><p>Meet <b>' + esc(T.who) + '</b> in ' + esc(P.n) + '. Listen, then pick what a local would answer. Every good first try earns coins.</p>' +
+    '<div class="card talkc"><div class="tsc">' + sceneHTML(id, window.innerWidth < 560 ? 180 : 220, { noRun: 1 }) + '<div class="tnpc">' + avatarSVG(Object.assign({ pet: "none", bottom: "jeans", shoes: "sneakers" }, T.look), "wave") + '</div><div class="tme">' + avatarSVG(Object.assign({}, S.av || AV0, { pet: "none" }), "idle") + '</div></div><div id="tlog" class="tlog" aria-live="polite"></div><div id="topt" class="topt"></div></div>' +
+    '<div class="runfoot"><a class="btn sm ghost" href="#journey">' + ic("map") + 'Change place</a></div>';
+};
+VIEWS.talk.after = function () {
+  var id = plCur(), T = PL[id].talk, i = 0, tries = 0, good = 0, log = $("#tlog"), opt = $("#topt"), npcSvg = $(".tnpc svg"), meSvg = $(".tme svg"), tm = null;
+  wWatch(MAIN);
+  function line(who, ar, en) { var d = document.createElement("div"); d.className = "tline tl-" + who; d.innerHTML = '<div class="tb">' + A(ar) + '<span class="tl"></span><small>' + esc(en) + '</small></div>'; log.appendChild(d); fillTL(d); return d; }
+  function turn() {
+    if (i >= T.lines.length) return finish();
+    var L = T.lines[i]; tries = 0;
+    line("npc", L[0], L[1]); if (npcSvg) { npcSvg.setAttribute("data-pose", "wave"); }
+    try { speak(L[0]); } catch (e) { }
+    var os = L[2].slice().sort(function () { return Math.random() - 0.5; });
+    opt.innerHTML = '<p class="k">Your reply:</p>' + os.map(function (o) { return '<button class="topb" data-ok="' + (o[2] ? 1 : 0) + '" data-en="' + esc(o[1]) + '" data-ar="' + esc(o[0]) + '"><span class="ar">' + esc(o[0]) + '</span><small>' + esc(o[1]) + '</small></button>'; }).join("");
+  }
+  function finish() {
+    line("npc", T.end[0], T.end[1]); try { speak(T.end[0]); } catch (e) { }
+    if (npcSvg) npcSvg.setAttribute("data-pose", "cheer"); if (meSvg) meSvg.setAttribute("data-pose", "cheer");
+    var p = stampP(id), first = !p.t; p.t = 1; save();
+    opt.innerHTML = '<div class="tdone"><h3>Conversation done!</h3><p>' + good + ' of ' + T.lines.length + ' right on the first try.' + (T.tip ? ' <b>Custom:</b> ' + esc(T.tip) : "") + '</p><div class="row"><button class="btn" data-again>' + ic("loop") + 'Talk again</button><a class="btn pink" href="#run">' + ic("rocket") + 'Word Run</a></div></div>';
+    addXP(first ? 15 : 5, "Street talk"); confetti(50); FX.play("win");
+    stampCheck(id);
+  }
+  opt.onclick = function (e) {
+    if (e.target.closest("[data-again]")) { route(); return; }
+    var b = e.target.closest(".topb"); if (!b || b.disabled) return;
+    if (b.getAttribute("data-ok") === "1") {
+      $$(".topb", opt).forEach(function (x) { x.disabled = true; }); b.classList.add("ok");
+      if (!tries) { good++; coins(3, "talk"); }
+      FX.play("ok"); line("me", b.getAttribute("data-ar"), b.getAttribute("data-en"));
+      if (meSvg) { meSvg.setAttribute("data-pose", "wave"); setTimeout(function () { meSvg.setAttribute("data-pose", "idle"); }, 1400); }
+      try { speak(b.getAttribute("data-ar")); } catch (x) { }
+      i++; tm = setTimeout(turn, 1700);
+    } else {
+      tries++; b.classList.add("no"); b.disabled = true; FX.play("bad");
+      toast("That means \"" + b.getAttribute("data-en") + "\". Try another.", "x");
+    }
+  };
+  turn();
+  cleanup = function () { opt.onclick = null; clearTimeout(tm); };
+};
+
+/* =====================================================================
+   SOUNDS OF THE PLACE: generative ambience (traffic, waves, wind, birds, crickets, fire) and new music.
+   ===================================================================== */
+var AMB = { id: null, g: null, beds: [], timer: null };
+AMB.stop = function () {
+  clearInterval(AMB.timer); AMB.timer = null;
+  if (AMB.g && FX.ac) { var g = AMB.g, t = FX.ac.currentTime, beds = AMB.beds; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.6); setTimeout(function () { beds.forEach(function (b) { try { b.stop(); } catch (e) { } }); try { g.disconnect(); } catch (e) { } }, 700); }
+  AMB.beds = []; AMB.g = null; AMB.id = null;
+};
+function ambBed(type, freq, q, v, lfo) {
+  var ac = FX.ac, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = FX.noiseBuf; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q || 0.7; g.gain.value = v;
+  s.connect(f); f.connect(g); g.connect(AMB.g); s.start();
+  if (lfo) { var o = ac.createOscillator(), og = ac.createGain(); o.frequency.value = lfo[0]; og.gain.value = lfo[1]; o.connect(og); og.connect(lfo[2] === "f" ? f.frequency : g.gain); o.start(); AMB.beds.push(o); }
+  AMB.beds.push(s);
+}
+var AMBS = {
+  city: function () { ambBed("lowpass", 260, 0.6, 0.12, [0.07, 0.04]); ambBed("bandpass", 900, 0.9, 0.025, [0.2, 0.012]); },
+  sea: function () { ambBed("lowpass", 700, 0.5, 0.06, [0.12, 0.08]); ambBed("highpass", 3000, 0.5, 0.012, [0.12, 0.01]); },
+  wind: function () { ambBed("bandpass", 500, 2, 0.07, [0.05, 260, "f"]); },
+  night: function () { ambBed("lowpass", 200, 0.6, 0.03); }
+};
+var AMBE = {
+  horn: function (t) { var f = 380 + Math.random() * 160; tone(f, t, 0.18, "square", 0.025, AMB.g); tone(f * 1.26, t, 0.18, "square", 0.018, AMB.g); if (Math.random() < 0.5) tone(f, t + 0.25, 0.12, "square", 0.02, AMB.g); },
+  bird: function (t) { var f = 2400 + Math.random() * 1600; for (var i = 0; i < 2 + Math.floor(Math.random() * 3); i++) tone(f, t + i * 0.11, 0.08, "sine", 0.03, AMB.g, f * 1.4); },
+  gull: function (t) { tone(1400, t, 0.35, "sawtooth", 0.012, AMB.g, 900); tone(1500, t + 0.4, 0.3, "sawtooth", 0.01, AMB.g, 1000); },
+  cricket: function (t) { var f = 4200 + Math.random() * 600; for (var i = 0; i < 6; i++) tone(f, t + i * 0.05, 0.03, "sine", 0.012, AMB.g); },
+  fire: function (t) { for (var i = 0; i < 3; i++) noise(t + Math.random() * 0.3, 0.03, 0.05, "highpass", 2000 + Math.random() * 2000, AMB.g); },
+  hoof: function (t) { for (var i = 0; i < 4; i++) noise(t + i * 0.16, 0.05, 0.07, "bandpass", 700 + (i % 2) * 200, AMB.g); },
+  bell: function (t) { tone(1320, t, 0.6, "triangle", 0.015, AMB.g); tone(1980, t + 0.01, 0.4, "sine", 0.006, AMB.g); },
+  flute: function (t) { var sc = [0, 1, 4, 5, 7, 8, 10, 12], b = 587; for (var i = 0; i < 4; i++) tone(b * semi(sc[Math.floor(Math.random() * sc.length)]), t + i * 0.42, 0.5, "sine", 0.02, AMB.g, 0, 0.08); },
+  murmur: function (t) { for (var i = 0; i < 3; i++) noise(t + i * 0.2, 0.25, 0.02, "bandpass", 500 + Math.random() * 600, AMB.g); }
+};
+var AMB_OF = { amman: ["city", { horn: 0.12, bird: 0.06, murmur: 0.1 }], irbid: ["city", { horn: 0.1, bird: 0.1, murmur: 0.16 }], jerash: ["wind", { bird: 0.16, hoof: 0.06 }], deadsea: ["sea", { gull: 0.03, bird: 0.03 }], aqaba: ["sea", { gull: 0.08, bell: 0.03 }],
+  rum: ["wind", { bird: 0.03, bell: 0.04 }], stars: ["night", { cricket: 0.25, fire: 0.3 }], petra: ["wind", { hoof: 0.08, bird: 0.06 }], petranight: ["night", { cricket: 0.2, flute: 0.06 }] };
+AMB.start = function (id) {
+  if (!S.snd || !S.amb || !AMB_OF[id]) return;
+  if (AMB.id === id && AMB.g) return;
+  AMB.stop();
+  var ac = acInit(); if (!ac || ac.state !== "running") return;
+  AMB.id = id; AMB.g = ac.createGain(); AMB.g.gain.value = 0; AMB.g.connect(FX.out);
+  AMB.g.gain.linearRampToValueAtTime(0.4 * (S.mvol || 0.5) + 0.15, ac.currentTime + 1.5);
+  var cfg = AMB_OF[id]; AMBS[cfg[0]]();
+  AMB.timer = setInterval(function () { if (!AMB.g) return; var t = FX.ac.currentTime + 0.05; Object.keys(cfg[1]).forEach(function (e) { if (Math.random() < cfg[1][e]) try { AMBE[e](t + Math.random() * 0.2); } catch (x) { } }); }, 700);
+};
+/* the first tap anywhere unlocks audio: start the sounds of the scene in view */
+document.addEventListener("pointerdown", function () { if (!AMB.g && S.amb) { var h = $(".wscene[data-ambhost]:not(.paused)"); if (h) setTimeout(function () { AMB.start(h.getAttribute("data-place")); }, 50); } }, true);
+/* new music in the same generative engine */
+TRACKS.dabke = { n: "Dabke in Irbid", ar: "دَبْكِة", bpm: 128, root: D4, sc: [0, 1.5, 3, 5, 7, 8, 10], rh: "dabke" };
+TRACKS.rababa = { n: "Rababa by the fire", ar: "رَبابِة", bpm: 70, root: D4 * semi(-5), sc: [0, 2, 3.5, 5, 7, 9, 10.5], rh: "wahda" };
+TRACKS.sea = { n: "Red Sea breeze", ar: "بَحْري", bpm: 96, root: D4 * semi(2), sc: [0, 2, 4, 5, 7, 9, 11], rh: "maqsum" };
+RHY.dabke = "DT.TD.TT";
+Object.defineProperty(TRACKS, "place", { enumerable: true, configurable: true, get: function () { var t = TRACKS[PL[plCur()].track] || TRACKS.hijaz; return { n: "Follows your place", ar: "حَسَب المَكان", bpm: t.bpm, root: t.root, sc: t.sc, rh: t.rh }; } });
+
+/* ---------- wiring into the app ---------- */
 var _lvW = levelUp;
 levelUp = function (r) {
   var id = null; PL_ORDER.forEach(function (p) { if (PLACE_RANK[p] === r) id = p; });
-  if (id && (!S.place || S.place === "auto" || true)) { S.place = "auto"; save(); travelShow(id, r, function () { if (location.hash === "#home" || !location.hash) route(); }); }
+  if (id) { S.place = "auto"; save(); travelShow(id, r, function () { if (location.hash === "#home" || !location.hash) route(); }); }
   else _lvW(r);
 };
-
-/* ---------- wiring into the app ---------- */
-SFX.paper = function (t) { noise(t, 0.09, 0.1, "bandpass", 2600, null, 1200); noise(t + 0.06, 0.06, 0.06, "highpass", 5000); };
-HAPT.paper = 8;
 var _apW = applyPrefs;
 applyPrefs = function () {
   _apW.apply(this, arguments);
   S.av = Object.assign({}, AV0, S.g === "f" && !S.av ? { hair: "long" } : {}, S.av || {});
-  S.avGot = S.avGot || {};
+  S.avGot = S.avGot || {}; S.stamps = S.stamps || {}; S.stampP = S.stampP || {}; S.coins = S.coins || 0;
+  if (S.amb == null) S.amb = 1;
+  if (!S.trackV2) { S.trackV2 = 1; S.track = "place"; }
   applyPlace();
 };
+var _routeW = route;
+route = function () { AMB.stop(); return _routeW.apply(this, arguments); };
 var _homeW = VIEWS.home;
 VIEWS.home = function () { return worldBanner() + _homeW.apply(this, arguments); };
 VIEWS.home.after = function () { if (_homeW.after) _homeW.after.apply(this, arguments); wWatch(MAIN); };
 var _barW = bar;
-bar = function () { _barW.apply(this, arguments); avCheckUnlocks(); var p = plCur(); if (document.body.getAttribute("data-place") !== p) applyPlace(); };
+bar = function () { _barW.apply(this, arguments); coinPill(); avCheckUnlocks(); var p = plCur(); if (document.body.getAttribute("data-place") !== p) applyPlace(); };
+window.worldRefresh = function () { var h = (location.hash || "#home").slice(1); if (h === "home" || h === "journey" || h === "") route(); };
 if (typeof NAV !== "undefined") {
   try {
     NAV.forEach(function (g) {
-      if (g[0] === "Learn" || g.t === "Learn") (g[1] || g.items).splice(1, 0, ["journey", "Jordan Journey", "map"]);
-      if (g[0] === "You" || g.t === "You") (g[1] || g.items).splice(0, 0, ["avatar", "My avatar", "face"]);
+      if (g[0] === "Learn") g[1].splice(1, 0, ["journey", "Jordan Journey", "map"], ["run", "Word Run", "rocket"], ["talk", "Street talk", "chat"]);
+      if (g[0] === "You") g[1].splice(0, 0, ["avatar", "My avatar", "face"]);
     });
   } catch (e) { }
 }
