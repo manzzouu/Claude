@@ -264,7 +264,9 @@ function confetti(n) {
 }
 function toast(msg, cls) {
   var t = document.createElement("div"); t.className = "toast " + (cls || ""); t.textContent = msg;
-  $("#toasts").appendChild(t); setTimeout(function () { t.remove(); }, 2600);
+  var box = $("#toasts"); box.appendChild(t);
+  while (box.children.length > 3) box.removeChild(box.firstChild);
+  setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2600);
 }
 var buddyT = null;
 function buddy(mood, text) {
@@ -279,7 +281,13 @@ function modal(html, onClose) {
   var root = $("#modalRoot");
   root.innerHTML = '<div class="modal" role="dialog" aria-modal="true"><div class="card">' + html + '</div></div>';
   var m = root.firstChild;
-  var close = function () { root.innerHTML = ""; if (onClose) onClose(); };
+  var closed = false;
+  var close = function () {
+    if (closed) return; closed = true;
+    if (RM) { root.innerHTML = ""; if (onClose) onClose(); return; }
+    m.classList.add("out");
+    setTimeout(function () { if (root.firstChild === m) root.innerHTML = ""; if (onClose) onClose(); }, 160);
+  };
   m.addEventListener("click", function (e) { if (e.target === m || e.target.closest("[data-close]")) close(); });
   var f = m.querySelector("button, input, a"); if (f) f.focus();
   return { el: m, close: close };
@@ -380,7 +388,7 @@ function currentDay() { for (var d = 1; d <= 30; d++) if (!S.plan[d]) return d; 
 var NAV = [
   ["Learn", [["home", "Home", "home"], ["path", "Learning path", "map"], ["plan30", "30-day plan", "cal"], ["plan365", "1-year plan", "year"]]],
   ["Every day", [["daily", "Daily 10", "target"], ["cards", "Flashcards", "cards"], ["words", "Dictionary", "dict"], ["phrases", "Phrasebook", "quote"]]],
-  ["Practise", [["listen", "Listening lab", "ear"], ["speak", "Speaking lab", "mic"], ["ai", "Live talk", "chat"], ["write", "Writing lab", "pen"]]],
+  ["Practise", [["practice", "Practice Gym", "gym"], ["listen", "Listening lab", "ear"], ["speak", "Speaking lab", "mic"], ["ai", "Live talk", "chat"], ["write", "Writing lab", "pen"]]],
   ["Read and watch", [["stories", "Stories and essays", "book"], ["scenes", "Real-life scenes", "people"], ["media", "Media library", "film"]]],
   ["You", [["badges", "Badges", "trophy"], ["research", "Why this works", "flask"], ["prefs", "Preferences", "gear"]]]
 ];
@@ -399,7 +407,7 @@ function bar() {
   var r = rankOf(S.xp); $("#pRank").innerHTML = '<span class="ar" style="font-size:1rem;line-height:1">' + esc(RANKS[r]) + '</span>';
   $("#nav").innerHTML = navHTML();
   var h = (location.hash || "#home").slice(1).split("-")[0];
-  var map = { c: "path", l: "path", q: "path", exam: "path", s: "stories" };
+  var map = { c: "path", l: "path", q: "path", exam: "path", s: "stories", gym: "practice" };
   $$("#nav a").forEach(function (a) { a.classList.toggle("on", a.getAttribute("data-nav") === (map[h] || h)); });
 }
 
@@ -481,7 +489,7 @@ VIEWS.home = function () {
     '</div>' +
     '<div class="card t-tq"><span class="k">30-day plan: day ' + day + ' of 30</span><h2 style="margin:.2em 0">' + esc(P.t) + '</h2>' + planChecklist(P) + '<div class="row"><a class="btn pink" href="#plan30">Open today\'s plan</a>' + (nl ? '<a class="btn ghost" href="#l-' + nl + '">Continue: ' + esc(LESSONS[nl].l.title) + '</a>' : "") + '</div></div>' +
     '<h2>Where to go</h2><div class="grid">' +
-    [["path", "map", "Learning path", "5 levels, " + CIDS.length + " courses", "--pink"], ["daily", "target", "Daily 10", "10 new items every day", "--yel"], ["speak", "mic", "Speaking lab", "Shadow and answer by mouth", "--tq"], ["ai", "chat", "Live talk", "Role-play with Nashmi", "--vio"],
+    [["practice", "gym", "Practice Gym", "Speak, build, convert, match", "--tq"], ["path", "map", "Learning path", "5 levels, " + CIDS.length + " courses", "--pink"], ["daily", "target", "Daily 10", "10 new items every day", "--yel"], ["speak", "mic", "Speaking lab", "Shadow and answer by mouth", "--tq"], ["ai", "chat", "Live talk", "Role-play with Nashmi", "--vio"],
      ["stories", "book", "Stories", STORIES.length + " graded readings", "--red"], ["listen", "ear", "Listening lab", "Train your ear", "--grn"], ["media", "film", "Media library", RESOURCES.length + " podcasts, films, songs", "--org"], ["plan365", "year", "1-year plan", "12 months to native-like", "--pink"]]
       .map(function (t) { return '<a class="card cc" href="#' + t[0] + '" style="--c:var(' + t[4] + ')"><span class="ic">' + ic(t[1]) + '</span><h3 style="margin-top:0">' + t[2] + '</h3><p class="mut" style="margin:0">' + t[3] + '</p></a>'; }).join("") + '</div>';
 };
@@ -546,6 +554,7 @@ VIEWS.l.after = function (id) {
     var b = e.target.closest(".opt"); if (!b || b.disabled) return;
     var i = +b.getAttribute("data-i"), ok = i === L.task.c;
     $$(".opt", t).forEach(function (o, j) { o.disabled = true; if (j === L.task.c) o.classList.add("ok"); });
+    FX.answer(ok);
     if (!ok) { b.classList.add("bad", "bad-anim"); buddy("sad", you("مَعْلِش، حاوِل كَمان!", "مَعْلِش، حاوْلي كَمان!")); }
     else { b.classList.add("ok-anim"); buddy("cheer", "Yeah! " + you("صَحّ عَلَيْك!", "صَحّ عَلَيْكِ!")); }
     $("#taskFb").innerHTML = '<div class="fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "Correct! " : "Not quite. ") + esc(L.task.a) + '</div>';
@@ -565,6 +574,7 @@ function quizRun(opts) {
   var box = $("#qz");
   function show() {
     var it = items[i];
+    box.classList.remove("qin"); void box.offsetWidth; box.classList.add("qin");
     box.innerHTML = '<div class="qhead"><span>' + esc(opts.title) + '</span><span>' + (i + 1) + ' / ' + items.length + (tEnd ? ' · <span class="timer" id="tm"></span>' : '') + '</span></div>' +
       '<div class="bar" style="margin:8px 0 14px"><i style="width:' + (i / items.length * 100) + '%"></i></div>' +
       (it.say ? '<button class="btn tq" id="qSay">' + ic("speaker") + 'Play audio</button>' : '') +
@@ -579,6 +589,7 @@ function quizRun(opts) {
     var b = e.target.closest(".opt"); if (!b || b.disabled || over) return;
     var it = items[i], j = +b.getAttribute("data-i"), ok = j === it.a;
     $$(".opt", box).forEach(function (o, k) { o.disabled = true; if (k === it.a) o.classList.add("ok"); });
+    FX.answer(ok, it.item);
     if (ok) { right++; b.classList.add("ok-anim"); buddy("cheer"); } else { b.classList.add("bad", "bad-anim"); buddy("sad"); }
     $("#qFb").innerHTML = '<div class="fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "Correct! " : "Not quite. ") + (it.eh || esc(it.e || "")) + '</div><div class="row end"><button class="btn pink" id="qNext">' + (i + 1 < items.length ? "Next" : "See result") + ic("right") + '</button></div>';
     fillTL($("#qFb")); $("#qNext").focus();
@@ -590,7 +601,7 @@ function quizRun(opts) {
     box.innerHTML = '<div style="text-align:center"><div style="width:160px;margin:0 auto">' + nashmi(pass ? "cheer" : "sad", pass ? "jump" : "") + '</div><h2>' + (pass ? "Mabrook! You passed" : "Almost! Try again") + '</h2>' +
       '<p class="stars">' + "★★★".slice(0, sc >= 100 ? 3 : sc >= 80 ? 2 : sc >= 50 ? 1 : 0) + "☆☆☆".slice(0, 3 - (sc >= 100 ? 3 : sc >= 80 ? 2 : sc >= 50 ? 1 : 0)) + '</p><p style="font-size:2rem;font-family:var(--f-h);font-weight:800;margin:0">' + sc + '%</p><p>' + right + ' of ' + items.length + ' correct. Pass mark ' + (opts.pass || 80) + '%.</p>' +
       '<div class="row" style="justify-content:center">' + opts.after(sc, pass) + '</div></div>';
-    if (pass) confetti(110);
+    if (pass) { confetti(110); FX.play("win"); }
     opts.onEnd(sc, pass);
   }
   show();
@@ -661,9 +672,9 @@ function distract(it, n, field) {
 }
 function meaningQ(it) {
   var o = shuffle([it].concat(distract(it, 3, "e")));
-  return { qh: 'What does ' + A(it.a) + '<i class="tl"></i> mean?', q: "", o: o.map(function (x) { return x.e; }), a: o.indexOf(it), eh: A(it.a) + ' = ' + esc(it.e) + ' (Fuṣḥā: <span class="ar fus">' + esc(it.f) + '</span>)' };
+  return { item: it, qh: 'What does ' + A(it.a) + '<i class="tl"></i> mean?', q: "", o: o.map(function (x) { return x.e; }), a: o.indexOf(it), eh: A(it.a) + ' = ' + esc(it.e) + ' (Fuṣḥā: <span class="ar fus">' + esc(it.f) + '</span>)' };
 }
 function listenQ(it) {
   var o = shuffle([it].concat(distract(it, 3, "e")));
-  return { q: "Listen. What did you hear?", say: it.a, o: o.map(function (x) { return x.e; }), a: o.indexOf(it), eh: "You heard " + A(it.a) + ' = ' + esc(it.e) };
+  return { item: it, q: "Listen. What did you hear?", say: it.a, o: o.map(function (x) { return x.e; }), a: o.indexOf(it), eh: "You heard " + A(it.a) + ' = ' + esc(it.e) };
 }

@@ -79,41 +79,55 @@ VIEWS.cards = function () {
     '<div class="card"><span class="k">Your boxes</span><div class="row" style="margin-top:6px">' + boxes.slice(1).map(function (n, i) { return '<span class="pill" style="background:var(--' + ["pinkT", "yelT", "tqT", "vioT", "grnT", "redT"][i] + ')">Box ' + (i + 1) + ': ' + n + '</span>'; }).join("") + '</div></div>';
   if (!all) return head + '<div class="card empty">' + sawsana() + '<h2>No cards yet</h2><p>Learn your first words in the Daily 10 and they will appear here.</p><a class="btn pink" href="#daily">Daily 10</a></div>';
   if (!cardQ.length) return head + '<div class="card t-grn empty"><div style="width:130px;margin:0 auto">' + nashmi("cheer") + '</div><h2>All caught up!</h2><p>No cards due today. Come back tomorrow, or practise in the labs.</p><div class="row" style="justify-content:center"><a class="btn pink" href="#listen">Listening lab</a><button class="btn ghost" id="cramBtn">Cram 10 random cards</button></div></div>';
-  return head + '<p class="k" id="cLeft"></p><div class="fc" id="fc" tabindex="0" role="button" aria-label="Flip the card"><div class="fc-in"><div class="fc-f" id="fcF"></div><div class="fc-b" id="fcB"></div></div></div>' +
+  return head + fcHTML();
+};
+function fcHTML() {
+  return '<p class="k" id="cLeft"></p><div class="fc" id="fc" tabindex="0" role="button" aria-label="Flip the card. After flipping: right arrow Good, left arrow Again, up arrow Hard"><span class="sw-lab sw-r">Good</span><span class="sw-lab sw-l">Again</span><span class="sw-lab sw-u">Hard</span><div class="fc-in"><div class="fc-f" id="fcF"></div><div class="fc-b" id="fcB"></div></div></div>' +
+    '<p class="swhint">Tap to flip, then swipe: right = Good, left = Again, up = Hard</p>' +
     '<div class="row" style="justify-content:center" id="fcBtns"><button class="btn tq" id="fcSay">' + ic("speaker") + 'Listen</button><button class="btn" id="fcFlip">Flip</button></div>' +
     '<div class="row" style="justify-content:center;display:none" id="fcRate"><button class="btn red" data-r="0">Again</button><button class="btn" data-r="1">Hard</button><button class="btn grn" data-r="2">Good</button></div>';
-};
+}
 VIEWS.cards.after = function () {
-  var cram = $("#cramBtn"); if (cram) cram.onclick = function () { cardQ = pick(Object.keys(S.srs).filter(function (k) { return ITEM[k]; }), 10); MAIN.innerHTML = '<div class="page">' + '<h1>Cram</h1>' + '<p class="k" id="cLeft"></p><div class="fc" id="fc" tabindex="0" role="button" aria-label="Flip the card"><div class="fc-in"><div class="fc-f" id="fcF"></div><div class="fc-b" id="fcB"></div></div></div><div class="row" style="justify-content:center" id="fcBtns"><button class="btn tq" id="fcSay">' + ic("speaker") + 'Listen</button><button class="btn" id="fcFlip">Flip</button></div><div class="row" style="justify-content:center;display:none" id="fcRate"><button class="btn red" data-r="0">Again</button><button class="btn" data-r="1">Hard</button><button class="btn grn" data-r="2">Good</button></div></div>'; run(true); };
+  var cram = $("#cramBtn"); if (cram) cram.onclick = function () { cardQ = pick(Object.keys(S.srs).filter(function (k) { return ITEM[k]; }), 10); MAIN.innerHTML = '<div class="page"><h1>Cram</h1>' + fcHTML() + '</div>'; run(true); };
   if ($("#fc")) run(false);
   function run(isCram) {
     var cur = null, n0 = cardQ.length;
     function show() {
       if (!cardQ.length) { confetti(60); buddy("cheer", "Reviews done!"); route(); return; }
       cur = ITEM[cardQ[0]]; $("#cLeft").textContent = cardQ.length + " left";
-      $("#fc").classList.remove("flip"); $("#fcRate").style.display = "none"; $("#fcBtns").style.display = "";
+      var fin = $("#fc .fc-in"); fin.style.transition = "none"; $("#fc").classList.remove("flip"); void fin.offsetWidth; fin.style.transition = "";
+      $("#fcRate").style.display = "none"; $("#fcBtns").style.display = "";
       var front = (S.srs[cur.id].b || 1) % 2 === 0 && cur.k === "v";
       $("#fcF").innerHTML = front ? '<span class="k">Say it in Ammiyah</span><p style="font-size:1.4rem;font-weight:800">' + esc(cur.e) + '</p><p class="ar fus">' + esc(cur.f) + '</p>' : '<span class="k">What does it mean?</span><div class="ar big">' + A(cur.a) + '</div>';
       $("#fcB").innerHTML = itemCard(cur, true);
       $$(".tl", $("#fcB")).forEach(function (el) { el.textContent = tl(el.getAttribute("data-tlof")); }); fillTL($("#fc"));
     }
-    function flip() { $("#fc").classList.toggle("flip"); $("#fcRate").style.display = ""; }
-    $("#fc").onclick = function (e) { if (!e.target.closest(".say")) flip(); };
-    $("#fc").onkeydown = function (e) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); } };
+    function flip() { $("#fc").classList.toggle("flip"); $("#fcRate").style.display = ""; FX.play("flip"); }
+    var flipped = function () { return $("#fc").classList.contains("flip"); };
+    FX.swipeable($("#fc"), { can: flipped, onTap: flip, onSwipe: function (dir, x, y) { rate({ right: 2, left: 0, up: 1 }[dir], x, y); } });
+    $("#fc").onkeydown = function (e) {
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); return; }
+      var r = { ArrowRight: 2, ArrowLeft: 0, ArrowUp: 1 }[e.key];
+      if (r !== undefined && flipped()) { e.preventDefault(); FX.play("swipe"); rate(r); }
+    };
     $("#fcFlip").onclick = flip;
     $("#fcSay").onclick = function () { speak(cur.a); };
     $("#fcRate").onclick = function (e) {
       var b = e.target.closest("[data-r]"); if (!b) return;
-      var r = +b.getAttribute("data-r"), s = S.srs[cur.id], n = dnum();
+      rate(+b.getAttribute("data-r"), e.clientX, e.clientY);
+    };
+    function rate(r, x, y) {
+      var s = S.srs[cur.id], n = dnum();
+      if (r === 0) { S.miss[cur.id] = (S.miss[cur.id] || 0) + 1; FX.play("bad"); } else if (r === 2) FX.play("ok");
       if (!isCram) {
         if (r === 0) { s.b = 1; s.due = n; cardQ.push(cardQ.shift()); }
         else { if (r === 2) s.b = Math.min(6, (s.b || 1) + 1); s.due = n + INT[s.b]; cardQ.shift(); }
         S.st.reviews++; if (r) { S.xp += 1; S.days[today()] = (S.days[today()] || 0) + 1; }
         checkBadges(); save(); bar();
       } else { if (r === 0) cardQ.push(cardQ.shift()); else cardQ.shift(); }
-      if (r === 2) sparkle(e.clientX, e.clientY);
+      if (r === 2 && x) sparkle(x, y);
       show();
-    };
+    }
     show();
   }
 };
@@ -215,6 +229,7 @@ VIEWS.s.after = function (id) {
     var b = e.target.closest(".opt"); if (b && !b.disabled) {
       var w = b.closest("[data-q]"), q = s.qs[+w.getAttribute("data-q")], j = +b.getAttribute("data-j");
       $$(".opt", w).forEach(function (o, k) { o.disabled = true; if (k === q.a) o.classList.add("ok"); });
+      FX.answer(j === q.a);
       if (j === q.a) { b.classList.add("ok-anim"); buddy("cheer"); } else { b.classList.add("bad", "bad-anim"); buddy("sad"); }
     }
     if (e.target.closest("#sDone")) { if (!S.stories[id]) { S.stories[id] = Date.now(); confetti(50); addXP(15, "story read"); } go("stories"); }
@@ -286,6 +301,7 @@ function dictation(pool) {
     $("#dxc").onclick = function () {
       if ($("#dxn")) return;
       var sim = simAr($("#dxi").value, it.a), ok = sim >= 0.8;
+      FX.answer(ok, it);
       if (ok) { right++; buddy("cheer"); } else buddy("sad");
       $("#dxf").innerHTML = '<div class="fb ' + (ok ? "ok" : "bad") + '">' + Math.round(sim * 100) + '% match. Answer: ' + A(it.a) + ' = ' + esc(it.e) + '</div><div class="row end"><button class="btn pink" id="dxn">Next</button></div>';
       fillTL($("#dxf"));
@@ -425,11 +441,15 @@ async function aiTurn(text) {
     'Rules: reply in 1 to 3 short sentences of natural Jordanian Ammiyah, FULLY VOCALISED with harakat on every word as it is pronounced in the dialect (e.g. بِكْتِب، كيفَك، شو بِدَّك، هَسّا). Stay in character and end with a question or prompt that keeps the conversation going. Use real Jordanian expressions where natural.\n' +
     'If the learner\'s last message was in English, Fusha, Arabizi or had mistakes, still answer in character, and give a correction.\n' +
     'Return ONLY JSON with this shape: {"reply": "your vocalised Ammiyah reply", "fusha": "the same meaning in Fusha with harakat", "english": "English translation", "correction": {"needed": true or false, "better": "how a Jordanian would say the learner\'s last message, vocalised", "note": "one short English explanation"}, "hints": ["two or three short possible learner replies in vocalised Ammiyah"]}\n\n' +
+    (S.memo && S.memo.length ? 'This learner\'s recent mistakes (remember them like a personal tutor; model the correct forms naturally in your replies and praise them if they now get it right): ' + S.memo.slice(-5).map(function (m) { return m.note || m.better; }).join("; ") + '\n' : '') +
     (hist ? 'Conversation so far:\n' + hist + '\n\n' : '') + (text ? 'Respond to the learner\'s last message.' : 'The learner has not spoken yet: open the scene with a greeting. correction.needed must be false.');
   try {
     var r = await askJSON(prompt);
     CHAT.msgs = CHAT.msgs.filter(function (m) { return !m.wait; });
-    if (text && r.correction) { var me = CHAT.msgs.filter(function (m) { return m.me; }).slice(-1)[0]; if (me) me.corr = r.correction; }
+    if (text && r.correction) {
+      var me = CHAT.msgs.filter(function (m) { return m.me; }).slice(-1)[0]; if (me) me.corr = r.correction;
+      if (r.correction.needed && r.correction.better) { S.memo = (S.memo || []).concat([{ said: text.slice(0, 120), better: String(r.correction.better).slice(0, 160), note: String(r.correction.note || "").slice(0, 160) }]).slice(-20); save(); }
+    }
     CHAT.msgs.push({ reply: r.reply, fusha: r.fusha, english: r.english, hints: Array.isArray(r.hints) ? r.hints : [] });
     if (text) { S.st.ai++; addXP(3); }
     drawChat(); speak(String(r.reply || ""));
@@ -580,6 +600,9 @@ VIEWS.prefs = function () {
     '<p><b>Show under Arabic</b></p><div class="chips">' + chip("tl", S.tl ? S.tl : -1, "Transliteration").replace('data-v="-1"', 'data-v="1"') + chip("fus", S.fus ? S.fus : -1, "Fuṣḥā").replace('data-v="-1"', 'data-v="1"') + chip("en", S.en ? S.en : -1, "English").replace('data-v="-1"', 'data-v="1"') + '</div>' +
     '<p><b>Strict mode</b> (quizzes and exams need today\'s Daily 10)</p><div class="chips">' + chip("strict", 1, "On") + chip("strict", 0, "Off") + '</div>' +
     '<p><b>Theme</b></p><div class="chips">' + chip("theme", "auto", "Auto") + chip("theme", "light", "Day") + chip("theme", "dark", "Night") + '</div>' +
+    '<p><b>Sound effects</b></p><div class="chips">' + chip("snd", 1, "On") + chip("snd", 0, "Off") + '</div>' +
+    '<p><b>Background music</b> (Arabic maqam loops, made live in your browser; pick the style from the note button at the top)</p><div class="chips">' + chip("mus", 1, "On") + chip("mus", 0, "Off") + '</div>' +
+    '<p><b>Vibration</b> (phones that allow it)</p><div class="chips">' + chip("hap", 1, "On") + chip("hap", 0, "Off") + '</div>' +
     '<p><label for="prate">Audio speed</label> <input type="range" id="prate" min="0.7" max="1.2" step="0.05" value="' + S.rate + '" style="width:200px"> <span id="prv">' + S.rate + '×</span></p></div>' +
     '<div class="card"><h2 style="margin-top:0">Your progress</h2><p>' + (CAP.uid ? "Your progress is saved to your account and syncs between devices." : "Your progress is saved in this browser.") + ' You can also copy a backup code and paste it on another device.</p>' +
     '<div class="row"><button class="btn" id="pexp">' + ic("copy") + 'Show backup code</button><button class="btn ghost" id="pimp">Import a code</button><button class="btn red" id="preset">Reset everything</button></div><div id="pbox"></div></div>';
