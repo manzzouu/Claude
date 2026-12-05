@@ -82,12 +82,12 @@ function misCheck(quiet) {
 function misToast(s) {
   FX.play("combo");
   var b = $("#misBar"); if (b) { b.classList.remove("win"); void b.offsetWidth; b.classList.add("win"); }
-  toast("\u2714 Mission complete: " + s.t + "  +5 coins", "v");
+  if (typeof gameCele === "function") gameCele("Mission complete!", "+5 coins", "green"); else toast("Mission complete: " + s.t, "v");
 }
 function chapterWin(ci) {
   var ch = CHAPTERS[ci], P = PL[ch.p], nx = CHAPTERS[ci + 1];
   coins(100, "chapter"); confetti(150); FX.play("win");
-  modal('<div class="chwin"><div class="chwin-a">' + avatarSVG(S.av, "cheer") + '</div><span class="k">Chapter ' + (ci + 1) + ' complete</span><h2>' + esc(P.n) + ' <span class="ar">' + P.ar + '</span> done!</h2>' +
+  modal('<div class="chwin"><div class="chwin-a">' + avatarSVG(S.av, "cheer") + '</div><span class="gtitle" style="font-size:2.2rem;margin:6px 0 4px"><b>Chapter ' + (ci + 1) + ' clear!</b><i>Chapter ' + (ci + 1) + ' clear!</i></span><h2>' + esc(P.n) + ' <span class="ar">' + P.ar + '</span></h2>' + chestSVG(true, "chwin-c") +
     '<p>Every lesson, quiz, story and challenge in ' + esc(P.n) + ' is finished. <b>+100 coins</b>' + (S.stamps && S.stamps[ch.p] ? ' and a passport stamp' : '') + '.</p>' +
     (nx ? '<p>Next chapter: <b>' + esc(PL[nx.p].n) + '</b> <span class="ar">' + PL[nx.p].ar + '</span>. ' + esc(nx.goal) + '</p><button class="btn pink big" id="chGo" data-close>' + ic("map") + 'Travel to ' + esc(PL[nx.p].n) + '</button>' :
       '<p><b>You finished the whole journey. Ya nashmi!</b> Keep your streak alive with Daily 10 and the Practice Gym.</p><button class="btn pink" data-close>Yalla!</button>') + '</div>');
@@ -121,17 +121,17 @@ VIEWS.home = function () {
   var hello = S.name ? "Ahlan " + esc(S.name) + "!" : "Ahlan!";
   var next = s ? '<div class="card mnext" style="--mc:' + m[2] + '"><div class="mn-ic">' + ic(m[1]) + '</div><div class="mn-t"><span class="k">' + (s.k === "exam" ? "Boss fight" : "Next mission") + ' · ' + (cur + 1) + ' of ' + L.length + '</span><h2>' + esc(s.t) + '</h2><p>' + esc(s.sub) + '</p>' +
     '<div class="mn-rw"><span class="pill">' + ic("coin") + '+5 coins</span><span class="pill">' + ic("bolt") + 'XP</span>' + (s.k === "exam" ? '<span class="pill">' + ic("trophy") + 'Unlocks the next level</span>' : '') + '</div></div>' +
-    '<button class="btn pink big mn-go" data-mis="' + esc(s.key) + '">' + ic("play") + (S.misDone && n ? "Continue" : "Start") + '</button></div>' :
+    '<button class="btn grn big mn-go" data-mis="' + esc(s.key) + '">' + ic("play") + (n ? "Play" : "Start") + '</button></div>' :
     '<div class="card mnext done"><div class="mn-ic">' + ic("check") + '</div><div class="mn-t"><span class="k">Chapter ' + (ci + 1) + ' complete</span><h2>' + (fin ? "You finished the whole journey!" : esc(P.n) + " is done") + '</h2><p>' + (fin ? "Replay any mission, or keep sharp with the side quests." : "Head to the next chapter.") + '</p></div>' + (!fin && ci < chIdx() ? '<button class="btn pink big" data-viewch="' + chIdx() + '">' + ic("right") + 'Chapter ' + (chIdx() + 1) + '</button>' : "") + '</div>';
   return '<div class="mhome">' +
-    '<div class="card mhero"><div class="mh-top"><div><span class="k">' + hello + ' Chapter ' + (ci + 1) + ' of ' + CHAPTERS.length + ' · Level ' + lv.n + ' ' + esc(lv.name) + '</span><h1>' + esc(P.n) + ' <span class="ar">' + P.ar + '</span></h1><p class="mh-goal">' + esc(ch.goal) + '</p></div>' +
+    '<div class="card mhero"><div class="mh-top"><div class="mh-badge" aria-label="Chapter ' + (ci + 1) + '"><small>Ch</small>' + (ci + 1) + '</div><div class="mh-tt"><span class="mh-hi">' + hello + ' Level ' + lv.n + ': ' + esc(lv.name) + '</span><h1>' + esc(P.n) + ' <span class="ar">' + P.ar + '</span></h1><p class="mh-goal">' + esc(ch.goal) + '</p></div>' +
     '<div class="mh-prog"><b>' + n + '/' + L.length + '</b><small>missions</small></div></div>' +
     '<div class="bar mh-bar"><i style="width:' + Math.max(3, n / L.length * 100).toFixed(0) + '%"></i></div>' +
     '<div class="mh-scene">' + sceneHTML(ch.p, mob ? 170 : 230, { amb: 1 }) + '</div></div>' +
     next +
     '<div class="card mtrail"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">' + ic("route") + 'Chapter ' + (ci + 1) + ' missions</h2>' + (ci > 0 ? '<button class="btn sm ghost" data-viewch="' + (ci - 1) + '">' + ic("left") + 'Chapter ' + ci + '</button>' : '') + (ci < chIdx() ? '<button class="btn sm ghost" data-viewch="' + (ci + 1) + '">Chapter ' + (ci + 2) + ic("right") + '</button>' : '') + '</div>' +
     '<ol class="mlist">' + L.map(function (x, i) { return misNode(x, i, cur, ci); }).join("") + '</ol>' +
-    '<p class="mrew">' + ic("gift") + '<span>Finish the chapter: <b>+100 coins</b>, the ' + esc(P.n) + ' passport stamp' + (CHAPTERS[ci + 1] ? ', and travel to <b>' + esc(PL[CHAPTERS[ci + 1].p].n) + '</b>' : '') + (unlocksFor(CHAPTERS[ci + 1] ? CHAPTERS[ci + 1].p : "x").length ? ' with new outfits to unlock' : '') + '.</span></p></div>' +
+    '<div class="mchest' + (n === L.length ? ' open' : '') + '">' + chestSVG(n === L.length) + '<p class="mrew"><span><b>Chapter chest.</b> Finish every mission: <b>+100 coins</b>, the ' + esc(P.n) + ' passport stamp' + (CHAPTERS[ci + 1] ? ', and travel to <b>' + esc(PL[CHAPTERS[ci + 1].p].n) + '</b>' : '') + (unlocksFor(CHAPTERS[ci + 1] ? CHAPTERS[ci + 1].p : "x").length ? ' with new outfits to unlock' : '') + '.</span></p></div></div>' +
     '<div class="card mjour"><h3>' + ic("map") + 'Your journey across Jordan</h3>' + chStrip(chIdx()) + '</div>' +
     sideQuests() + '</div>';
 };
@@ -155,7 +155,7 @@ function misBar() {
   var here = hh === s.h, m = MK[s.k], last = S.misOn ? misFind(S.misOn) : null, justDone = last && last.done() && last.key !== s.key && Date.now() - (S.misJust || 0) < 120000;
   b.style.setProperty("--mc", m[2]);
   b.innerHTML = '<span class="mb-ic">' + ic(justDone ? "check" : m[1]) + '</span><span class="mb-t"><small>' + (justDone ? "Mission complete! Next up" : "Chapter " + (ci + 1) + " · mission " + (cur + 1) + " of " + L.length) + '</small><b>' + esc(s.t) + '</b></span>' +
-    (here ? '<span class="mb-on">' + ic("play") + 'You are on it</span>' : '<button class="btn sm pink" data-mis="' + esc(s.key) + '">' + (justDone ? "Next" : "Go") + ic("right") + '</button>') +
+    (here ? '<span class="mb-on">' + ic("play") + 'You are on it</span>' : '<button class="btn sm grn" data-mis="' + esc(s.key) + '">' + (justDone ? "Next" : "Go") + ic("right") + '</button>') +
     '<button class="ibtn sm" data-mhome aria-label="Back to the mission map">' + ic("home") + '</button>';
   b.classList.add("on");
 }
