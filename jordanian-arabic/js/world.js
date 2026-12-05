@@ -15,7 +15,7 @@ function cartSVG(c, rider) {
     P("M8 26h56v22h-56z", c, 2.6) + P("M4 26q32 -20 64 0z", "#ffd23f", 2.4) + (rider ? npcAt(36, 30, rider, 0.6) : "") + wheel(22, 54, 13) + wheel(52, 56, 10) + '</svg>';
 }
 function caravanSVG() { return '<svg viewBox="0 0 200 70"><g transform="translate(0 8)">' + petArt("camel") + '</g><g transform="translate(70 8)">' + petArt("camel") + '</g>' + npcAt(165, 66, { head: "bedouin", skin: 3, top: "#5a4a3a", robe: 1 }, 1.05) + '</svg>'; }
-function walker(o) { return '<svg viewBox="-2 -6 32 56">' + npc(o, true) + '</svg>'; }
+function walker(o) { return npcWalkSVG(o).replace('viewBox="0 -4 120 164"', 'viewBox="11 -4 98 164"'); }
 /* svg, direction, seconds, delay, bottom y and width (design units) */
 function A_(svg, dir, dur, del, y, w) { return { s: svg, d: dir, t: dur, l: del, y: y, w: w }; }
 
@@ -185,11 +185,7 @@ function weatherHTML(id, sk) {
 }
 
 /* ---------- the guide as a character in the scene ---------- */
-function guideAv() {
-  var G = S.guide || {}, look = G.look || "hatta";
-  return { skin: G.skin || 1, head: { hatta: "hatta", shemagh: "shemagh", hijab: "hijab", cap: "cap" }[look] || "none", headC: G.scarf || "#e0312b", hair: look === "long" ? "long" : "short", hairC: G.hair || "#1f1622",
-    top: "jacket", topC: G.outfit || "#19a35a", bottom: "jeans", bottomC: "#2b2d3a", acc: G.acc === "glasses" ? "glasses" : "scarf", eyes: "happy", mouth: "grin", pet: "none" };
-}
+function guideAv() { return guideSpec(S.guide, "happy"); }
 
 /* ---------- a scene ---------- */
 var SPD = [9, 24, 70];

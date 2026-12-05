@@ -228,40 +228,32 @@ var GOODS = {
 };
 
 /* ---------- people ---------- */
+/* ---------- townspeople: the same chibi figure, scaled down, so every person in a scene matches your avatar ----------
+   o: skin (0-5), top, bottom (colours), head (shemagh|hatta|hijab|cap|kufi|hair|long|bedouin|helmet|bald|bun|curly), hc, hair, bag, item, robe, shoe, face */
 var NSKINS = ["#ffe0c4", "#f6c79e", "#e2a877", "#c98a5a", "#9a6038", "#6f4226"];
-/* a small townsperson, 3/4 view facing right, about 46 units tall; o: skin, top, bottom, head (shemagh|hatta|hijab|cap|kufi|hair|long|bedouin|helmet|bald), hc, hair, bag, item, robe */
-function npc(o, walk) {
+function npcSpec(o) {
   o = o || {};
-  var sk = NSKINS[o.skin == null ? 2 : o.skin], tc = o.top || "#2b4fa8", bc = o.bottom || "#3a3d5c", hc = o.hc || "#e0312b", hair = o.hair || "#2a1c16", s = "";
-  var leg = function (x, cls) { return '<g class="' + cls + '">' + Ln("M" + x + " 30v12", K, 6.5) + Ln("M" + x + " 30v12", o.robe ? sk : bc, 3.6) + P("M" + (x - 3) + " 41h8q2 0 2 3h-10z", o.shoe || "#2d2f45", 1.6) + '</g>'; };
-  s += '<ellipse cx="13" cy="46" rx="11" ry="2.2" fill="rgba(38,40,68,.25)"/>';
-  if (o.bag === "back") s += R(2, 18, 9, 13, o.bagC || "#ff8a1f", 2, 3);
-  if (o.head === "hijab" || o.head === "shemagh" || o.head === "hatta" || o.head === "bedouin") s += P("M5 12q0 -12 9 -12t9 12l1 10q-10 4 -20 0z", o.head === "hatta" ? "url(#gck)" : o.head === "hijab" ? hc : "#f4f1ea", 2);
-  s += leg(10, walk ? "lgA" : "") + leg(16, walk ? "lgB" : "");
-  s += P(o.robe ? "M6 18q7 -3 14 0l3 24h-20z" : "M6 18q7 -3 14 0l1 13h-16z", tc, 2.2);
-  s += P(o.robe ? "M16 18q4 1 4 3l3 21h-5z" : "M16 18q4 1 4 3l1 10h-4z", shade(tc, -0.2), 0);
-  s += '<g class="' + (walk ? "amA" : "") + '">' + Ln("M8 20q-3 6 -2 11", K, 5.6) + Ln("M8 20q-3 6 -2 11", tc, 3) + C(6, 32, 2.2, sk, 1.4) + '</g>';
-  s += C(14, 10, 8.5, sk, 2.2) + C(18.5, 10, 1.3, K, 0) + Ln("M16 14q2 1.5 4 0", K, 1.1) + C(21, 12, 1.4, "#ff8fa8", 0, ' opacity=".6"');
-  if (o.head === "shemagh" || o.head === "hatta") s += P("M5 9q1 -10 10 -10t9 9q-9 -4 -19 1z", o.head === "hatta" ? "url(#gck)" : "#f4f1ea", 2) + E(14.5, 2.5, 8.5, 2.2, "none", 0, ' stroke="#14121a" stroke-width="2"');
-  else if (o.head === "hijab") s += P("M5 12q-1 -13 9.5 -13t9.5 11q-4 -6 -9 -6q-6 0 -10 8z", hc, 2);
-  else if (o.head === "cap") s += P("M6 7q0 -8 8.5 -8t8.5 7z", hc, 2) + P("M17 6l9 1-1 2-9 0z", shade(hc, -0.2), 1.6);
-  else if (o.head === "kufi") s += P("M6 6q0 -7 8.5 -7t8.5 6z", "#f4f1ea", 2);
-  else if (o.head === "bedouin") s += P("M5 9q1 -10 10 -10t9 9q-9 -4 -19 1z", "#f4f1ea", 2) + E(14.5, 2.5, 8.5, 2.2, "none", 0, ' stroke="#14121a" stroke-width="2"');
-  else if (o.head === "helmet") s += P("M4 9q0 -11 10 -11t10 11z", "#d9a441", 2) + P("M8 -2q6 -8 12 0", "#e0312b", 2.4);
-  else if (o.head === "long") s += P("M5 13q-1 -15 10 -15t9 12q-4 -6 -10 -6q-5 0 -9 9z", hair, 2) + P("M5 9q-3 10 2 16l3 -2q-3 -6 -1 -12z", hair, 1.8);
-  else if (o.head !== "bald") s += P("M5.5 9q0 -10 9 -10t9 8q-5 -4 -9 -3q-4 -1 -9 5z", hair, 2);
-  if (o.item === "coffee") s += R(23, 22, 5, 6, "#fff", 1.4, 1) + Ln("M21 24l2 2", K, 1.4);
-  if (o.item === "books") s += R(19, 20, 8, 10, "#7b5cff", 1.6, 1) + R(20, 23, 8, 8, "#ffd23f", 1.4, 1);
-  if (o.item === "phone") s += R(20, 18, 5, 8, "#1a1b28", 1.4, 1);
-  if (o.item === "bag") s += P("M20 26h9l-1 10h-7z", "#ff8fb0", 1.6) + Ln("M22 26q2.5 -5 5 0", K, 1.2);
+  var hd = o.head, s = { skin: o.skin == null ? 2 : o.skin, hairC: o.hair || "#2a1c16", headC: o.hc || "#e0312b", topC: o.top || "#2b4fa8", bottomC: o.bottom || "#3a3d5c", shoes: "plain", shoesC: o.shoe || "#2d2f45", acc: o.bag === "back" ? "backpack" : "none", hold: o.item || "", eyes: "round", eyeC: "#3a2418", brows: "soft", mouth: o.mouth || "smile", fh: o.fh || "none", hair: "short", head: "none", top: o.robe ? "thobe" : (o.kind || "plain"), bottom: "jeans", label: "Person" };
+  if (o.robe) s.topC = o.top || "#f6f4ef";
+  if (hd === "shemagh" || hd === "hatta" || hd === "hijab" || hd === "cap" || hd === "kufi" || hd === "bedouin") s.head = hd;
+  if (hd === "helmet") s.head = "roman";
+  if (hd === "long" || hd === "bun" || hd === "curly" || hd === "bald" || hd === "ponytail") s.hair = hd;
+  if (hd === "hatta" && !o.hc) s.headC = "#d8262c";
+  if (hd === "hijab" && !o.hc) s.headC = "#7b5cff";
+  if (o.robe && hd !== "hijab" && hd !== "long" && !o.fh && (o.skin || 0) % 2) s.fh = "mustache";
+  if (o.robe && (hd === "hijab" || hd === "long") && (o.top || "").toLowerCase() < "#6") s.top = "abaya";
+  if (o.shades) s.acc = "sunglasses";
   return s;
 }
+function npc(o, walk) { return '<g transform="translate(14 48) scale(.31) translate(-62 -153)"><ellipse cx="62" cy="153" rx="28" ry="4.5" fill="rgba(38,40,68,.22)"/>' + avBody(Object.assign({}, AV0, npcSpec(o)), walk ? "walk" : "idle", "n" + (++avN)) + '</g>'; }
 function npcSVG(o, walk, cls) { return '<svg class="npc ' + (cls || "") + '" viewBox="-2 -6 32 56" width="32" height="56">' + npc(o, walk) + '</svg>'; }
 function npcAt(x, y, o, sc) { return '<g transform="translate(' + n1(x - 14 * (sc || 1)) + ' ' + n1(y - 48 * (sc || 1)) + ') scale(' + (sc || 1) + ')">' + npc(o) + '</g>'; }
+/* a walking townsperson for the moving actor layer: rig-animated */
+function npcWalkSVG(o) { return avatarSVG(Object.assign({}, AV0, npcSpec(o)), "walk", "npcw"); }
 
 /* ---------- animals ---------- */
-function catArt(x, y, c) { c = c || "#f0a04b"; return '<g class="cat">' + Ln("M" + (x - 10) + " " + (y - 6) + "q-10 -2 -8 -14", K, 4.6) + Ln("M" + (x - 10) + " " + (y - 6) + "q-10 -2 -8 -14", c, 2.4) + P("M" + (x - 12) + " " + y + "q-2 -12 10 -13q11 1 10 13z", c, 2) + P("M" + (x - 2) + " " + (y - 13) + "l1 -8 4 4h5l4 -4 1 8q0 8 -7.5 8t-7.5 -8z", c, 2) + C(x + 3, y - 14, 1.2, K, 0) + C(x + 8, y - 14, 1.2, K, 0) + Ln("M" + (x - 6) + " " + (y - 9) + "l4 2", shade(c, -0.25), 1.4) + '</g>'; }
-function pigeons(x, y) { var o = ""; [[0, 0], [12, 2], [24, -1]].forEach(function (q) { var px = x + q[0], py = y + q[1]; o += P("M" + (px - 5) + " " + py + "q1 -7 7 -7q5 0 6 4l3 1 -3 1q-1 4 -7 4z", "#9aa0b8", 1.6) + C(px + 4, py - 5, 0.9, K, 0) + Ln("M" + px + " " + py + "v3", "#ff7a6a", 1.2); }); return o; }
+function catArt(x, y, c) { return '<g class="cat" transform="translate(' + n1(x - 16) + ' ' + n1(y - 23) + ') scale(.46)">' + petInner("cat", c || "#f0a04b") + '</g>'; }
+function pigeons(x, y) { var o = ""; [[0, 0], [13, 2], [26, -1]].forEach(function (q) { var px = x + q[0], py = y + q[1]; o += bx(px - 6, py - 9, 13, 9, "#9aa0b8", 1.8, 4) + bx(px + 3, py - 13, 7, 7, "#7d84a0", 1.8, 3) + R(px + 3, py - 7, 5, 2, "#5fb7a0", 0) + P("M" + (px + 10) + " " + (py - 11) + "l3 1.2 -3 1.2z", "#ff9a6a", 1) + C(px + 7, py - 10.5, 0.9, K, 0) + Ln("M" + px + " " + py + "v3M" + (px + 3) + " " + py + "v3", "#ff7a6a", 1.4); }); return o; }
 
 /* ---------- vehicles (actors) ---------- */
 function wheel(x, y, r) { return '<g class="wwheel" style="transform-origin:' + x + 'px ' + y + 'px">' + C(x, y, r, "#22243a", 2.4) + C(x, y, r * 0.45, "#c9ccd8", 1.6) + Ln("M" + x + " " + (y - r * 0.45) + "v" + n1(r * 0.9) + "M" + n1(x - r * 0.45) + " " + y + "h" + n1(r * 0.9), "#8a8fa8", 1.2) + '</g>'; }
@@ -307,168 +299,187 @@ var CLOTH = ["#e0312b", "#19a35a", "#2b4fa8", "#ffd23f", "#ff8a1f", "#7b5cff", "
 var EYEC = ["#4a2c20", "#2a7f4a", "#2b6fd8", "#7b5cff", "#a8683c", "#1fb5c9"];
 var avN = 0;
 var LONG_TOPS = { thobe: 1, abaya: 1, farwa: 1, robe: 1 };
-var COVER_HAIR = { hatta: 1, shemagh: 1, hijab: 1, bedouin: 1, roman: 1, space: 1, mask: 0 };
-function cap2(x1, y1, x2, y2, w, fill) { return Ln("M" + x1 + " " + y1 + "L" + x2 + " " + y2, K, w + 5) + Ln("M" + x1 + " " + y1 + "L" + x2 + " " + y2, fill, w); }
-function avatarSVG(A, pose, cls) {
-  A = Object.assign({}, typeof AV0 !== "undefined" ? AV0 : {}, A || {}); pose = pose || "idle";
-  if (pose === "stand") pose = "idle";
-  var id = "a" + (++avN), sk = SKIN6[A.skin] || SKIN6[1], skS = shade(sk, -0.13), skH = shade(sk, 0.35);
+var COVER_HAIR = { hatta: 1, shemagh: 1, hijab: 1, bedouin: 1, roman: 1, space: 1 };
+var NO_EAR = { hatta: 1, shemagh: 1, hijab: 1, bedouin: 1, space: 1, roman: 1 };
+/* ---------- the blocky chibi: big rounded-cube head, flat two-plane shading, 3/4 view facing right ----------
+   viewBox 0 -4 120 164, feet on y 152. Joints: neck (60 78), shoulders (46 86)/(76 86), hips (52 116)/(68 116). */
+function bx(x, y, w, h, f, sw, rx) { return R(x, y, w, h, f, sw == null ? 2.6 : sw, rx == null ? 4 : rx); }
+function avBody(A, pose, id) {
+  var sk = SKIN6[A.skin] || SKIN6[1], skS = shade(sk, -0.16), skH = shade(sk, 0.4);
   var tc = A.topC, bc = A.bottomC, long = !!LONG_TOPS[A.top], top = A.top;
   var fixed = { thobe: ["#f6f4ef", 0], robe: ["#f6f4ef", 0], abaya: ["#2b2d3a", 0], jersey: ["#e0312b", 1], farwa: ["#8a5a3b", 1], wetsuit: ["#23262f", 1], armor: ["#d9a441", 1], space: ["#2b2d6e", 1], explorer: ["#c9a26b", 1] };
   if (fixed[top] && (fixed[top][1] || tc === AV0.topC)) tc = fixed[top][0];
   if (top === "wetsuit") bc = "#23262f";
-  var tS = shade(tc, -0.22), tH = shade(tc, 0.25), bS = shade(bc, -0.22);
-  var head = /headcrop/.test(cls || ""), still = head || /still/.test(cls || "");
-  var vb = head ? "22 -6 84 84" : "0 -4 120 164";
-  var o = '<svg class="av2 ' + (cls || "") + '" viewBox="' + vb + '" data-pose="' + pose + '"' + (still ? "" : ' data-anim="1"') + ' role="img" aria-label="Avatar"><defs>' +
-    '<radialGradient id="' + id + 'sk" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="' + skH + '"/><stop offset=".55" stop-color="' + sk + '"/><stop offset="1" stop-color="' + skS + '"/></radialGradient>' +
-    '<linearGradient id="' + id + 'hr" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="' + shade(A.hairC, 0.3) + '"/><stop offset=".6" stop-color="' + A.hairC + '"/><stop offset="1" stop-color="' + shade(A.hairC, -0.3) + '"/></linearGradient>' +
-    '<linearGradient id="' + id + 'tp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + tH + '"/><stop offset=".5" stop-color="' + tc + '"/><stop offset="1" stop-color="' + tS + '"/></linearGradient>' +
-    '<linearGradient id="' + id + 'ir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + shade(A.eyeC, -0.45) + '"/><stop offset=".6" stop-color="' + A.eyeC + '"/><stop offset="1" stop-color="' + shade(A.eyeC, 0.55) + '"/></linearGradient>' +
-    '<linearGradient id="' + id + 'hw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + shade(A.headC, 0.3) + '"/><stop offset="1" stop-color="' + shade(A.headC, -0.2) + '"/></linearGradient>' +
-    '<pattern id="' + id + 'ck" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><rect width="3" height="3" fill="' + A.headC + '"/><rect x="3" y="3" width="3" height="3" fill="' + A.headC + '"/></pattern>' +
-    '<pattern id="' + id + 'sh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fbfaf6"/><path d="M0 3h6M3 0v6" stroke="#dcd6ca" stroke-width="1"/></pattern></defs>';
-  if (!head) o += '<ellipse class="avsh" cx="60" cy="154" rx="26" ry="4" fill="rgba(38,40,68,.22)"/>';
+  var tS = shade(tc, -0.2), tH = shade(tc, 0.28), bS = shade(bc, -0.2), hc = A.headC, hr = A.hairC, hS = shade(hr, -0.25), hH = shade(hr, 0.35);
+  var ck = A.head === "hatta" ? "url(#" + id + "ck)" : A.head === "shemagh" ? "url(#" + id + "sh)" : "";
+  var o = "";
+  if (A.head === "hatta" || A.head === "shemagh") o += '<defs>' + (A.head === "hatta" ?
+    '<pattern id="' + id + 'ck" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbfaf6"/><rect width="3.5" height="3.5" fill="' + hc + '"/><rect x="3.5" y="3.5" width="3.5" height="3.5" fill="' + hc + '"/></pattern>' :
+    '<pattern id="' + id + 'sh" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbfaf6"/><path d="M0 3.5h7M3.5 0v7" stroke="#ddd6c8" stroke-width="1.2"/></pattern>') + '</defs>';
   o += '<g data-j="root" transform="translate(0 0)">';
-  /* limb builders: shoulder/hip joints, nested elbow/knee */
-  var sleeveShort = top === "tshirt" || top === "jersey" || top === "armor" || top === "explorer";
+  /* limbs */
+  var sleeveShort = top === "tshirt" || top === "jersey" || top === "armor" || top === "explorer" || top === "plain";
+  var hold = function () {
+    var h = A.hold;
+    if (h === "coffee") return bx(3, 12, 9, 10, "#fff", 2.2, 2) + R(3, 12, 9, 3, "#c0392b", 0) + Ln("M12 15q4 1 0 5", K, 1.8);
+    if (h === "books") return bx(-8, 8, 16, 6, "#7b5cff", 2.2, 1) + bx(-7, 13, 15, 6, "#ffd23f", 2.2, 1);
+    if (h === "phone") return bx(2, 6, 8, 13, "#1a1b28", 2, 2) + R(3.5, 8, 5, 8, "#6fc6ff", 0, 1);
+    if (h === "bag") return P("M-4 20h16l-2 15h-12z", "#ff8fb0", 2.2) + Ln("M0 20q4 -8 8 0", K, 1.8);
+    if (h === "tray") return bx(-10, 10, 26, 3.5, "#d9a441", 2, 1) + bx(-6, 2, 6, 8, "#fff", 1.8, 1) + bx(4, 2, 6, 8, "#fff", 1.8, 1) + R(-5, 4, 4, 4, "#c0392b", 0, 1) + R(5, 4, 4, 4, "#c0392b", 0, 1);
+    if (h === "dallah") return P("M0 4q8 -6 12 4l-2 14h-10z", "#d9a441", 2.2) + Ln("M11 10l8 -6", K, 4) + Ln("M11 10l8 -6", "#d9a441", 2) + C(6, 2, 2, "#d9a441", 1.6);
+    return "";
+  };
   var arm = function (side, sx, sy) {
-    var col = side === "B" ? shade(tc, -0.12) : tc, skc = side === "B" ? skS : sk;
-    var upper = sleeveShort ? cap2(0, 0, 0, 7, 10, col) + cap2(0, 7, 0, 14, 7.5, skc) : cap2(0, 0, 0, 14, 9.5, col);
-    var fore = long && !sleeveShort || !sleeveShort ? cap2(0, 0, 0, 12, 8.5, col) + C(0, 15, 5.2, skc, 2.4) : cap2(0, 0, 0, 12, 7, skc) + C(0, 15, 5.2, skc, 2.4);
-    if (!sleeveShort) fore = cap2(0, 0, 0, 11, 8.5, col) + R(-5, 9, 10, 3.5, shade(col, -0.25), 1.6, 1.5) + C(0, 15.5, 5.2, skc, 2.4);
-    return '<g transform="translate(' + sx + ' ' + sy + ')"><g data-j="ua' + side + '">' + upper + '<g transform="translate(0 14)"><g data-j="fa' + side + '">' + fore + (side === "F" && A.acc === "camera" ? "" : "") + '</g></g></g></g>';
+    var col = side === "B" ? shade(tc, -0.14) : tc, skc = side === "B" ? skS : sk, cuff = shade(col, -0.25);
+    var upper = sleeveShort ? bx(-6, -3, 12, 10, col, 2.6, 5) + bx(-5, 6, 10, 9, skc, 2.6, 4) : bx(-6, -3, 12, 18, col, 2.6, 5);
+    var fore = (sleeveShort ? bx(-5, -1, 10, 12, skc, 2.6, 4) : bx(-5.5, -1, 11, 11, col, 2.6, 4) + bx(-6, 8, 12, 4, cuff, 2, 2)) + bx(-6, 11, 12, 11, skc, 2.6, 5) + Ln("M-2 14v5", side === "B" ? shade(skc, -0.15) : skS, 1.6);
+    return '<g transform="translate(' + sx + ' ' + sy + ')"><g data-j="ua' + side + '">' + upper + '<g transform="translate(0 14)"><g data-j="fa' + side + '">' + fore + (side === "F" ? hold() : "") + '</g></g></g></g>';
   };
   var shoe = function (back) {
-    var c = A.shoes === "boots" ? "#a0673d" : A.shoes === "sandals" ? "#8a5a3b" : A.shoesC;
-    if (back) c = shade(c, -0.12);
-    var s = P("M-6 -1q0 -6 6 -6h4q8 0 11 5q2 4 -2 5h-17q-3 0 -2 -4z", c, 2.4);
-    if (A.shoes === "sneakers") s += P("M-7 2h20q1 0 0 2h-19z", "#fff", 1.6) + Ln("M2 -5l3 2M5 -6l3 2", K, 1.1);
-    if (A.shoes === "boots") s = R(-6, -14, 12, 12, c, 2.4, 2) + s;
-    if (A.shoes === "sandals") s = P("M-6 2h20v2h-20z", c, 1.6) + Ln("M-2 -4q6 -4 12 0", c, 3) + Ln("M-2 -4q6 -4 12 0", K, 0.8);
+    var c = A.shoes === "boots" ? "#a0673d" : A.shoes === "sandals" ? "#8a5a3b" : A.shoesC || "#2d2f45";
+    if (back) c = shade(c, -0.14);
+    if (A.shoes === "sandals") return bx(-6, -2, 19, 4, c, 2, 2) + Ln("M-1 -2q5 -6 10 0", c, 3.2) + Ln("M-1 -2q5 -6 10 0", K, 0.9);
+    var s = (A.shoes === "boots" ? bx(-6, -12, 13, 12, c, 2.6, 3) : "") + P("M-7 -6h11q10 0 11 7v3h-22z", c, 2.6);
+    if (A.shoes === "sneakers") s += R(-7, 1.5, 22, 2.6, "#fff", 0) + Ln("M0 -5l2 3M4 -5l2 3", K, 1.2);
     return s;
   };
   var leg = function (side, hx, hy) {
     var col = side === "B" ? bS : bc, skc = side === "B" ? skS : sk;
-    var pants = long ? skc : A.bottom === "shorts" ? skc : A.bottom === "skirt" ? skc : col, wd = A.bottom === "sirwal" ? 12 : 10.5;
-    var th = long ? cap2(0, 0, 0, 17, 9, skc) : A.bottom === "shorts" ? cap2(0, 0, 0, 9, 11.5, col) + cap2(0, 9, 0, 17, 9, skc) : cap2(0, 0, 0, 17, wd, pants);
-    var sh2 = long || A.bottom === "shorts" || A.bottom === "skirt" ? cap2(0, 0, 0, 16, 8.5, skc) : cap2(0, 0, 0, 16, wd - 0.5, pants);
-    return '<g transform="translate(' + hx + ' ' + hy + ')"><g data-j="th' + side + '">' + th + '<g transform="translate(0 17)"><g data-j="sh' + side + '">' + sh2 + '<g transform="translate(0 19)">' + shoe(side === "B") + '</g></g></g></g></g>';
+    var bare = long || A.bottom === "shorts" || A.bottom === "skirt", wd = A.bottom === "sirwal" ? 14 : 12;
+    var th = long ? bx(-5.5, -2, 11, 16, skc, 2.6, 4) : A.bottom === "shorts" ? bx(-6.5, -3, 13, 11, col, 2.6, 4) + bx(-5.5, 7, 11, 8, skc, 2.6, 3) : bx(-wd / 2, -3, wd, 18, bare ? skc : col, 2.6, 4);
+    var sh2 = bare ? bx(-5, -1, 10, 14, skc, 2.6, 3) : bx(-(wd - 1) / 2, -1, wd - 1, 14, col, 2.6, 3) + (A.bottom === "sirwal" ? bx(-6, 9, 12, 4, shade(col, -0.2), 2, 2) : "");
+    return '<g transform="translate(' + hx + ' ' + hy + ')"><g data-j="th' + side + '">' + th + '<g transform="translate(0 14)"><g data-j="sh' + side + '">' + sh2 + '<g transform="translate(0 20)">' + shoe(side === "B") + '</g></g></g></g></g>';
   };
-  /* back accessories and long hair behind */
+  /* behind the body: backpack, long hair, scarf tails */
   o += '<g data-j="bodyB">';
-  if (A.acc === "backpack") o += R(36, 82, 20, 28, "#ff8a1f", 2.6, 5) + R(38, 92, 16, 10, "#ffb15c", 2, 3);
+  if (A.acc === "backpack") o += bx(30, 82, 18, 30, "#ff8a1f", 2.6, 5) + bx(32, 94, 14, 10, "#ffb15c", 2, 3);
   if (!COVER_HAIR[A.head]) {
-    if (A.hair === "long") o += P("M34 40q-6 30 2 66q10 6 18 0l2 -40z", "url(#" + id + "hr)", 2.8);
-    if (A.hair === "ponytail") o += P("M38 30q-22 8 -18 36q2 14 10 18q-4 -18 8 -34z", "url(#" + id + "hr)", 2.8);
-    if (A.hair === "bun") o += C(46, 12, 11, "url(#" + id + "hr)", 2.8) + Ln("M40 8q6 -4 12 0", "rgba(255,255,255,.4)", 2);
+    if (A.hair === "long") o += P("M24 40v58q12 8 26 2l2 -60z", hr, 2.8) + P("M24 40v58q5 3 10 4v-62z", hS, 0);
+    if (A.hair === "ponytail") o += P("M28 24q-22 4 -20 34q2 16 12 22q-4 -22 14 -40z", hr, 2.8) + bx(22, 20, 10, 9, "#ff3d8b", 2.2, 3);
+    if (A.hair === "bun") o += bx(42, -6, 30, 22, hr, 2.8, 9) + R(48, -3, 14, 4, hH, 0, 2);
   }
-  if (A.head === "hatta" || A.head === "shemagh") o += P("M36 36q-8 30 -4 60l18 6q-4 -26 4 -50z", A.head === "hatta" ? "url(#" + id + "ck)" : "url(#" + id + "sh)", 2.6);
-  if (A.head === "hijab") o += P("M34 40q-8 34 4 58q14 8 30 4l6 -30z", "url(#" + id + "hw)", 2.8);
-  if (A.head === "bedouin") o += P("M36 36q-12 24 -6 48l14 2q-4 -24 6 -40z", A.headC === AV0.headC ? "#f4f1ea" : A.headC, 2.6);
+  if (ck) o += P("M26 40q-8 30 -2 58l20 4q-6 -28 2 -52z", ck, 2.6);
+  if (A.head === "hijab") o += P("M22 44q-6 40 6 58q18 8 40 2l8 -36z", hc, 2.8) + P("M22 44q-6 40 6 58l8 2q-8 -26 -2 -58z", shade(hc, -0.2), 0);
+  if (A.head === "bedouin") o += P("M26 40q-10 26 -4 50l16 2q-4 -24 6 -42z", hc === AV0.headC ? "#f4f1ea" : hc, 2.6);
   o += '</g>';
   var under = long || A.bottom === "skirt";
-  o += arm("B", 52, 86) + leg("B", 55, 116) + (under ? leg("F", 65, 116) : "");
-  /* torso */
+  o += arm("B", 46, 86) + leg("B", 52, 116) + (under ? leg("F", 68, 116) : "");
+  /* torso: a box with a darker left side plane */
   o += '<g data-j="torso">';
-  var T = long ? "M46 82q14 -6 28 0l10 64q-24 8 -48 0z" : "M46 82q14 -6 28 0l4 38q-18 5 -36 0z";
-  o += P(T, "url(#" + id + "tp)", 2.8);
-  if (!long && A.bottom === "skirt") o += P("M43 114h34l8 30q-25 6 -50 0z", bc, 2.6) + Ln("M52 118l-3 24M66 118l3 24", shade(bc, -0.2), 1.6);
-  else if (!long) o += P("M43 114q17 4 34 0v6q-17 4 -34 0z", bc, 2.2) + Ln("M48 117h24", shade(bc, -0.3), 1.2);
-  if (top === "yu") o += P("M48 80q12 10 24 0q-2 -6 -12 -6t-12 6z", tS, 2.2) + Ln("M56 84v8M64 84v8", "#fff", 1.8) + Tx(61, 106, "YU", 11, "#fff") + Ln("M46 112h32", "#fff", 2.4);
-  if (top === "hoodie") o += P("M48 80q12 10 24 0q-2 -6 -12 -6t-12 6z", tS, 2.2) + Ln("M56 84v10M64 84v10", "#fff", 1.8) + P("M50 100h20l-2 10h-16z", tS, 2);
-  if (top === "tshirt") o += Ln("M51 81q9 6 18 0", K, 2.2) + P("M54 92l6 6 6 -6", "none", 0) + Tx(60, 104, "ع", 12, "#fff");
-  if (top === "jacket") o += P("M57 80l3 40 3 -40z", "#f4f1ea", 2) + Ln("M57 80l-6 14 5 3M63 80l6 14 -5 3", K, 2.2) + Ln("M60 84v34", "#c9ccd8", 1.4) + R(66, 100, 8, 6, tS, 1.6, 1);
-  if (top === "jersey") o += Ln("M46 96h32", "#fff", 4) + Ln("M46 96h32", "#1f8a4c", 1.6) + Tx(61, 116, "10", 13, "#fff") + Ln("M51 81q9 6 18 0", "#fff", 3);
-  if (top === "thobe" || top === "robe") o += Ln("M58 80v24", K, 1.8) + C(58, 88, 1.3, K, 0) + C(58, 95, 1.3, K, 0) + Ln("M51 81q8 5 15 0", K, 2) + Ln("M48 140q14 4 28 0", "rgba(38,40,68,.15)", 3) + (top === "robe" ? Ln("M40 104h40", "#1fd1c1", 3.5) : "");
-  if (top === "abaya") o += Ln("M60 82v64", "#d9a441", 2.4) + Ln("M38 140q22 8 46 0", "#d9a441", 2.4);
-  if (top === "farwa") o += P("M46 82q14 10 28 0l-2 8q-12 8 -24 0z", "#f1e3c8", 2.2) + Ln("M58 88v58", "#f1e3c8", 6) + Ln("M38 140q22 8 46 0", "#f1e3c8", 5);
-  if (top === "wetsuit") o += Ln("M46 92l2 28M74 92l-2 28", "#1fb5c9", 3.5) + Ln("M60 82v24", "#9aa0b8", 2);
-  if (top === "armor") o += Ln("M48 92q12 7 24 0M48 102q12 7 24 0", K, 1.8) + C(60, 97, 3, "#e0312b", 1.6) + [44, 51, 58, 65, 72].map(function (x) { return R(x, 114, 7, 13, "#c0392b", 2, 1); }).join("");
-  if (top === "space") o += [[52, 94], [66, 104], [56, 110], [68, 90]].map(function (q) { return P("M" + q[0] + " " + (q[1] - 3) + "l1 2 2 1-2 1-1 2-1-2-2-1 2-1z", "#ffd23f", 0); }).join("") + P("M48 80q12 10 24 0q-2 -6 -12 -6t-12 6z", tS, 2.2);
-  if (top === "explorer") o += R(47, 84, 9, 32, "#6f8f3a", 2) + R(64, 84, 9, 32, "#6f8f3a", 2) + R(49, 96, 5, 6, "#5a7a2e", 1.4) + R(66, 96, 5, 6, "#5a7a2e", 1.4);
-  if (A.acc === "scarf") o += P("M47 80q13 10 26 0l-1 7q-12 8 -24 0z", "#e0312b", 2.2) + P("M66 86l6 18-6 2-4-16z", "#1f8a4c", 2) + Ln("M50 83h20", "#fff", 1.4);
-  if (A.acc === "medal") o += Ln("M54 80l6 16 6-16", "#1f6fd1", 3) + C(60, 99, 5.5, "#ffd23f", 2.4) + P("M60 96l1 2 2 .3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.4 2-.3z", "#fff", 0);
-  if (A.acc === "camera") o += Ln("M48 80L70 108", K, 1.8) + R(62, 104, 16, 11, "#2b2d3a", 2.2, 2) + C(70, 109.5, 3.5, "#7fc8e8", 1.4);
+  var T = long ? "M44 78H78Q85 78 86 88L94 144Q62 152 30 144L38 88Q39 78 44 78Z" : "M44 78H78Q85 78 85 86L86 120H38L39 86Q39 78 44 78Z";
+  var TS = long ? "M44 78H50L46 147Q37 146 30 144L38 88Q39 78 44 78Z" : "M44 78H50L48 120H38L39 86Q39 78 44 78Z";
+  o += P(T, tc, 0) + P(TS, tS, 0) + Ln("M52 81h24", tH, 2.4, ' opacity=".7"') + P(T, "none", 2.8);
+  if (!long && A.bottom === "skirt") o += P("M38 110h48l9 32q-31 8 -66 0z", bc, 2.6) + P("M38 110h8l-6 34q-6 -1 -11 -2z", bS, 0) + Ln("M52 114l-3 26M68 114l3 26", bS, 1.8);
+  else if (!long) o += bx(37.5, 110, 49, 11, bc, 2.6, 2) + R(39, 111.5, 8, 8, bS, 0) + Ln("M62 112v8", bS, 1.4) + (A.bottom === "sirwal" ? "" : bx(58, 112, 8, 5, "#d9a441", 1.4, 1));
+  var collar = P("M50 78q11 9 22 0", "none", 2.4);
+  if (top === "yu") o += P("M48 78q13 12 26 0z", tS, 2.2) + Ln("M57 84v9M66 84v9", "#fff", 2) + Tx(64, 106, "YU", 13, "#fff", ' font-weight="800"') + Ln("M40 108h44", "#fff", 2.6);
+  if (top === "hoodie") o += P("M48 78q13 12 26 0z", tS, 2.2) + Ln("M57 84v11M66 84v11", "#fff", 2) + bx(52, 98, 24, 10, tS, 2, 3);
+  if (top === "tshirt") o += collar + Tx(64, 104, "ع", 15, "#fff", ' font-weight="800"');
+  if (top === "plain") o += collar;
+  if (top === "jacket") o += P("M58 78l4 32 4 -32z", "#f4f1ea", 2) + Ln("M58 78l-7 14 6 3M66 78l7 14 -6 3", K, 2.2) + Ln("M62 86v24", "#c9ccd8", 1.6) + bx(70, 98, 9, 6, tS, 1.8, 1);
+  if (top === "jersey") o += Ln("M39 96h46", "#fff", 5) + Ln("M39 96h46", "#1f8a4c", 2) + Tx(65, 114, "10", 14, "#fff", ' font-weight="800"') + Ln("M50 79q12 8 24 0", "#fff", 3.2) + P("M44 78l4 0 -2 16z", "#14121a", 0);
+  if (top === "thobe" || top === "robe") o += Ln("M62 80v26", K, 2) + C(62, 88, 1.4, K, 0) + C(62, 96, 1.4, K, 0) + P("M54 78q8 6 16 0", "none", 2.2) + Ln("M36 136q26 6 54 0", "rgba(38,40,68,.12)", 4) + (top === "robe" ? bx(36, 104, 52, 6, "#1fd1c1", 2.2, 2) : "");
+  if (top === "abaya") o += Ln("M62 80v66", "#d9a441", 2.6) + Ln("M32 141q30 8 60 0", "#d9a441", 2.6) + P("M54 78q8 6 16 0", "none", 2.2, ' stroke="#d9a441"');
+  if (top === "farwa") o += P("M44 78q18 14 36 0l-2 9q-16 10 -32 0z", "#f1e3c8", 2.2) + Ln("M62 88v56", "#f1e3c8", 7) + Ln("M31 141q31 9 62 0", "#f1e3c8", 6);
+  if (top === "wetsuit") o += Ln("M40 92l2 26M84 92l-2 26", "#1fb5c9", 4) + Ln("M62 80v26", "#9aa0b8", 2.2);
+  if (top === "armor") o += bx(44, 84, 36, 22, shade(tc, 0.12), 2.2, 6) + Ln("M48 92h28M48 99h28", shade(tc, -0.3), 1.8) + C(62, 95, 3.2, "#e0312b", 1.6) + [38, 46, 54, 62, 70, 78].map(function (x) { return bx(x, 112, 8, 14, "#c0392b", 2, 1); }).join("");
+  if (top === "space") o += [[50, 94], [72, 104], [58, 110], [74, 90]].map(function (q) { return P("M" + q[0] + " " + (q[1] - 3) + "l1 2 2 1-2 1-1 2-1-2-2-1 2-1z", "#ffd23f", 0); }).join("") + P("M48 78q13 12 26 0z", tS, 2.2) + bx(56, 96, 14, 9, "#9aa0b8", 2, 2);
+  if (top === "explorer") o += bx(41, 82, 11, 30, "#6f8f3a", 2.2, 2) + bx(70, 82, 13, 30, "#6f8f3a", 2.2, 2) + bx(72, 94, 9, 7, "#5a7a2e", 1.6, 1);
+  if (A.acc === "scarf") o += P("M44 78q18 12 36 0l-1 8q-17 10 -34 0z", "#e0312b", 2.2) + P("M72 84l7 20-7 2-4-18z", "#1f8a4c", 2) + Ln("M48 82h26", "#fff", 1.6);
+  if (A.acc === "medal") o += Ln("M55 78l7 18 7-18", "#1f6fd1", 3.2) + C(62, 100, 6, "#ffd23f", 2.4) + P("M62 97l1 2 2 .3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.4 2-.3z", "#fff", 0);
+  if (A.acc === "camera") o += Ln("M46 78L76 106", K, 2) + bx(66, 100, 18, 12, "#2b2d3a", 2.2, 2) + C(75, 106, 3.8, "#7fc8e8", 1.6);
   o += '</g>';
-  if (!under) o += leg("F", 65, 116);
-  /* head */
-  o += '<g transform="translate(60 80)"><g data-j="head"><g transform="translate(-60 -80)">';
-  o += R(55, 70, 10, 12, skS, 0);
-  if (A.head !== "hijab" && A.head !== "hatta" && A.head !== "shemagh" && A.head !== "space") o += E(36, 50, 6, 7.5, sk, 2.6) + Ln("M35 47q3 2 2 6", skS, 1.6);
-  o += P("M34 44q0 -32 30 -32q28 0 30 30q2 22 -14 32q-8 6 -18 5q-28 -2 -28 -35z", "url(#" + id + "sk)", 3);
+  if (!under) o += leg("F", 68, 116);
+  /* the head: a rounded cube, darker left plane, lighter top edge */
+  o += '<g transform="translate(60 78)"><g data-j="head"><g transform="translate(-60 -78)">';
+  o += R(53, 68, 16, 12, skS, 0);
+  var HD = "M42 6H82Q100 6 100 24V56Q100 74 82 74H42Q24 74 24 56V24Q24 6 42 6Z";
+  o += P(HD, skS, 0) + P("M40 6H82Q100 6 100 24V56Q100 74 82 74H40Q35 60 35 40Q35 20 40 6Z", sk, 0) + P("M44 9H82Q95 9 97 20Q90 13 80 13H46Z", skH, 0, ' opacity=".55"') + P(HD, "none", 3.2);
+  if (!NO_EAR[A.head]) o += bx(25, 38, 11, 15, sk, 2.6, 5) + Ln("M29 42v7", skS, 2);
   /* facial hair */
-  if (A.fh === "stubble") o += P("M44 60q6 16 24 16q14 -2 20 -14q-8 8 -22 8q-14 0 -22 -10z", A.hairC, 0, ' opacity=".22"');
-  if (A.fh === "beard") o += P("M40 52q2 26 26 26q20 -2 24 -20q-6 8 -14 8q-6 -4 -12 -3q-6 1 -12 -2q-8 -2 -12 -9z", "url(#" + id + "hr)", 2.4);
-  if (A.fh === "goatee") o += P("M66 70q6 -2 10 0q0 8 -5 9t-5 -9z", A.hairC, 2);
-  /* eyes: anime style, the far eye narrower */
-  var eye = function (x, sx) {
-    if (A.eyes === "happy") return Ln("M" + (x - 6 * sx) + " 50q" + 6 * sx + " -8 " + 12 * sx + " 0", K, 3.4);
-    if (A.eyes === "cool") return Ln("M" + (x - 6 * sx) + " 46h" + 12 * sx, K, 3.2) + P("M" + (x - 5 * sx) + " 47q" + 5 * sx + " 6 " + 10 * sx + " 0z", "url(#" + id + "ir)", 1.6);
-    var rw = 6.2 * sx, s2 = '<g data-blink="1" style="transform-origin:' + x + 'px 50px">' + E(x, 50, rw, 8.2, "#fff", 2.2) + E(x + 0.6 * sx, 51.5, rw * 0.8, 6.6, "url(#" + id + "ir)", 0) + E(x + 0.8 * sx, 52, rw * 0.38, 3.4, "#1a1220", 0) + C(x - 1.6 * sx, 47.5, 2.3, "#fff", 0) + C(x + 2.2 * sx, 55, 1.1, "#fff", 0);
-    s2 += P("M" + n1(x - rw - 1) + " 46q" + n1(rw + 1) + " -7 " + n1(rw * 2 + 2) + " 0q-" + n1(rw) + " -3 -" + n1(rw * 2 + 2) + " 0z", K, 1.6);
-    if (A.eyes === "sparkle") s2 += P("M" + (x + 2 * sx) + " 47l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z", "#fff", 0);
+  if (A.fh === "stubble") o += P("M38 54q4 20 30 20q26 0 30 -20q-6 14 -30 14q-24 0 -30 -14z", hr, 0, ' opacity=".22"');
+  if (A.fh === "beard") o += P("M35 50Q36 78 66 79Q96 78 99 50Q94 66 86 64Q76 69 66 68Q56 69 46 64Q39 66 35 50Z", hr, 2.6) + P("M35 50Q36 70 44 76L46 64Q39 66 35 50Z", hS, 0);
+  if (A.fh === "goatee") o += P("M63 66h12q0 9 -6 9t-6 -9z", hr, 2.2);
+  /* eyes: tall beads with two highlights */
+  var EY = 45, eye = function (x) {
+    if (A.eyes === "happy") return Ln("M" + (x - 5) + " " + (EY + 2) + "q5 -8 10 0", K, 3.4);
+    if (A.eyes === "cool") return Ln("M" + (x - 5.5) + " " + (EY - 1) + "h11", K, 3.2) + P("M" + (x - 4.5) + " " + EY + "q4.5 7 9 0z", K, 0);
+    var s2 = '<g data-blink="1" style="transform-origin:' + x + 'px ' + EY + 'px">' + E(x, EY, 4.8, 6.6, K, 0) + E(x, EY + 2, 3.3, 4, A.eyeC, 0) + C(x - 1.5, EY - 2.6, 2.1, "#fff", 0) + C(x + 1.7, EY + 3.4, 0.9, "#fff", 0);
+    if (A.eyes === "sparkle") s2 += P("M" + (x + 1.5) + " " + (EY - 3) + "l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z", "#fff", 0);
     return s2 + '</g>';
   };
-  o += A.eyes === "wink" ? eye(60, 1) + Ln("M74 51q5 -6 10 0", K, 3.2) : eye(60, 1) + eye(79, 0.78);
-  if (A.acc === "glasses") o += C(60, 51, 9.5, "rgba(255,255,255,.16)", 2.4) + E(80, 51, 7.5, 9, "rgba(255,255,255,.16)", 2.4) + Ln("M69.5 50q1.5 -2 3 0M50 50l-12 -3", K, 2.2);
-  if (A.acc === "sunglasses") o += P("M50 45h20l-2 9q-1 4 -7 4h-4q-6 0 -7 -5zM73 45h14l-1 8q-1 4 -5 4h-3q-5 0 -5 -4z", "#14121a", 2.4) + Ln("M70 46h3M50 46l-12 -3", K, 2.2) + Ln("M54 47l3 5", "#fff", 1.4, ' opacity=".7"');
-  var bw = A.brows === "bold" ? 3.6 : 2.4, by = A.brows === "arched" ? -5 : -2.5, brc = A.head === "space" ? K : shade(A.hairC, A.hairC === "#d9a441" || A.hairC === "#c9c3c0" ? -0.45 : -0.1);
-  if (A.eyes !== "cool") o += Ln("M53 39q7 " + by + " 14 0M74 39q5 " + by + " 10 0", brc, bw);
-  o += E(52, 62, 6, 3.4, "#ff7aa0", 0, ' opacity=".42"') + E(86, 61, 4, 3, "#ff7aa0", 0, ' opacity=".42"');
-  o += Ln("M84 56q3 2 1 4", skS, 1.8);
-  if (A.fh === "mustache" || A.fh === "beard") o += P("M66 64q5 -4 10 -1q5 -3 9 1q-5 3 -9 1q-5 3 -10 -1z", A.hairC, 1.8);
+  o += A.eyes === "wink" ? eye(56) + Ln("M77 46q5 -6 10 0", K, 3.2) : eye(56) + eye(82);
+  if (A.acc === "glasses") o += bx(47, 38, 18, 15, "rgba(255,255,255,.18)", 2.6, 4) + bx(73, 38, 18, 15, "rgba(255,255,255,.18)", 2.6, 4) + Ln("M65 44h8M47 43l-12 -2", K, 2.4);
+  if (A.acc === "sunglasses") o += P("M46 38h20v8q0 7 -8 7h-5q-7 0 -7 -7zM72 38h20v8q0 7 -8 7h-5q-7 0 -7 -7z", "#14121a", 2.4) + Ln("M66 40h6M46 40l-11 -2", K, 2.4) + Ln("M50 41l3 5M76 41l3 5", "#fff", 1.6, ' opacity=".6"');
+  var bw = A.brows === "bold" ? 3.8 : 2.6, by = A.brows === "arched" ? -4 : -1.5, brc = shade(hr, hr === "#d9a441" || hr === "#c9c3c0" ? -0.45 : -0.05);
+  if (A.eyes !== "cool" && A.head !== "space") o += Ln("M50 34q6 " + by + " 12 0M76 34q6 " + by + " 12 0", brc, bw);
+  o += P("M69 49l3.5 6h-6z", skS, 0);
+  o += E(47, 57, 5.5, 3.2, "#ff7aa0", 0, ' opacity=".5"') + E(91, 57, 4.5, 3, "#ff7aa0", 0, ' opacity=".5"');
+  if (A.fh === "mustache" || A.fh === "beard") o += P("M60 59q5 -4 9 -1q4 -3 9 1q-4 4 -9 1q-5 3 -9 -1z", hr, 1.8);
   o += {
-    smile: Ln("M68 67q6 5 12 -1", K, 2.6),
-    grin: P("M66 65q8 10 16 -1z", "#5a1f2a", 2.2) + P("M68 66h12l-1 2h-10z", "#fff", 0),
-    open: E(74, 68, 4.6, 5.2, "#5a1f2a", 2) + E(74, 71, 2.8, 1.8, "#ff7a8a", 0),
-    smirk: Ln("M68 68q7 2 11 -4", K, 2.6),
-    tongue: P("M67 65q7 8 14 -1z", "#5a1f2a", 2) + P("M72 68q3 6 6 0z", "#ff7a8a", 1.4)
+    smile: Ln("M63 61q6 5 12 0", K, 2.8),
+    grin: P("M61 59h16q-1 9 -8 9t-8 -9z", "#5a1f2a", 2.2) + R(62.5, 60, 13, 2.6, "#fff", 0),
+    open: bx(64, 59, 10, 9, "#5a1f2a", 2.2, 4) + R(66, 64, 6, 2.4, "#ff7a8a", 0, 1),
+    smirk: Ln("M63 63q7 1 12 -4", K, 2.8),
+    tongue: P("M62 59h14q-1 8 -7 8t-7 -8z", "#5a1f2a", 2.2) + P("M66 63q3 6 6 0z", "#ff7a8a", 1.4),
+    flat: Ln("M64 62h10", K, 2.8),
+    o: E(69, 63, 3.6, 4.2, "#5a1f2a", 2.2),
+    sad: Ln("M63 64q6 -5 12 0", K, 2.8)
   }[A.mouth] || "";
-  /* hair front with anime shine */
-  if (!COVER_HAIR[A.head]) {
+  /* hair: chunky faceted blocks */
+  if (!COVER_HAIR[A.head] && A.hair !== "bald") {
     var hf = {
-      short: "M33 46q-4 -34 30 -36q30 -1 32 26q-6 -10 -16 -12q-2 8 -10 10q4 -8 0 -12q-10 10 -24 10q-4 6 -12 14z",
-      sidepart: "M33 48q-6 -36 30 -38q32 0 32 30q-10 -16 -26 -18q-18 0 -28 12q-4 6 -8 14z",
-      spiky: "M33 48l-6 -14 8 -2 -2 -14 12 6 6 -16 10 12 10 -10 4 14 14 -2 -2 12 8 6q-10 -6 -22 -6q-10 6 -24 4q-8 4 -16 10z",
-      long: "M32 52q-6 -40 32 -42q30 0 32 30q-6 -12 -18 -14q-10 10 -24 10q-8 2 -14 16q-4 -2 -8 0z",
-      bun: "M33 46q-4 -32 30 -34q30 -1 32 26q-8 -12 -22 -12q-14 0 -26 8q-8 4 -14 12z",
-      ponytail: "M33 46q-4 -32 30 -34q30 -1 32 26q-8 -12 -22 -12q-14 0 -26 8q-8 4 -14 12z",
-      bald: ""
+      short: "M21 44V24Q21 1 46 1H78Q103 1 103 26V34L95 25L88 32L80 21L70 29L60 19L50 27L42 19L37 29V46Z",
+      sidepart: "M21 46V24Q21 1 46 1H78Q103 1 103 28V38Q96 20 78 18Q62 18 52 26Q44 22 37 30V46Z",
+      spiky: "M21 46V22L14 14L24 10L22 -2L36 4L44 -8L54 2L64 -9L72 2L84 -6L88 6L102 4L98 16L106 24L103 34L94 24L86 30L78 20L68 28L58 18L48 26L40 18L37 30V46Z",
+      long: "M20 70V24Q20 0 46 0H78Q104 0 104 26V40Q98 22 82 18Q76 26 62 26Q50 26 42 20Q38 26 36 34V70Z",
+      bun: "M21 44V24Q21 2 46 2H78Q103 2 103 26V32Q94 18 74 16Q56 16 44 22Q38 26 37 32V44Z",
+      ponytail: "M21 44V24Q21 2 46 2H78Q103 2 103 26V32Q94 18 74 16Q56 16 44 22Q38 26 37 32V44Z"
     }[A.hair];
     if (A.hair === "curly") {
-      var cs = [[38, 34, 9], [44, 22, 10], [56, 15, 11], [70, 14, 11], [83, 20, 10], [91, 31, 8], [34, 46, 7]];
-      o += cs.map(function (q) { return C(q[0], q[1], q[2] + 1.5, K, 0); }).join("") + cs.map(function (q) { return C(q[0], q[1], q[2] - 1.5, "url(#" + id + "hr)", 0); }).join("") + cs.slice(1, 5).map(function (q) { return Ln("M" + (q[0] - 4) + " " + (q[1] - 3) + "q3 -3 6 -2", "rgba(255,255,255,.45)", 1.8); }).join("");
-    } else if (hf) o += P(hf, "url(#" + id + "hr)", 3) + Ln("M46 22q10 -6 22 -6", "rgba(255,255,255,.5)", 3) + Ln("M74 18q6 1 10 4", "rgba(255,255,255,.35)", 2);
-    if (A.hair === "bald") o += Ln("M48 20q8 -6 18 -6", "rgba(255,255,255,.55)", 3.5);
+      var cq = [[18, 30], [18, 16], [28, 4], [42, -2], [56, -4], [70, -4], [84, -2], [96, 8], [100, 22], [30, 18], [46, 10], [62, 8], [78, 10], [18, 42]];
+      o += cq.map(function (q) { return bx(q[0] - 1, q[1] - 1, 18, 18, K, 0, 7); }).join("") + cq.map(function (q, i) { return bx(q[0] + 1.5, q[1] + 1.5, 13, 13, i % 3 ? hr : hH, 0, 5); }).join("");
+    } else if (hf) o += P(hf, hr, 3) + P("M21 26Q21 6 34 3L37 46H21Z", hS, 0) + P(hf, "none", 3) + P("M48 5H74L68 10H52Z", hH, 0, ' opacity=".8"');
   }
+  if (A.hair === "bald" && !COVER_HAIR[A.head]) o += P("M46 10H76L72 14H50Z", "#fff", 0, ' opacity=".5"');
   /* headwear */
-  var hc = A.headC;
-  if (A.head === "hatta" || A.head === "shemagh") {
-    var pat = A.head === "hatta" ? "url(#" + id + "ck)" : "url(#" + id + "sh)";
-    o += P("M30 52q-4 -42 34 -42q32 0 34 34q-8 -18 -32 -18q-22 0 -32 18q-2 4 -4 8z", pat, 2.8) + P("M30 52q2 14 6 22l6 -4q-4 -10 -4 -22z", pat, 2.4);
-    o += E(63, 15, 31, 7, "none", 0, ' stroke="#14121a" stroke-width="4.5"') + E(64, 22, 32.5, 7, "none", 0, ' stroke="#14121a" stroke-width="4.5"') + Ln("M40 12q20 -6 44 0", "rgba(255,255,255,.35)", 1.4);
+  if (ck) {
+    o += P("M16 52Q12 14 40 2H84Q108 4 106 40L104 52Q98 24 72 22H48Q32 24 30 44L28 76L16 80Z", ck, 2.8) + P("M16 52L28 76L16 80Z", "rgba(38,40,68,.12)", 0);
+    o += P("M24 16Q62 2 102 14V22Q62 10 24 24Z", "#14121a", 2) + P("M22 27Q62 13 104 25V32Q62 21 22 35Z", "#14121a", 2) + Ln("M34 15q24 -7 54 -3", "rgba(255,255,255,.35)", 1.6);
   }
-  if (A.head === "hijab") o += P("M32 52q-6 -42 32 -42q32 0 34 34q-6 -16 -32 -16q-24 0 -30 16z", "url(#" + id + "hw)", 2.8) + P("M36 66q14 22 40 16l6 6q-26 12 -50 -8z", "url(#" + id + "hw)", 2.6) + Ln("M44 18q16 -8 34 -2", "rgba(255,255,255,.4)", 2.4);
-  if (A.head === "bedouin") { var bwc = hc === AV0.headC ? "#f4f1ea" : hc; o += P("M32 42q-2 -32 32 -32q30 0 32 26q-14 -10 -32 -10t-32 16z", bwc, 2.8) + Ln("M36 30q26 -16 56 -2M36 36q26 -12 56 0", shade(bwc, -0.2), 2); }
-  if (A.head === "cap") o += P("M33 38q0 -28 30 -28q28 0 30 26q-30 -8 -60 2z", "url(#" + id + "hw)", 2.8) + P("M80 32q16 -2 26 4q-10 6 -28 4z", shade(hc, -0.2), 2.6) + C(63, 10, 2.6, K, 0) + Tx(60, 30, "J", 11, "#fff");
-  if (A.head === "beanie") o += P("M32 40q0 -32 32 -32t32 30z", "url(#" + id + "hw)", 2.8) + R(30, 32, 68, 9, shade(hc, -0.15), 2.6, 4) + C(63, 6, 6, "#fff", 2.4);
-  if (A.head === "sunhat") o += E(64, 30, 46, 8, "#c9a26b", 3) + P("M38 30q2 -24 26 -24t26 24z", "#c9a26b", 2.8) + Ln("M39 25q25 6 50 0", "#8a5a3b", 4);
-  if (A.head === "grad") o += P("M36 30q0 -14 28 -14t28 14v6q-28 -8 -56 0z", "#2b2d3a", 2.6) + P("M24 18l40 -14 42 12 -40 14z", "#2b2d3a", 2.6) + Ln("M32 16l34 -10", "#5a5e80", 1.6) + C(64, 16, 2.4, "#ffd23f", 1.2) + Ln("M64 16q22 2 30 14v12", "#ffd23f", 2.4) + R(90, 40, 7, 9, "#ffd23f", 1.6, 2);
-  if (A.head === "crown") o += P("M40 24l4 -18 9 11 10 -15 10 15 9 -11 4 18z", "#ffd23f", 2.6) + C(63, 15, 2.8, "#e0312b", 1.4) + C(50, 19, 2.2, "#1fd1c1", 1.2) + C(76, 19, 2.2, "#1fd1c1", 1.2);
-  if (A.head === "roman") o += P("M30 48q-4 -40 34 -40t34 40l-6 0q-2 -22 -28 -22t-28 22z", "#d9a441", 2.8) + P("M44 8q20 -18 40 0q-10 -2 -20 4q-10 -6 -20 -4z", "#e0312b", 2.4) + P("M32 46l-2 16 9 4 2 -18z", "#d9a441", 2.2);
-  if (A.head === "mask") o += Ln("M32 38h62", "#1f8fff", 4) + P("M50 30h36q5 0 5 5v8q0 5 -5 5h-36q-5 0 -5 -5v-8q0 -5 5 -5z", "rgba(160,220,255,.6)", 2.6) + Ln("M92 30v-18q0 -4 4 -4h3", K, 4) + Ln("M92 30v-18q0 -4 4 -4h3", "#ff8a1f", 2);
-  if (A.head === "iris") o += [38, 50, 63, 76, 88].map(function (x, i) { var y = i === 2 ? 8 : i % 4 === 0 ? 22 : 13; return '<g transform="translate(' + x + ' ' + y + ')">' + P("M0 -7q5 5 2 9h-4q-3 -4 2 -9z", "#3b1458", 1.4) + P("M-6 -1q5 0 5 5l-2 2q-5 -2 -3 -7zM6 -1q-5 0 -5 5l2 2q5 -2 3 -7z", "#5c2390", 1.4) + '</g>'; }).join("");
-  if (A.head === "space") o += C(64, 44, 40, "rgba(190,230,255,.25)", 3) + Ln("M40 24q12 -12 26 -12", "#fff", 4.5, ' opacity=".8"') + P("M34 76q30 14 60 0l2 8q-32 14 -64 0z", "#f4f1ea", 2.6);
-  if (A.acc === "headphones") o += Ln("M34 46q-2 -40 30 -40t30 38", K, 6) + Ln("M34 46q-2 -40 30 -40t30 38", "#ff3d8b", 3) + R(28, 40, 12, 20, "#ff3d8b", 2.6, 5);
+  if (A.head === "hijab") {
+    o += P("M16 50Q14 -2 62 -2Q110 -2 108 50Q108 76 98 86Q70 100 30 88Q16 76 16 50ZM40 22Q38 48 42 66Q48 76 70 76Q94 76 97 62Q100 44 96 26Q90 18 70 18Q48 18 40 22Z", hc, 2.8, ' fill-rule="evenodd"');
+    o += P("M16 50Q14 10 40 2L40 22Q38 48 42 66L30 88Q16 76 16 50Z", shade(hc, -0.18), 0) + Ln("M46 6q24 -8 50 2", "rgba(255,255,255,.4)", 2.6) + P("M28 86Q60 104 100 84L104 94Q62 116 26 96Z", hc, 2.6);
+  }
+  if (A.head === "bedouin") { var bwc = hc === AV0.headC ? "#f4f1ea" : hc; o += P("M20 46Q16 4 62 2Q106 2 104 40Q92 24 62 24Q34 24 26 46Z", bwc, 2.8) + Ln("M24 30Q62 6 102 26M24 38Q62 16 104 34", shade(bwc, -0.22), 2.4) + P("M20 46L30 72L20 76Z", bwc, 2.2); }
+  if (A.head === "kufi") o += P("M30 24Q30 2 62 2Q94 2 96 24Z", "#f4f1ea", 2.6) + Ln("M36 16h54M40 9h46", "#d8d2c4", 1.6);
+  if (A.head === "cap") o += P("M20 32Q20 -2 62 -2Q102 -2 102 30Z", hc, 2.8) + P("M20 32Q20 4 40 0L42 30Z", shade(hc, -0.2), 0) + P("M86 26H116Q118 33 108 35H84Z", shade(hc, -0.25), 2.6) + C(62, -1, 2.8, K, 0) + Tx(64, 24, "J", 13, "#fff", ' font-weight="800"');
+  if (A.head === "beanie") o += P("M20 36Q20 -6 62 -6Q104 -6 104 36Z", hc, 2.8) + bx(17, 26, 90, 12, shade(hc, -0.18), 2.8, 4) + bx(54, -16, 16, 14, "#fff", 2.4, 6) + Ln("M40 4v20M56 0v24M72 0v24M88 4v20", shade(hc, -0.12), 2);
+  if (A.head === "sunhat") o += E(62, 26, 54, 9, "#c9a26b", 3) + P("M32 26Q32 -6 62 -6T92 26Z", "#c9a26b", 2.8) + Ln("M33 18q29 7 58 0", "#8a5a3b", 5);
+  if (A.head === "grad") o += P("M30 26Q30 10 62 10T94 26V32Q62 22 30 32Z", "#2b2d3a", 2.6) + P("M14 12L62 -4L112 10L64 26Z", "#2b2d3a", 2.6) + Ln("M24 10l38 -12", "#5a5e80", 1.8) + C(62, 11, 2.6, "#ffd23f", 1.2) + Ln("M62 11q26 2 34 16v12", "#ffd23f", 2.6) + bx(92, 38, 8, 10, "#ffd23f", 1.6, 2);
+  if (A.head === "crown") o += P("M34 16L36 -6L48 6L62 -10L76 6L88 -6L90 16Z", "#ffd23f", 2.8) + C(62, 6, 3, "#e0312b", 1.4) + C(47, 10, 2.4, "#1fd1c1", 1.2) + C(77, 10, 2.4, "#1fd1c1", 1.2);
+  if (A.head === "roman") o += P("M18 50Q14 0 62 0T106 50H98Q96 20 62 20T26 50Z", "#d9a441", 2.8) + P("M18 50Q14 4 40 2L38 22Q28 30 26 50Z", "#b8862e", 0) + P("M42 2Q62 -24 84 2Q72 -2 62 4Q52 -2 42 2Z", "#e0312b", 2.4) + bx(20, 46, 10, 22, "#d9a441", 2.2, 3);
+  if (A.head === "mask") o += Ln("M22 42h82", "#1f8fff", 4.5) + bx(44, 34, 52, 20, "rgba(160,220,255,.6)", 2.8, 7) + Ln("M100 36v-22q0 -5 5 -5h3", K, 4.4) + Ln("M100 36v-22q0 -5 5 -5h3", "#ff8a1f", 2.2);
+  if (A.head === "iris") o += [26, 42, 62, 82, 98].map(function (x, i) { var y = i === 2 ? -2 : i % 4 === 0 ? 14 : 3; return '<g transform="translate(' + x + ' ' + y + ')">' + P("M0 -7q5 5 2 9h-4q-3 -4 2 -9z", "#3b1458", 1.4) + P("M-6 -1q5 0 5 5l-2 2q-5 -2 -3 -7zM6 -1q-5 0 -5 5l2 2q5 -2 3 -7z", "#5c2390", 1.4) + '</g>'; }).join("");
+  if (A.head === "space") o += bx(12, -6, 100, 92, "rgba(190,230,255,.25)", 3.2, 30) + Ln("M26 12q14 -12 32 -12", "#fff", 5, ' opacity=".8"') + P("M22 80q40 16 80 0l2 9q-42 16 -84 0z", "#f4f1ea", 2.6);
+  if (A.acc === "headphones") o += Ln("M24 44q-4 -46 38 -46t38 44", K, 7) + Ln("M24 44q-4 -46 38 -46t38 44", "#ff3d8b", 3.4) + bx(16, 36, 14, 22, "#ff3d8b", 2.6, 5);
   o += '</g></g></g>';
-  o += arm("F", 70, 86);
-  o += '</g></svg>';
+  o += arm("F", 76, 86);
+  o += '</g>';
   var a0 = rigAngles(pose, 0.3);
   o = o.replace('data-j="root" transform="translate(0 0)"', 'data-j="root" transform="translate(0 ' + n1(a0.y) + ') rotate(' + n1(a0.r) + ' 60 116)"');
   ["uaF", "faF", "uaB", "faB", "thF", "shF", "thB", "shB", "head"].forEach(function (k) { o = o.replace('data-j="' + k + '"', 'data-j="' + k + '" transform="rotate(' + n1(a0[k]) + ')"'); });
   return o;
 }
+function avatarSVG(A, pose, cls) {
+  A = Object.assign({}, typeof AV0 !== "undefined" ? AV0 : {}, A || {}); pose = pose || "idle";
+  if (pose === "stand") pose = "idle";
+  var head = /headcrop/.test(cls || ""), still = head || /still/.test(cls || "");
+  var vb = head ? "12 -20 100 100" : "0 -4 120 164";
+  return '<svg class="av2 ' + (cls || "") + '" viewBox="' + vb + '" data-pose="' + pose + '"' + (still ? "" : ' data-anim="1"') + ' role="img" aria-label="' + esc(A.label || "Avatar") + '">' +
+    (head ? "" : '<ellipse class="avsh" cx="62" cy="153" rx="30" ry="4.5" fill="rgba(38,40,68,.22)"/>') + avBody(A, pose, "a" + (++avN)) + '</svg>';
+}
+
 
 /* ---------- the rig: poses as joint angles over time ---------- */
 var RIG = { list: [], raf: 0, reduce: window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches };
@@ -485,11 +496,11 @@ function rigAngles(pose, t) {
     a.y = -Math.abs(Math.cos(q)) * 1.6; a.thF = -22 * Math.sin(q); a.thB = 22 * Math.sin(q); a.shF = 6 + 16 * Math.max(0, Math.sin(q + 1.3)); a.shB = 6 + 16 * Math.max(0, Math.sin(q + 1.3 + Math.PI));
     a.uaF = 22 * Math.sin(q); a.uaB = -22 * Math.sin(q); a.faF = -25; a.faB = -25;
   } else if (pose === "wave") {
-    a.y = Math.sin(t * 2) * 0.8; a.uaF = -150 + Math.sin(t * 7) * 6; a.faF = -25 + Math.sin(t * 7) * 28; a.uaB = 12; a.faB = -14; a.head = 4 + Math.sin(t * 1.5) * 3;
+    a.y = Math.sin(t * 2) * 0.8; a.uaF = -100 + Math.sin(t * 7) * 5; a.faF = -50 + Math.sin(t * 7) * 26; a.uaB = 12; a.faB = -14; a.head = 4 + Math.sin(t * 1.5) * 3;
   } else if (pose === "cheer") {
-    var j = Math.abs(Math.sin(t * 4.4)); a.y = -j * 10; a.uaF = -155 + j * 10; a.uaB = 155 - j * 10; a.faF = -10; a.faB = 10; a.thF = -10 * j; a.shF = 25 * j; a.thB = 10 * j; a.shB = 25 * j; a.head = -6;
+    var j = Math.abs(Math.sin(t * 4.4)); a.y = -j * 10; a.uaF = -125 + j * 10; a.uaB = 125 - j * 10; a.faF = -30; a.faB = 30; a.thF = -10 * j; a.shF = 25 * j; a.thB = 10 * j; a.shB = 25 * j; a.head = -6;
   } else if (pose === "jump") {
-    a.y = -2; a.thF = -55; a.shF = 80; a.thB = 20; a.shB = 70; a.uaF = -120; a.uaB = 60; a.faF = -30; a.faB = -40; a.r = -6;
+    a.y = -2; a.thF = -55; a.shF = 80; a.thB = 20; a.shB = 70; a.uaF = -110; a.uaB = 60; a.faF = -40; a.faB = -40; a.r = -6;
   } else {
     a.y = Math.sin(t * 2.2) * 1.2; a.uaF = 8 + Math.sin(t * 2.2) * 3; a.uaB = -6 - Math.sin(t * 2.2) * 3; a.faF = -12; a.faB = -12; a.head = Math.sin(t * 0.9) * 3;
   }
@@ -517,21 +528,28 @@ function rigTick(ts) {
 /* the static first frame is set as soon as the markup lands, so even thumbnails are posed */
 if ("MutationObserver" in window) new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length) { rigScan(); break; } }).observe(document.documentElement, { childList: true, subtree: true });
 
-/* ---------- pets 2.0 (side view, facing right) ---------- */
-function petSVG(id, cls) {
-  var o = '<svg class="pet pet-' + id + ' ' + (cls || "") + '" viewBox="0 -4 70 58" role="img" aria-label="' + id + '"><ellipse cx="34" cy="51" rx="20" ry="3" fill="rgba(38,40,68,.22)"/>';
-  var eye = function (x, y, r) { r = r || 3.2; return C(x, y, r, "#1a1220", 0) + C(x - r * 0.3, y - r * 0.35, r * 0.38, "#fff", 0) + C(x + r * 0.35, y + r * 0.3, r * 0.18, "#fff", 0); };
-  var legs = function (xs, c, y1, y2) { return xs.map(function (x, i) { return '<g class="' + (i % 2 ? "plB" : "plA") + '">' + Ln("M" + x + " " + y1 + "V" + y2, K, 6.4) + Ln("M" + x + " " + y1 + "V" + y2, c, 3.6) + '</g>'; }).join(""); };
-  if (id === "cat") o += '<g class="tail">' + Ln("M14 34q-12 -2 -10 -18", K, 7) + Ln("M14 34q-12 -2 -10 -18", "#f0a04b", 4) + Ln("M6 20q-1 -3 0 -5", "#fff6e6", 3) + '</g>' + legs([18, 24, 38, 44], "#f0a04b", 40, 49) + P("M12 42q-2 -14 14 -15h14q12 1 10 15z", "#f0a04b", 2.6) + Ln("M20 30q2 8 0 12M28 28q2 8 0 14", "#d98030", 2) + P("M36 30l2 -16 8 7q4 -2 8 0l8 -7 2 16q2 14 -14 14t-14 -14z", "#f0a04b", 2.6) + P("M40 18l1 -2 4 4zM62 18l-1 -2 -4 4z", "#ff9aa8", 0) + P("M42 36q8 8 16 0q-2 6 -8 6t-8 -6z", "#fff6e6", 0) + eye(45, 30) + eye(56, 30) + P("M50 35l1.5 1.5 1.5 -1.5z", "#ff7a8a", 1) + Ln("M40 36h-7M41 38l-6 2M60 36h7M59 38l6 2", K, 1);
-  if (id === "hedgehog") o += P("M8 46q-4 -26 22 -30q22 -2 28 16l2 14z", "#7a4f32", 2.6) + [[12, 30], [18, 22], [26, 17], [34, 16], [42, 18], [10, 40], [16, 38]].map(function (q) { return P("M" + q[0] + " " + q[1] + "l-4 -8 8 3z", "#5a3825", 1.6); }).join("") + P("M44 30q16 2 18 12q-8 6 -18 2z", "#f1d2b0", 2.4) + eye(52, 35, 2.6) + C(62, 41, 2.4, "#1a1220", 0) + legs([22, 42], "#5a3825", 44, 50);
-  if (id === "ibex") o += legs([18, 24, 40, 46], "#c9a26b", 34, 50) + P("M12 36v-8q0 -10 12 -10h18q10 0 10 10v8q-20 4 -40 0z", "#c9a26b", 2.6) + Ln("M14 24h34", "#e0c48e", 3) + P("M46 22q-2 -12 8 -14h4q8 2 6 12l-6 8z", "#c9a26b", 2.6) + Ln("M54 8Q48 -6 36 -4M58 8Q58 -6 50 -8", K, 5) + Ln("M54 8Q48 -6 36 -4M58 8Q58 -6 50 -8", "#a0673d", 2.6) + eye(58, 15, 2.6) + P("M64 22q2 6 -2 8l-2 6", "#8a6a4a", 2);
-  if (id === "turtle") o += '<g class="plA">' + P("M10 34q-8 4 -6 10q8 0 10 -6z", "#8fd07f", 2.2) + '</g><g class="plB">' + P("M50 36q8 4 10 10q-8 2 -12 -6z", "#8fd07f", 2.2) + '</g>' + P("M10 38q2 -24 26 -24q22 0 26 24z", "#3a9a5a", 2.8) + P("M22 28l14 -10 14 10 -6 10h-16z", "#2c7a46", 1.6) + Ln("M16 32h12M44 32h12", "#2c7a46", 1.6) + P("M58 30q14 -6 14 4t-12 6z", "#8fd07f", 2.4) + eye(64, 31, 2.4);
-  if (id === "camel") o += legs([16, 22, 38, 44], "#d9a96a", 36, 50) + P("M10 38q-2 -14 10 -16q8 -16 18 -4q10 -12 20 4q6 4 4 16z", "#d9a96a", 2.6) + R(16, 26, 28, 7, "#e0312b", 2, 3) + Ln("M18 29h24", "#ffd23f", 1.6) + P("M58 34q10 -20 6 -32q10 -4 14 4l-4 8q-6 8 -8 22z", "#d9a96a", 2.6) + eye(70, 6, 2.4) + Ln("M74 12l2 1", K, 1.4);
-  if (id === "fox") o += '<g class="tail">' + P("M14 36q-14 -4 -10 -20q10 0 16 14z", "#e8742c", 2.4) + P("M6 18q1 4 4 6l-4 0z", "#fff", 0) + '</g>' + legs([22, 28, 40, 46], "#c45a1f", 40, 50) + P("M16 44q0 -14 16 -14h8q12 0 12 14z", "#e8742c", 2.6) + P("M40 30l-2 -22 10 9h8l10 -9 -2 22q-2 12 -12 12t-12 -12z", "#e8742c", 2.6) + P("M42 32q8 10 16 0q-2 8 -8 8t-8 -8z", "#fff", 1.6) + eye(45, 26) + eye(55, 26) + C(50, 33, 1.8, "#1a1220", 0);
-  if (id === "finch") o += '<g class="flap">' + P("M24 22q-12 -14 -20 -10q8 10 20 14z", "#d94f78", 2) + '</g>' + P("M16 28q0 -14 18 -14q14 0 14 14q0 12 -16 12t-16 -12z", "#ef7fa0", 2.6) + P("M24 30q8 6 18 0q-2 8 -9 8t-9 -8z", "#ffc3d4", 0) + P("M47 24l9 3 -9 3z", "#d9a441", 1.6) + eye(40, 22, 2.6) + Ln("M26 40l-2 8M34 40l1 8", K, 2) + P("M10 28l-9 5 9 3z", "#b23e64", 2);
-  if (id === "oryx") o += legs([16, 22, 38, 44], "#f4f1ea", 34, 50) + P("M10 36v-8q0 -6 8 -6h22q8 0 8 6v8q-20 4 -38 0z", "#f4f1ea", 2.6) + Ln("M14 30h30", "#8a5a3b", 2.4) + P("M44 26q0 -12 10 -12q8 0 8 10l-6 10z", "#f4f1ea", 2.6) + Ln("M52 14L44 -4M56 14L54 -4", K, 3) + P("M50 22q4 6 10 4", "none", 2.2) + eye(55, 19, 2.4) + Ln("M48 20h-6", K, 2);
-  if (id === "falcon") o += '<g class="flap">' + P("M22 26Q4 14 2 28q10 4 20 4z", "#8a6a4a", 2.4) + '</g>' + P("M18 36Q18 14 34 14q14 0 14 14q0 16 -16 18z", "#a07e5a", 2.8) + P("M24 34q8 10 16 2", "#f1e3c8", 1.8) + Ln("M28 30l2 2M34 32l2 2M30 38l2 2", "#8a6a4a", 1.4) + P("M46 22l10 4 -8 4z", "#d9a441", 2) + eye(41, 22, 2.8) + Ln("M38 25l-4 4", "#3a2a1a", 2) + Ln("M28 46l-2 6M34 46l2 6", "#d9a441", 2.6);
-  if (id === "horse") o += legs([14, 20, 38, 44], "#a0673d", 34, 50) + P("M8 36q0 -10 12 -10h18q10 0 10 10v4H8z", "#a0673d", 2.6) + P("M44 30q0 -18 12 -20q10 0 10 10l-8 8 -4 8z", "#a0673d", 2.6) + Ln("M46 14q-8 8 -4 18", "#3a2418", 5) + Ln("M8 32q-8 6 -4 16", "#3a2418", 5) + eye(58, 18, 2.6) + C(64, 24, 1.2, K, 0);
-  if (id === "sheep") o += legs([20, 26, 38, 44], "#3a3d5c", 38, 50) + blob([[18, 30, 9], [28, 26, 10], [38, 27, 10], [46, 32, 8], [24, 36, 9], [40, 37, 9]], "#fbf8f0") + P("M48 26q4 -6 12 -2q4 6 0 12q-8 4 -12 -2z", "#3a3d5c", 2.4) + E(50, 25, 4, 2, "#3a3d5c", 1.6) + eye(56, 29, 2.2);
-  return o + '</svg>';
+/* ---------- pets 3.0: blocky toy animals, side view facing right, viewBox 0 -4 70 58, feet on y 50 ---------- */
+function pbox(x, y, w, h, c, rx) { return R(x, y, w, h, c, 0, rx) + R(x + 1, y + h * 0.6, w - 2, h * 0.4 - 1, shade(c, -0.16), 0, Math.min(rx, 4)) + R(x + 4, y + 2, w * 0.5, 2.4, shade(c, 0.35), 0, 1.2, ' opacity=".7"') + R(x, y, w, h, "none", 2.6, rx); }
+function phead(x, y, w, h, c, rx) { return R(x, y, w, h, shade(c, -0.17), 0, rx) + P("M" + (x + w * 0.26) + " " + y + "H" + (x + w - rx) + "Q" + (x + w) + " " + y + " " + (x + w) + " " + (y + rx) + "V" + (y + h - rx) + "Q" + (x + w) + " " + (y + h) + " " + (x + w - rx) + " " + (y + h) + "H" + (x + w * 0.26) + "Z", c, 0) + R(x, y, w, h, "none", 2.6, rx); }
+function peye(x, y, r) { r = r || 2.6; return E(x, y, r * 0.8, r * 1.15, "#1a1220", 0) + C(x - r * 0.25, y - r * 0.45, r * 0.38, "#fff", 0); }
+function plegs(xs, c, y1, y2, w) { w = w || 6; return xs.map(function (x, i) { return '<g class="' + (i % 2 ? "plB" : "plA") + '">' + R(x - w / 2, y1, w, y2 - y1, i < 2 ? shade(c, -0.15) : c, 2.4, 2) + R(x - w / 2 - 0.5, y2 - 2.5, w + 1, 2.5, shade(c, -0.4), 0, 1) + '</g>'; }).join(""); }
+function petInner(id, col) {
+  var o = "";
+  if (id === "cat") {
+    var c = col || "#f0a04b";
+    o += '<g class="tail">' + P("M14 34Q2 32 4 16", "none", 0) + Ln("M15 34Q3 32 5 14", K, 8) + Ln("M15 34Q3 32 5 14", c, 4.6) + Ln("M5.5 18v-4", "#fff6e6", 4) + '</g>' + plegs([18, 24, 38, 44], c, 38, 50) + pbox(11, 26, 38, 16, c, 6) + Ln("M22 27v6M29 27v7", shade(c, -0.22), 2.4);
+    o += P("M38 14L40 2L48 10ZM56 10L64 2L66 14Z", c, 2.4) + P("M41 6L46 10H41ZM59 10L63 6V10Z", "#ff9aa8", 0) + phead(35, 9, 32, 24, c, 8) + R(48, 22, 18, 10, "#fff6e6", 0, 4) + peye(50, 19) + peye(61, 19) + P("M55 23h4l-2 2.4z", "#ff7a8a", 1) + Ln("M48 25h-9M48 27l-8 3M66 25h6M66 27l5 2", K, 1.1);
+  }
+  if (id === "hedgehog") o += plegs([22, 42], "#5a3825", 44, 50, 5) + P("M8 46Q6 18 30 16Q50 16 56 30L58 46Z", "#7a4f32", 2.6) + [[10, 32], [14, 22], [22, 15], [31, 12], [40, 13], [48, 18], [9, 42]].map(function (q) { return P("M" + q[0] + " " + q[1] + "l-3 -9 9 4z", "#4a2c1c", 1.6); }).join("") + P("M10 38L52 34", "none", 0) + phead(42, 26, 22, 18, "#f1d2b0", 7) + bx(62, 32, 6, 6, "#1a1220", 0, 3) + peye(53, 32, 2.4) + E(50, 38, 3, 2, "#ff9aa8", 0, ' opacity=".6"');
+  if (id === "ibex") o += plegs([18, 24, 40, 46], "#c9a26b", 34, 50, 5) + pbox(11, 20, 40, 16, "#c9a26b", 6) + Ln("M15 31h32", "#e9d2a6", 3) + Ln("M50 12Q42 -6 26 -2", K, 7.5) + Ln("M50 12Q42 -6 26 -2", "#8a5a3b", 4) + Ln("M44 4l-3 -3M38 0l-2 -4M32 -2l0 -4", K, 1.4) + phead(44, 8, 20, 20, "#c9a26b", 6) + P("M60 26q2 8 -4 10l-2 -6z", "#6a4a2a", 1.8) + peye(56, 15, 2.4) + C(63, 22, 1.2, K, 0);
+  if (id === "turtle") o += '<g class="plA">' + bx(10, 38, 10, 8, "#8fd07f", 2.2, 3) + '</g><g class="plB">' + bx(44, 38, 10, 8, "#8fd07f", 2.2, 3) + '</g>' + P("M8 40L12 22L24 14H44L56 22L60 40Z", "#3a9a5a", 2.8) + P("M24 14L30 26H42L44 14ZM12 22L30 26L24 40H8ZM56 22L42 26L46 40H60Z", "#2c7a46", 1.6) + P("M30 26H42L46 40H24Z", "#4ab06a", 1.6) + bx(6, 38, 56, 5, "#e9d27a", 2.4, 2) + phead(56, 24, 16, 14, "#8fd07f", 5) + peye(66, 30, 2.2);
+  if (id === "camel") o += plegs([16, 22, 38, 44], "#d9a96a", 34, 50, 5) + P("M8 38V28Q8 22 14 22Q18 6 30 10Q36 14 38 22H50Q56 22 56 28V38Z", "#d9a96a", 2.6) + P("M8 32H56V38H8Z", "#c08b4f", 0) + bx(14, 22, 30, 8, "#e0312b", 2.2, 2) + [17, 24, 31, 38].map(function (x) { return R(x, 30, 3, 5, "#ffd23f", 0, 1); }).join("") + P("M52 28L58 4H66L62 28Z", "#d9a96a", 2.6) + phead(56, -2, 18, 12, "#d9a96a", 4) + peye(66, 2, 2.2) + Ln("M72 7l2 1", K, 1.4);
+  if (id === "fox") o += '<g class="tail">' + P("M16 34Q0 34 2 18Q12 16 20 28Z", "#e8742c", 2.4) + P("M2 18Q2 24 6 26L4 18Z", "#fff", 0) + '</g>' + plegs([22, 28, 40, 46], "#9a3f12", 40, 50, 5) + pbox(15, 28, 36, 14, "#e8742c", 6) + P("M38 14L38 -2L48 8ZM58 8L68 -2L68 14Z", "#e8742c", 2.4) + P("M40 2L45 8H40ZM61 8L66 2V8Z", "#3a1a0a", 0) + phead(36, 6, 32, 24, "#e8742c", 8) + P("M48 18H68V26Q68 30 60 30H52Q48 30 48 26Z", "#fff", 0) + peye(50, 16) + peye(61, 16) + bx(64, 19, 5, 4, "#1a1220", 0, 2);
+  if (id === "finch") o += '<g class="flap">' + P("M24 22L6 10L4 18L22 28Z", "#c23e64", 2.2) + '</g>' + P("M8 26L0 30L8 34Z", "#b23e64", 2) + pbox(10, 16, 34, 22, "#ef7fa0", 9) + R(30, 26, 12, 10, "#ffc3d4", 0, 4) + P("M44 22L54 25L44 28Z", "#d9a441", 1.8) + peye(38, 22, 2.4) + Ln("M22 38l-1 10M30 38v10", K, 2.4);
+  if (id === "oryx") o += plegs([16, 22, 38, 44], "#f4f1ea", 34, 50, 5) + pbox(10, 20, 40, 16, "#f4f1ea", 6) + Ln("M14 33h32", "#8a5a3b", 2.6) + Ln("M50 10L40 -10M54 10L48 -10", K, 3.2) + phead(44, 8, 20, 18, "#f4f1ea", 6) + R(54, 10, 4, 14, "#3a2a1e", 0, 2) + bx(46, 20, 18, 4, "#3a2a1e", 0, 2) + peye(56, 14, 2.3);
+  if (id === "falcon") o += '<g class="flap">' + P("M22 24L2 14L4 30L22 32Z", "#7a5a3a", 2.4) + '</g>' + pbox(16, 14, 30, 30, "#a07e5a", 10) + P("M24 28H40V40Q32 44 24 40Z", "#f1e3c8", 0) + Ln("M27 32l2 2M33 34l2 2M29 38l2 2", "#8a6a4a", 1.6) + P("M46 20L56 24L48 30Z", "#d9a441", 2) + peye(40, 21, 2.8) + Ln("M38 25l-3 5", "#3a2a1a", 2.4) + Ln("M26 44l-2 6M36 44l2 6", "#d9a441", 3);
+  if (id === "horse") o += plegs([14, 20, 40, 46], "#a0673d", 34, 50, 5) + P("M6 32Q-2 36 2 48", "none", 0) + Ln("M8 28Q-2 34 2 46", "#3a2418", 6) + pbox(7, 22, 44, 16, "#a0673d", 7) + P("M44 26L50 6L62 4L58 28Z", "#a0673d", 2.6) + phead(52, 2, 18, 14, "#a0673d", 5) + P("M48 6L44 26L50 24L54 6Z", "#3a2418", 2) + peye(60, 7, 2.4) + C(67, 12, 1.2, K, 0) + P("M52 2l2 -6 4 5z", "#a0673d", 2);
+  if (id === "sheep") o += plegs([20, 26, 38, 44], "#3a3d5c", 38, 50, 5) + [[12, 22], [22, 18], [32, 18], [42, 22], [12, 30], [22, 30], [32, 30], [42, 30]].map(function (q) { return bx(q[0] - 1, q[1] - 1, 14, 14, K, 0, 5); }).join("") + [[12, 22], [22, 18], [32, 18], [42, 22], [12, 30], [22, 30], [32, 30], [42, 30]].map(function (q, i) { return bx(q[0] + 1, q[1] + 1, 10, 10, i % 3 ? "#fbf8f0" : "#e9e2d2", 0, 4); }).join("") + bx(4, 30, 12, 12, "#fbf8f0", 2.4, 5) + phead(46, 18, 18, 18, "#5a3a2a", 6) + bx(42, 20, 8, 5, "#5a3a2a", 2, 2) + peye(57, 25, 2.2);
+  return o;
 }
+function petSVG(id, cls) { return '<svg class="pet pet-' + id + ' ' + (cls || "") + '" viewBox="0 -4 70 58" role="img" aria-label="' + id + '"><ellipse cx="34" cy="51" rx="22" ry="3" fill="rgba(38,40,68,.22)"/>' + petInner(id) + '</svg>'; }

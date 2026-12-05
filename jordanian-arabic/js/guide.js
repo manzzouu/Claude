@@ -34,65 +34,21 @@ var HAIRS = ["#2b1d3a", "#5a3825", "#a0522d", "#e8b04a", "#ff7aa8"];
 var IRISES = ["#7b5cff", "#19a35a", "#8b5a2b", "#1f8fff", "#ff3d8b", "#e8a33a"];
 var ACCS = [["none", "Nothing"], ["glasses", "Glasses"], ["star", "Star clip"], ["iris", "Black iris flower"], ["phones", "Headphones"]];
 var gid = 0;
-function guideArt(mood, cls, G) {
+/* the guide is drawn with the same blocky chibi figure as your avatar and the townspeople */
+function guideSpec(G, mood) {
   G = Object.assign({}, GUIDE0, G || {});
-  mood = mood || "happy"; var k = "g" + (++gid), skin = SKINS[G.skin] || SKINS[1], ink = "#2b1d3a";
-  var eye = function (x) {
-    return '<g class="blink"><ellipse cx="' + x + '" cy="118" rx="12" ry="15" fill="' + ink + '"/><ellipse cx="' + x + '" cy="122" rx="8" ry="10" fill="url(#ir' + k + ')"/>' +
-      '<circle cx="' + (x - 4) + '" cy="112" r="4.5" fill="#fff"/><circle cx="' + (x + 4) + '" cy="126" r="2" fill="#fff"/></g>';
-  };
-  var eyes = eye(78) + eye(122), brows = "", extra = "", acc = "";
-  if (mood === "think") eyes = '<path d="M66 118q12-8 24 0" stroke="' + ink + '" stroke-width="5" fill="none" stroke-linecap="round"/>' + eye(122);
-  if (mood === "sad") brows = '<path d="M66 100l20 6 M134 100l-20 6" stroke="' + ink + '" stroke-width="4" stroke-linecap="round"/>';
-  if (mood === "wow") brows = '<path d="M66 98q12-8 22 0 M112 98q12-8 22 0" stroke="' + ink + '" stroke-width="4" fill="none" stroke-linecap="round"/>';
-  var mouth = {
-    happy: '<path d="M90 140q10 10 20 0" stroke="' + ink + '" stroke-width="4.5" fill="#ff7aa8" stroke-linecap="round"/>',
-    wow: '<ellipse cx="100" cy="144" rx="7" ry="9" fill="' + ink + '"/><ellipse cx="100" cy="148" rx="4" ry="3" fill="#ff7aa8"/>',
-    think: '<path d="M90 144q5-4 10 0t10 0" stroke="' + ink + '" stroke-width="4" fill="none" stroke-linecap="round"/>',
-    sad: '<path d="M90 148q10-9 20 0" stroke="' + ink + '" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M134 128q4 8 0 12q-4-4 0-12z" fill="#7fd6ff" stroke="' + ink + '" stroke-width="2"/>',
-    cheer: '<path d="M86 138q14 22 28 0z" fill="' + ink + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/><path d="M93 146q7 6 14 0" fill="#ff7aa8"/>'
-  }[mood] || "";
-  var up = mood === "cheer" || mood === "wow";
-  var arm = function (d, hx, hy) {
-    return '<path d="' + d + '" stroke="' + ink + '" stroke-width="16" stroke-linecap="round" fill="none"/><path d="' + d + '" stroke="' + G.outfit + '" stroke-width="10" stroke-linecap="round" fill="none"/>' +
-      (hx ? '<circle cx="' + hx + '" cy="' + hy + '" r="9" fill="' + skin + '" stroke="' + ink + '" stroke-width="3"/>' : "");
-  };
-  var arms = up ? arm("M58 178q-22-14-24-40", 34, 134) + arm("M142 178q22-14 24-40", 166, 134) : arm("M60 182q-12 10-8 26") + arm("M140 182q12 10 8 26");
-  if (up) extra = '<path d="M24 60l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffd23f" stroke="' + ink + '" stroke-width="2.5"/><path d="M176 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#1fd1c1" stroke="' + ink + '" stroke-width="2.5"/>';
-  if (mood === "think") extra = '<circle cx="160" cy="60" r="6" fill="#fff" stroke="' + ink + '" stroke-width="2.5"/><circle cx="172" cy="40" r="9" fill="#fff" stroke="' + ink + '" stroke-width="2.5"/>';
-  var check = G.scarf === "#f3ece0" ? "#f3ece0" : G.scarf;
-  var fillS = (G.look === "hatta" || G.look === "shemagh") ? "url(#ck" + k + ")" : G.scarf;
-  var body = '<path d="M52 228q-2-50 48-56q50 6 48 56z" fill="' + G.outfit + '" stroke="' + ink + '" stroke-width="4"/>' +
-    '<path d="M84 176l16 18 16-18" fill="none" stroke="' + ink + '" stroke-width="3.5"/><circle cx="92" cy="206" r="3" fill="' + ink + '"/><circle cx="108" cy="206" r="3" fill="' + ink + '"/>';
-  var back = "", front = "", face = '<ellipse cx="100" cy="120" rx="54" ry="50" fill="' + skin + '" stroke="' + ink + '" stroke-width="4"/>';
-  var fringe = '<path d="M44 122Q38 42 100 40Q162 42 156 122Q152 94 134 86Q120 100 100 90Q80 102 66 86Q48 94 44 122z" fill="' + G.hair + '" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>';
-  if (G.look === "hatta" || G.look === "shemagh") {
-    back = '<path d="M30 120q-2-84 70-90q72 6 70 90q2 34-14 62q-10-40-56-40t-56 40q-16-28-14-62z" fill="' + fillS + '" stroke="' + ink + '" stroke-width="4"/>' +
-      '<path d="M164 150q14 22 2 52l-14-6q8-22-2-40z" fill="' + fillS + '" stroke="' + ink + '" stroke-width="4"/>';
-    front = '<path d="M48 104q52-30 104 0" fill="' + fillS + '" stroke="' + ink + '" stroke-width="4"/>';
-    if (G.look === "hatta") front += '<ellipse cx="100" cy="56" rx="64" ry="14" fill="none" stroke="#1a1326" stroke-width="9"/><ellipse cx="100" cy="68" rx="66" ry="14" fill="none" stroke="#1a1326" stroke-width="9"/><ellipse cx="100" cy="54" rx="60" ry="10" fill="none" stroke="#5a4a6e" stroke-width="2"/>';
-    else front = '<path d="M46 110Q100 30 154 110Q100 66 46 110z" fill="' + fillS + '" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>';
-  } else if (G.look === "hijab") {
-    back = '<path d="M30 124q-4-92 70-96q74 4 70 96q2 36-14 62q-12-34-56-36q-44 2-56 36q-16-26-14-62z" fill="' + G.scarf + '" stroke="' + ink + '" stroke-width="4"/>' +
-      '<path d="M60 168q40 26 80 0l6 14q-46 30-92 0z" fill="' + G.scarf + '" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>';
-    front = '<path d="M44 118Q100 18 156 118Q100 70 44 118z" fill="' + G.scarf + '" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/><path d="M70 74q30-14 60 0" stroke="rgba(255,255,255,.45)" stroke-width="4" fill="none" stroke-linecap="round"/>';
-  } else if (G.look === "long") {
-    back = '<path d="M38 122Q32 38 100 36Q168 38 162 122L168 198Q148 210 132 198L128 152H72L68 198Q52 210 32 198Z" fill="' + G.hair + '" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>';
-    front = fringe;
-  } else if (G.look === "cap") {
-    front = fringe + '<path d="M46 96Q48 40 100 38Q152 40 154 96Q100 80 46 96z" fill="' + G.scarf + '" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/><path d="M120 92q34-6 56 6q-26 10-58 4z" fill="' + G.scarf + '" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/><circle cx="100" cy="40" r="5" fill="' + ink + '"/>';
-  } else { front = fringe; }
-  if (G.look !== "hatta" && G.look !== "shemagh" && G.look !== "hijab") body += '<path d="M76 178q24 16 48 0" fill="none" stroke="' + G.scarf + '" stroke-width="7" stroke-linecap="round"/>';
-  if (G.acc === "glasses") acc = '<circle cx="78" cy="120" r="18" fill="rgba(255,255,255,.18)" stroke="' + ink + '" stroke-width="4"/><circle cx="122" cy="120" r="18" fill="rgba(255,255,255,.18)" stroke="' + ink + '" stroke-width="4"/><path d="M96 118q4-4 8 0" stroke="' + ink + '" stroke-width="4" fill="none"/>';
-  if (G.acc === "star") acc = '<path d="M150 84l4 9 9 3-9 3-4 9-4-9-9-3 9-3z" fill="#ffd23f" stroke="' + ink + '" stroke-width="2.5"/>';
-  if (G.acc === "iris") acc = '<g transform="translate(150 92)"><path d="M0-14q8 8 3 16h-6q-5-8 3-16z" fill="#3b1458" stroke="' + ink + '" stroke-width="2"/><path d="M-12-4q8 0 9 9l-5 4q-8-4-4-13z" fill="#4c1a70" stroke="' + ink + '" stroke-width="2"/><path d="M12-4q-8 0-9 9l5 4q8-4 4-13z" fill="#4c1a70" stroke="' + ink + '" stroke-width="2"/><circle r="2.5" fill="#ffd23f"/></g>';
-  if (G.acc === "phones") acc = '<path d="M44 116Q44 52 100 50Q156 52 156 116" fill="none" stroke="' + ink + '" stroke-width="7"/><rect x="34" y="106" width="16" height="28" rx="7" fill="' + G.outfit + '" stroke="' + ink + '" stroke-width="4"/><rect x="150" y="106" width="16" height="28" rx="7" fill="' + G.outfit + '" stroke="' + ink + '" stroke-width="4"/>';
-  return '<svg class="mascot ' + (cls || "") + '" viewBox="0 0 200 230" role="img" aria-label="' + esc(G.name || "Nashmi") + ', your guide, feeling ' + mood + '"><defs>' +
-    '<pattern id="ck' + k + '" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#fff"/><rect width="7" height="7" fill="' + check + '"/><rect x="7" y="7" width="7" height="7" fill="' + check + '"/></pattern>' +
-    '<radialGradient id="ir' + k + '" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#d8fbff"/><stop offset=".6" stop-color="' + G.iris + '"/><stop offset="1" stop-color="#1a1030"/></radialGradient></defs>' +
-    arms + body + back + face + front + brows + eyes +
-    '<ellipse cx="66" cy="138" rx="10" ry="6" fill="#ff7aa8" opacity=".55"/><ellipse cx="134" cy="138" rx="10" ry="6" fill="#ff7aa8" opacity=".55"/>' +
-    mouth + acc + extra + '</svg>';
+  var look = G.look || "hatta", cover = { hatta: 1, shemagh: 1, hijab: 1, cap: 1 }[look];
+  var m = { happy: ["round", "grin", "soft"], cheer: ["happy", "open", "soft"], wow: ["sparkle", "o", "arched"], think: ["round", "flat", "arched"], sad: ["round", "sad", "soft"] }[mood] || ["round", "smile", "soft"];
+  return { label: (G.name || "Nashmi") + ", your guide, feeling " + mood, skin: [0, 1, 2, 4, 5][G.skin == null ? 1 : G.skin] || 1, eyes: m[0], mouth: m[1], brows: m[2], eyeC: G.iris || "#7b5cff",
+    head: cover ? look : (G.acc === "iris" ? "iris" : "none"), headC: G.scarf || "#e0312b", hair: look === "long" ? "long" : "short", hairC: G.hair || "#2b1d3a",
+    top: "hoodie", topC: G.outfit || "#19a35a", bottom: "jeans", bottomC: "#2b4fa8", shoes: "sneakers", shoesC: "#f4f1ea", fh: "none",
+    acc: G.acc === "glasses" ? "glasses" : G.acc === "phones" ? "headphones" : G.acc === "star" ? "medal" : "none", pet: "none" };
+}
+function guideArt(mood, cls, G) {
+  mood = mood || "happy";
+  var pose = { happy: "wave", cheer: "cheer", wow: "jump" }[mood] || "idle";
+  if (/still/.test(cls || "")) pose = "idle";
+  return avatarSVG(guideSpec(G, mood), pose, "mascot " + (cls || ""));
 }
 nashmi = function (mood, cls) { return guideArt(mood, cls, S.guide); };
 var artSig = "";
@@ -210,9 +166,9 @@ var TR = { on: false, i: 0, el: null, after: null };
 var TOUR = [
   { h: "home", sel: "", t: "Ahlan! I'm your guide", d: "This 1-minute tour shows every part of the academy, so you never miss a step. Use the arrows or the buttons. You can replay it from Help." },
   { h: "home", sel: "#pStreak", t: "Streak, XP and rank", d: "Practise any amount each day to keep the flame alive. Every 7-day streak earns a <b>streak freeze</b> that protects one missed day." },
-  { h: "home", sel: "#sessCard", t: "Today's session: your main button", d: "Pick your time and press Start. I chain the right steps for you: due reviews, 10 new words, your next lesson, a drill on your weak spots, speaking, and a story." },
-  { h: "home", sel: "#goalCard", t: "Daily goal and weekly race", d: "Fill the ring with XP every day. Below it you race <b>last week's you</b>. The weekly report shows what to fix." },
-  { h: "home", sel: ".quests", t: "Daily quests", d: "Three small challenges a day. Finish all three for a treasure chest of bonus XP." },
+  { h: "home", sel: ".mnext", t: "Your next mission: the one button", d: "The whole course is one journey across Jordan. This card always shows your <b>next mission</b>: a lesson, a quiz, a story, a street talk, a Word Run or a boss exam. Press Start and I take you there." },
+  { h: "home", sel: ".mtrail", t: "The chapter trail", d: "Each place is a chapter. Finish its missions in order to earn coins, the passport stamp and a ticket to the next place. While you are away from home, the mission bar at the bottom keeps your target in view." },
+  { h: "home", sel: ".sideq", t: "Side quests", d: "Small extras that keep your streak alive: Daily 10, due flashcards and the Practice Gym. Do them when you have a few spare minutes." },
   { h: "path", sel: ".lvhead", t: "The learning path", d: "Five levels, each with courses. Open a course to see its lesson map; pass the level exam to move up." },
   { h: "daily", sel: "#main .card", t: "Daily 10", d: "Ten new words or phrases every day, with audio. They go straight into your flashcards." },
   { h: "cards", sel: "#fc, #main .card", t: "Flashcards", d: "Spaced repetition: tap to flip, then swipe <b>right</b> (easy), <b>up</b> (hard) or <b>left</b> (again)." },
@@ -456,15 +412,7 @@ function sessBar() {
   b.classList.add("on");
 }
 
-/* home: session card, goal card, guide name */
-var _homeG = VIEWS.home;
-VIEWS.home = function () {
-  var h = _homeG.apply(this, arguments).replace(">Nashmi says<", ">" + esc(gName()) + " says<");
-  var add = sessHTML(false) + goalCard(), cut = h.indexOf('<div class="card quests">');
-  if (cut < 0) cut = h.indexOf('<div class="grid">');
-  return cut > 0 ? h.slice(0, cut) + add + h.slice(cut) : add + h;
-};
-if (_homeG.after) VIEWS.home.after = _homeG.after;
+/* home is the mission map now (mission.js) */
 
 /* ---------- 6. "Why?" on wrong answers ---------- */
 var _ansG = FX.answer;
@@ -588,8 +536,6 @@ VIEWS.help = function () {
 VIEWS.help.after = function () { $("#hlTour").onclick = tourStart; };
 
 /* ---------- nav, bar hook, buddy ---------- */
-NAV[0][1].splice(1, 0, ["session", "Today's session", "play"]);
-NAV[4][1].unshift(["help", "Help and how-to", "help"], ["guide", "My guide", "face"], ["report", "Weekly report", "chart"]);
 var _barG = bar;
 bar = function () {
   _barG.apply(this, arguments);
