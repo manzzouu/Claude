@@ -685,4 +685,4 @@ $("#buddy").onclick = function () {
   var t = tips[Math.floor(Math.random() * tips.length)]; buddy("wow", t[0] + (t[1] ? " (" + t[1] + ")" : ""));
 };
 window.addEventListener("hashchange", route);
-load(); applyPrefs(); buddy("happy"); initCaps(); route();
+/* boot happens at the end of js/guide.js, after every patch is in place */

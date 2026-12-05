@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nashmi Academy: 6 theme options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Noto+Naskh+Arabic:wght@500;700&family=Nunito:wght@400;700;800&family=Kalam:wght@400;700&family=Press+Start+2P&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+/* STYLE PLAN
+   VOICE: a menu of six looks for the same app; each panel is a real working sample (press the buttons, pick an answer).
+   IDEA: same content, six worlds. Every panel shows the same card, so only the style changes.
+   COLOUR / TYPE: each panel owns its palette and fonts, taken from the installed style library (ui-ux-pro-max styles.csv)
+   and motion rules from the Emil Kowalski / Apple design skills.
+   LAYOUT: one column on phones, two on wide screens. Page chrome is neutral so the options stand out. */
+:root{--ink:#1d1a24;--mut:#5d586a;--bg:#f6f4f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+header.top{max-width:1180px;margin:0 auto;padding:28px 18px 6px}
+header.top h1{font-family:"Baloo Bhaijaan 2",sans-serif;font-size:2rem;margin:0 0 6px}
+header.top p{margin:0 0 6px;max-width:760px;color:var(--mut)}
+.grid{max-width:1180px;margin:0 auto;padding:12px 18px 60px;display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr))}
+.opt{border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.04),0 8px 24px rgba(20,10,40,.08)}
+.meta{padding:16px 18px 18px;border-top:1px solid #eee}
+.meta h2{font-family:"Baloo Bhaijaan 2",sans-serif;margin:0;font-size:1.35rem}
+.meta .num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;margin-right:8px;font-size:.95rem}
+.meta p{margin:.4em 0;color:var(--mut);font-size:.95rem}
+.meta b{color:var(--ink)}
+.sw{display:flex;gap:6px;margin:10px 0 4px}
+.sw i{flex:1;height:26px;border-radius:8px;border:1px solid rgba(0,0,0,.12)}
+.stage{position:relative;padding:22px 18px 20px;min-height:360px;overflow:hidden}
+.ar{font-family:"Noto Naskh Arabic",serif;direction:rtl}
+.demo{position:relative;z-index:1}
+.demo .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.demo .head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.face{width:46px;height:46px;flex:none}
+.demo .pill{padding:3px 10px;font-weight:800;font-size:.85rem}
+.demo .card{padding:14px 16px;margin-bottom:14px}
+.demo .card .ar{font-size:1.6rem;margin:0}
+.demo .tl{font-style:italic;opacity:.75;font-size:.9rem;margin:0}
+.demo .q{display:grid;gap:8px;margin:10px 0 14px}
+.demo .o{text-align:left;cursor:pointer;font:inherit;font-weight:700;padding:9px 12px;min-height:44px}
+.demo .btn{cursor:pointer;font:inherit;font-weight:800;padding:10px 18px;min-height:44px}
+.demo .bar{height:14px;flex:1;min-width:120px;overflow:hidden}
+.demo .bar span{display:block;height:100%;width:62%}
+@media (prefers-reduced-motion: reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* 1 CANDY CLAY: claymorphism, soft 3D, squishy */
+.t1 .stage{background:#F4F1FA}
+.t1 .stage:before,.t1 .stage:after{content:"";position:absolute;border-radius:50%;filter:blur(2px);opacity:.55;animation:drift 9s ease-in-out infinite alternate}
+.t1 .stage:before{width:180px;height:180px;background:#C4B5FD;top:-40px;right:-30px}
+.t1 .stage:after{width:140px;height:140px;background:#FBCFE8;bottom:-40px;left:-20px;animation-delay:-4s}
+@keyframes drift{to{transform:translate(-20px,16px) scale(1.08)}}
+.t1 .demo{font-family:"Baloo Bhaijaan 2",sans-serif;color:#332F3A}
+.t1 .pill{border-radius:999px;background:#fff;box-shadow:inset -2px -3px 0 rgba(0,0,0,.08),0 4px 10px rgba(124,58,237,.18)}
+.t1 .card,.t1 .o{border-radius:28px;background:#fff;border:0;box-shadow:inset -4px -6px 0 rgba(124,58,237,.08),inset 4px 4px 0 #fff,0 10px 24px rgba(124,58,237,.18)}
+.t1 .o{border-radius:20px;transition:transform .18s cubic-bezier(.34,1.56,.64,1),background-color .2s}
+.t1 .o:active{transform:scale(.94)}
+.t1 .o.ok{background:#D1FAE5}.t1 .o.no{background:#FCE7F3}
+.t1 .btn{border:0;border-radius:22px;color:#fff;background:linear-gradient(180deg,#A78BFA,#7C3AED);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.35),0 10px 20px rgba(124,58,237,.35);transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+.t1 .btn.b2{background:linear-gradient(180deg,#F472B6,#DB2777);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.35),0 10px 20px rgba(219,39,119,.3)}
+.t1 .btn:active{transform:scale(.92)}
+.t1 .bar{border-radius:999px;background:#fff;box-shadow:inset 0 3px 6px rgba(0,0,0,.08)}
+.t1 .bar span{border-radius:999px;background:linear-gradient(90deg,#10B981,#34D399)}
+
+/* 2 JELLY POP 3D: Material 3 Expressive + tactile deformable, Duolingo-style 3D buttons */
+.t2 .stage{background:#FFFBFE}
+.t2 .demo{font-family:Nunito,sans-serif;color:#1C1B1F}
+.t2 .pill{border-radius:999px;background:#E8DEF8;color:#21005D}
+.t2 .card{border-radius:24px;background:#F3EDF7}
+.t2 .o{border-radius:16px;background:#fff;border:2px solid #E2DCE8;border-bottom-width:5px;transition:transform .12s cubic-bezier(.2,0,0,1),border-bottom-width .12s}
+.t2 .o:active{transform:translateY(3px);border-bottom-width:2px}
+.t2 .o.ok{background:#D7F5E3;border-color:#3BB273;color:#0A5C33}.t2 .o.no{background:#FFE0E6;border-color:#E5486B}
+.t2 .btn{border:0;border-radius:16px;background:#6750A4;color:#fff;box-shadow:0 5px 0 #43307F;transition:transform .1s cubic-bezier(.2,0,0,1),box-shadow .1s}
+.t2 .btn.b2{background:#FF9ECD;color:#4A1030;box-shadow:0 5px 0 #D46A9E}
+.t2 .btn:active{transform:translateY(5px);box-shadow:0 0 0 #43307F}
+.t2 .btn.pop{animation:jelly .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes jelly{30%{transform:scale(1.12,.88)}55%{transform:scale(.94,1.06)}}
+.t2 .bar{border-radius:999px;background:#E8DEF8}
+.t2 .bar span{border-radius:999px;background:#87CEEB;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08),inset 0 4px 0 rgba(255,255,255,.5)}
+
+/* 3 PETRA SUNSET: aurora / gradient mesh over a desert, Ghibli-like warmth */
+.t3 .stage{background:linear-gradient(160deg,#FCE3C9 0%,#F6B08A 38%,#E8756B 66%,#7E4E7E 100%);background-size:200% 200%;animation:sky 14s ease-in-out infinite alternate}
+@keyframes sky{to{background-position:100% 100%}}
+.t3 .stage:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-30px;height:120px;background:radial-gradient(120% 90px at 30% 100%,#C8553D 60%,transparent 61%),radial-gradient(90% 80px at 80% 100%,#A8452F 60%,transparent 61%);opacity:.75}
+.t3 .demo{font-family:"Baloo Bhaijaan 2",sans-serif;color:#3A1F2B}
+.t3 .pill{border-radius:999px;background:rgba(255,255,255,.55);backdrop-filter:blur(6px)}
+.t3 .card,.t3 .o{background:rgba(255,248,240,.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.7);border-radius:22px;box-shadow:0 10px 30px rgba(126,78,126,.25)}
+.t3 .o{border-radius:16px;transition:transform .2s cubic-bezier(.23,1,.32,1),background-color .2s}
+.t3 .o:active{transform:scale(.97)}
+.t3 .o.ok{background:rgba(214,245,225,.9)}.t3 .o.no{background:rgba(255,220,214,.9)}
+.t3 .btn{border:0;border-radius:999px;background:#2B2D6E;color:#FCE3C9;box-shadow:0 8px 20px rgba(43,45,110,.35);transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.t3 .btn.b2{background:#FCE3C9;color:#7E2E2E}
+.t3 .btn:active{transform:scale(.96)}
+.t3 .bar{border-radius:999px;background:rgba(255,255,255,.45)}
+.t3 .bar span{border-radius:999px;background:linear-gradient(90deg,#E2703A,#6CC5C1)}
+
+/* 4 AMMAN NIGHT NEON: modern dark cinema + Y2K glow, anime idol energy */
+.t4 .stage{background:#0B0820;color:#EDEBFF}
+.t4 .stage:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,79,216,.45),transparent 70%);top:-80px;left:-60px;animation:drift 10s ease-in-out infinite alternate}
+.t4 .stage:after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(34,227,255,.35),transparent 70%);bottom:-90px;right:-50px;animation:drift 12s ease-in-out infinite alternate-reverse}
+.t4 .demo{font-family:"Baloo Bhaijaan 2",sans-serif}
+.t4 .pill{border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
+.t4 .card,.t4 .o{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;backdrop-filter:blur(10px);color:#EDEBFF}
+.t4 .o{transition:transform .16s cubic-bezier(.16,1,.3,1),box-shadow .2s,border-color .2s}
+.t4 .o:active{transform:scale(.97)}
+.t4 .o.ok{border-color:#22E3FF;box-shadow:0 0 0 1px #22E3FF,0 0 24px rgba(34,227,255,.5)}.t4 .o.no{border-color:#FF4FD8;box-shadow:0 0 20px rgba(255,79,216,.45)}
+.t4 .btn{border:0;border-radius:14px;background:linear-gradient(90deg,#FF4FD8,#9B5CFF);color:#fff;box-shadow:0 0 22px rgba(255,79,216,.45);transition:transform .16s cubic-bezier(.16,1,.3,1)}
+.t4 .btn.b2{background:transparent;color:#22E3FF;box-shadow:inset 0 0 0 1.5px #22E3FF,0 0 16px rgba(34,227,255,.3)}
+.t4 .btn:active{transform:scale(.96)}
+.t4 .bar{border-radius:999px;background:rgba(255,255,255,.08)}
+.t4 .bar span{border-radius:999px;background:linear-gradient(90deg,#22E3FF,#F9F871);box-shadow:0 0 14px rgba(34,227,255,.6)}
+.t4 .tl{color:#B9B3E6}
+
+/* 5 STORYBOOK SKETCH: hand-drawn manga notebook */
+.t5 .stage{background:#FDFBF7;background-image:repeating-linear-gradient(#FDFBF7 0 27px,#E5E0D8 27px 28px)}
+.t5 .demo{font-family:Kalam,cursive;color:#2D2D2D}
+.t5 .head b{font-family:Kalam,cursive;font-size:1.2rem}
+.t5 .pill{border:2px solid #2D2D2D;border-radius:15px 22px 12px 20px;background:#FFF9C4;transform:rotate(-2deg)}
+.t5 .card{background:#fff;border:2.5px solid #2D2D2D;border-radius:18px 26px 20px 12px;box-shadow:4px 4px 0 #2D2D2D;transform:rotate(-.6deg)}
+.t5 .o{background:#fff;border:2px dashed #2D2D2D;border-radius:14px 20px 16px 10px;font-family:Kalam,cursive;font-size:1.05rem;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.t5 .o:nth-child(2){transform:rotate(.5deg)}
+.t5 .o:active{transform:rotate(-1deg) scale(.98)}
+.t5 .o.ok{border-style:solid;border-color:#2D5DA1;background:#E8F0FB}.t5 .o.no{border-style:solid;border-color:#FF4D4D;background:#FFECEC}
+.t5 .btn{background:#FF4D4D;color:#fff;border:2.5px solid #2D2D2D;border-radius:20px 12px 22px 14px;box-shadow:3px 3px 0 #2D2D2D;font-family:Kalam,cursive;font-size:1.1rem;transition:transform .1s,box-shadow .1s}
+.t5 .btn.b2{background:#FFF9C4;color:#2D2D2D}
+.t5 .btn:active{transform:translate(3px,3px);box-shadow:0 0 0 #2D2D2D}
+.t5 .bar{border:2px solid #2D2D2D;border-radius:12px 16px 10px 14px;background:#fff}
+.t5 .bar span{background:repeating-linear-gradient(45deg,#2D5DA1 0 6px,#5C84C4 6px 12px)}
+.t5 .doodle{position:absolute;right:16px;top:14px;width:70px;opacity:.85}
+
+/* 6 PIXEL QUEST: 16-bit RPG */
+.t6 .stage{background:#1D2B53;color:#FFF1E8;image-rendering:pixelated}
+.t6 .demo{font-family:Silkscreen,monospace}
+.t6 .head b{font-family:"Press Start 2P",monospace;font-size:.7rem;line-height:1.6}
+.t6 .pill{background:#FFEC27;color:#1D2B53;box-shadow:0 0 0 2px #000,4px 4px 0 2px #000}
+.t6 .card{background:#FFF1E8;color:#1D2B53;box-shadow:0 0 0 3px #000,0 0 0 6px #FFF1E8,0 0 0 9px #000}
+.t6 .card{margin:9px 9px 18px}
+.t6 .o{background:#29ADFF;color:#1D2B53;border:0;box-shadow:0 0 0 3px #000,inset -4px -4px 0 #1D6FA8;font-family:Silkscreen,monospace}
+.t6 .o:active{box-shadow:0 0 0 3px #000,inset 4px 4px 0 #1D6FA8}
+.t6 .o.ok{background:#00E436;box-shadow:0 0 0 3px #000,inset -4px -4px 0 #008751;animation:blinkpx .4s steps(2) 2}.t6 .o.no{background:#FF004D;color:#FFF1E8;box-shadow:0 0 0 3px #000,inset -4px -4px 0 #7E2553}
+@keyframes blinkpx{50%{opacity:.3}}
+.t6 .btn{background:#FF004D;color:#FFF1E8;border:0;box-shadow:0 0 0 3px #000,inset -4px -4px 0 #7E2553;font-family:"Press Start 2P",monospace;font-size:.65rem}
+.t6 .btn.b2{background:#FFEC27;color:#1D2B53;box-shadow:0 0 0 3px #000,inset -4px -4px 0 #AB5236}
+.t6 .btn:active{box-shadow:0 0 0 3px #000,inset 4px 4px 0 #7E2553}
+.t6 .bar{background:#000;box-shadow:0 0 0 3px #000}
+.t6 .bar span{background:repeating-linear-gradient(90deg,#00E436 0 10px,#008751 10px 12px)}
+.t6 .lvl{display:none;position:absolute;inset:0;z-index:3;place-items:center;font-family:"Press Start 2P",monospace;color:#FFEC27;font-size:1.2rem;text-shadow:3px 3px 0 #FF004D;background:rgba(29,43,83,.6)}
+.t6 .lvl.on{display:grid;animation:blinkpx .3s steps(2) 3}
+.note{max-width:1180px;margin:0 auto;padding:0 18px 40px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header class="top">
+<h1>Pick a look for Nashmi Academy</h1>
+<p>Six directions taken from the design skills installed in your project. Each panel is a live sample of the same screen: tap an answer and press the buttons to feel its motion. Tell me the number you like (or mix two, e.g. "3 with the buttons of 2").</p>
+</header>
+<main class="grid" id="grid"></main>
+<p class="note">Your current look, for comparison: "sticker book" neo-brutalism (cream, hot pink, yellow, turquoise, thick black outlines). Whichever you pick, dark mode, the mascot and your guide character are restyled to match.</p>
+<script>
+"use strict";
+var OPTS = [
+  { c: "t1", n: "Candy Clay", src: "Claymorphism (Mobile) + Tactile Digital", sw: ["#F4F1FA", "#7C3AED", "#DB2777", "#10B981", "#F59E0B"],
+    feel: "Soft 3D toy world: puffy cards with double shadows, buttons that squish to 92% and spring back, slow floating colour blobs. The mascot looks like a vinyl figure.",
+    motion: "Spring presses (overshoot), gentle drifting blobs, jelly bounce on correct answers.", sound: "Bubbly pops and marimba chimes." },
+  { c: "t2", n: "Jelly Pop 3D", src: "Material 3 Expressive + Deformable UI", sw: ["#FFFBFE", "#6750A4", "#E8DEF8", "#FF9ECD", "#87CEEB"],
+    feel: "The closest to Duolingo's feel, but softer: chunky buttons with a 3D bottom edge that physically press down, pastel tonal surfaces, pill shapes everywhere.",
+    motion: "Press-down buttons, jelly wobble on success, expressive spring tabs and sheets.", sound: "Crisp clicks and a bright 'ding' ladder for combos." },
+  { c: "t3", n: "Petra Sunset", src: "Gradient Mesh / Aurora Evolved", sw: ["#FCE3C9", "#E8756B", "#E2703A", "#2B2D6E", "#6CC5C1"],
+    feel: "Jordan itself as the theme: a slowly shifting Petra-rose sky, Wadi Rum dunes along the bottom, frosted-glass cards. Warm and calm, like a Ghibli film. Turns to a starry desert night in dark mode.",
+    motion: "Slow sky drift, glass cards rise in a soft stagger, dunes parallax on scroll.", sound: "Oud plucks, wind and a soft riq for rewards." },
+  { c: "t4", n: "Amman Night Neon", src: "Modern Dark (Cinema) + Y2K Aesthetic", sw: ["#0B0820", "#FF4FD8", "#22E3FF", "#F9F871", "#9B5CFF"],
+    feel: "Anime night-market energy: deep ink background, neon pink and cyan glows, glass panels, sparkles when you get things right. Dark-first and very striking.",
+    motion: "Expo-out easing, glow pulses on correct answers, drifting light orbs, sparkle bursts.", sound: "Synth arpeggios with a darbuka beat (Arab-pop night drive)." },
+  { c: "t5", n: "Storybook Sketch", src: "Sketch Hand-Drawn (Mobile)", sw: ["#FDFBF7", "#2D2D2D", "#FF4D4D", "#2D5DA1", "#FFF9C4"],
+    feel: "A manga notebook: lined paper, wobbly hand-drawn borders, sticky notes, doodle arrows, slightly tilted cards. Feels personal, like your own study diary from Amman.",
+    motion: "Page-turn transitions, doodles that draw themselves, pencil-scribble ticks.", sound: "Pencil scratches, paper flips, a soft xylophone." },
+  { c: "t6", n: "Pixel Quest", src: "Pixel Art (16-bit RPG)", sw: ["#1D2B53", "#FF004D", "#FFEC27", "#00E436", "#29ADFF"],
+    feel: "Learning as an RPG: pixel borders, HP-style XP bars, a quest log, LEVEL UP! banners. Nashmi becomes a 16-bit hero. Most game-like and nostalgic.",
+    motion: "Snappy step animations (no easing), blinking selections, screen-flash level-ups.", sound: "Chiptune bleeps and an 8-bit maqam theme." }
+];
+function face(o) {
+  var c = o.sw;
+  return '<svg class="face" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="34" r="18" fill="#ffd9b8" stroke="#2b1d3a" stroke-width="3"/><path d="M10 30q2-24 20-24t20 24q-20-10-40 0z" fill="' + c[2] + '" stroke="#2b1d3a" stroke-width="3"/><ellipse cx="30" cy="11" rx="16" ry="4" fill="none" stroke="#1a1326" stroke-width="3"/><circle cx="23" cy="35" r="3.5" fill="#2b1d3a"/><circle cx="37" cy="35" r="3.5" fill="#2b1d3a"/><circle cx="22" cy="33.5" r="1.2" fill="#fff"/><circle cx="36" cy="33.5" r="1.2" fill="#fff"/><path d="M26 42q4 4 8 0" stroke="#2b1d3a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
+}
+var DOODLE = '<svg class="doodle" viewBox="0 0 80 50" aria-hidden="true"><path d="M5 40q20-30 45-20t25-15" fill="none" stroke="#2D5DA1" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 4"/><path d="M68 2l8 4-6 7" fill="none" stroke="#2D5DA1" stroke-width="2.5" stroke-linecap="round"/></svg>';
+document.getElementById("grid").innerHTML = OPTS.map(function (o, i) {
+  return '<section class="opt ' + o.c + '"><div class="stage">' + (o.c === "t5" ? DOODLE : "") + (o.c === "t6" ? '<div class="lvl">LEVEL UP!</div>' : '') + '<div class="demo">' +
+    '<div class="head">' + face(o) + '<b>Nashmi Academy</b><span style="flex:1"></span><span class="pill">12 day streak</span><span class="pill">340 XP</span></div>' +
+    '<div class="card"><p class="ar">كيفَك؟ شو أَخْبارَك؟</p><p class="tl">kīfak? shū akhbārak?</p><p style="margin:.2em 0 0">How are you? What\'s new?</p></div>' +
+    '<div style="font-weight:800;margin-bottom:4px">What does <span class="ar">هَسّا</span> mean?</div>' +
+    '<div class="q"><button class="o" data-ok="0">Tomorrow</button><button class="o" data-ok="1">Now</button><button class="o" data-ok="0">Later</button></div>' +
+    '<div class="row"><button class="btn">Continue</button><button class="btn b2">Hear it</button><div class="bar"><span></span></div></div></div></div>' +
+    '<div class="meta"><h2><span class="num">' + (i + 1) + '</span>' + o.n + '</h2><div class="sw">' + o.sw.map(function (s) { return '<i style="background:' + s + '" title="' + s + '"></i>'; }).join("") + '</div>' +
+    '<p>' + o.feel + '</p><p><b>Motion:</b> ' + o.motion + '</p><p><b>Sound:</b> ' + o.sound + '</p><p><b>From the skill library:</b> ' + o.src + '</p></div></section>';
+}).join("");
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest(".o");
+  if (b) {
+    var q = b.parentNode;
+    Array.prototype.forEach.call(q.children, function (x) { x.classList.remove("ok", "no"); });
+    b.classList.add(b.getAttribute("data-ok") === "1" ? "ok" : "no");
+    var st = b.closest(".opt");
+    if (b.getAttribute("data-ok") === "1" && st.classList.contains("t6")) { var l = st.querySelector(".lvl"); l.classList.remove("on"); void l.offsetWidth; l.classList.add("on"); setTimeout(function () { l.classList.remove("on"); }, 1000); }
+  }
+  var bt = e.target.closest && e.target.closest(".t2 .btn");
+  if (bt) { bt.classList.remove("pop"); void bt.offsetWidth; bt.classList.add("pop"); }
+});
+</script>
+</body>
+</html>

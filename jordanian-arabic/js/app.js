@@ -80,28 +80,55 @@ function initCaps() {
 }
 
 /* ---------- audio ---------- */
+/* Voices: S.voice is "auto", "claude:<voice>" or "device:<name>". No engine has a true Jordanian Ammiyah voice,
+   so auto prefers a Jordanian (ar-JO) device voice (e.g. Edge's natural Sana/Taim), then Claude's neural voice, then the best Arabic device voice. */
+function arVoices() { try { return window.speechSynthesis ? speechSynthesis.getVoices().filter(function (v) { return /^ar/i.test(v.lang); }) : []; } catch (e) { return []; } }
+function rankVoice(v) {
+  var s = 0;
+  if (/JO/i.test(v.lang)) s += 50; else if (/LB|SY|PS/i.test(v.lang)) s += 30; else if (/SA|AE|KW|QA|BH|OM/i.test(v.lang)) s += 10;
+  if (/natural|online|neural|premium|enhanced|wavenet/i.test(v.name)) s += 40;
+  if (!v.localService) s += 5;
+  return s;
+}
+function bestDevice() { var vs = arVoices().slice().sort(function (a, b) { return rankVoice(b) - rankVoice(a); }); return vs[0] || null; }
+function vMode() {
+  var v = S.voice || "auto";
+  if (v.indexOf("claude:") === 0 && CAP.tts) return { k: "claude", v: v.slice(7) };
+  if (v.indexOf("device:") === 0) { var n = v.slice(7), d = arVoices().filter(function (x) { return x.name === n; })[0]; if (d) return { k: "device", dev: d }; }
+  var b = bestDevice();
+  if (b && /JO/i.test(b.lang)) return { k: "device", dev: b };
+  if (CAP.tts) return { k: "claude", v: "" };
+  return { k: "device", dev: b };
+}
+/* make written dialect easier for a standard-Arabic voice to say the Jordanian way */
+function ttsText(t) {
+  t = String(t || "").replace(/\([^)]*\)/g, " ").replace(/\s*\/\s*[^\s\/،.!?؟]+/g, "");
+  t = t.replace(/ِة(?=[\s،.!?؟:;"'»]|$)/g, "ِه");
+  if (S.qaf === "a") t = t.replace(/ق/g, "ء");
+  return t.replace(/\s+/g, " ").trim();
+}
 function speak(text, el, rate) {
-  rate = rate || S.rate || 0.9;
+  rate = rate || S.rate || 1;
+  var t = ttsText(text), m = vMode();
   $$(".say.speaking").forEach(function (x) { x.classList.remove("speaking"); });
   if (el) el.classList.add("speaking");
   var done = function () { if (el) el.classList.remove("speaking"); };
-  if (CAP.tts) {
-    return CAP.tts.speak(text, { language: "ar", rate: Math.max(0.7, Math.min(1.5, rate)) }).then(done).catch(function (e) {
-      if (e && e.code === "not_granted") CAP.tts = null;
-      return webSpeak(text, rate).then(done);
+  if (m.k === "claude") {
+    var o = { language: "ar", rate: Math.max(0.7, Math.min(1.5, rate)) }; if (m.v) o.voice = m.v;
+    return CAP.tts.speak(t, o).then(done).catch(function (e) {
+      if (e && e.code === "not_granted") { CAP.tts = null; toast("Claude's voice was switched off for this page"); return done(); }
+      return webSpeak(t, rate, bestDevice()).then(done);
     });
   }
-  return webSpeak(text, rate).then(done);
+  return webSpeak(t, rate, m.dev).then(done);
 }
-function webSpeak(text, rate) {
+function webSpeak(text, rate, voice) {
   return new Promise(function (res) {
     try {
       if (!window.speechSynthesis) { toast("Audio isn't available in this browser"); return res(); }
       speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
-      var vs = speechSynthesis.getVoices().filter(function (v) { return /^ar/i.test(v.lang); });
-      var jo = vs.filter(function (v) { return /JO|SA|EG|AE|LB/i.test(v.lang); });
-      u.voice = jo[0] || vs[0] || null; u.lang = (u.voice && u.voice.lang) || "ar-JO"; u.rate = rate;
+      u.voice = voice || bestDevice(); u.lang = (u.voice && u.voice.lang) || "ar-JO"; u.rate = rate;
       u.onend = u.onerror = function () { res(); };
       speechSynthesis.speak(u);
       setTimeout(res, 15000);
