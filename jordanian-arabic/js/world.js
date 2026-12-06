@@ -212,9 +212,10 @@ function sceneHTML(id, h, opt) {
   var o = '<div class="wscene w-' + id + ' s-' + sk + (P.night ? " wnight" : "") + (P.dim ? " wdim" : "") + (opt.pop ? " wpop" : "") + (opt.game ? " wgame" : "") + '" data-place="' + id + '" data-season="' + sk + '" style="height:' + h + 'px;--k:' + k.toFixed(3) + ';background:' + skyOf(id, sk) + '" role="img" aria-label="' + esc(P.n + ", " + SEASONS[sk].n) + ' scene">';
   o += skyHTML(id, k, sk);
   for (var li = 0; li < 3; li++) { o += layerHTML(id, li, sk, k, opt.game); if (li === 1 && P.dim) o += '<div class="wdimv"></div>'; }
-  if (!opt.game) o += actorsHTML(id, k);
+  var thumb = k < 0.45;   /* small previews skip the walkers and the weather: too small to see, costly to draw */
+  if (!opt.game && !thumb) o += actorsHTML(id, k);
   if (P.dim) o += '<div class="wglowc"></div>';
-  o += weatherHTML(id, sk);
+  if (!thumb) o += weatherHTML(id, sk);
   if (!opt.noRun && !opt.game) o += runnerHTML(k) + guideHTML(k);
   if (!opt.noTag) o += '<div class="wtag"><b>' + esc(P.n) + '</b> <span class="ar">' + P.ar + '</span><i>' + esc(SEASONS[sk].n) + '</i></div>';
   if (opt.amb) o += '<button class="wamb" data-amb aria-label="Place sounds" title="Place sounds">' + ic(S.amb ? "speaker" : "mute") + '</button>';

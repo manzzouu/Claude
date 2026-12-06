@@ -75,11 +75,12 @@ async function pxaBuild(key) {
 function pxaEl(a, off, k) {
   var A = pxaKind(a.key); if (!A) return "";
   pxaWant(a.key);
-  var o = a.o, s = o.s || 1, w = A.w * k * s, h = A.h * k * s, mv = o.mv ? " mv-" + o.mv : "";
-  var st = "left:" + n1((off + a.x) * k) + "px;bottom:" + n1((WH - a.b) * k) + "px;width:" + n1(w) + "px;height:" + n1(h) + "px";
+  var o = a.o, s = o.s || 1, w = Math.max(1, Math.round(A.w * k * s)), h = Math.max(1, Math.round(A.h * k * s)), mv = o.mv ? " mv-" + o.mv : "";
+  var st = "left:" + n1((off + a.x) * k) + "px;bottom:" + n1((WH - a.b) * k) + "px;width:" + w + "px;height:" + h + "px";
   if (o.mv) st += ";--d:" + n1((o.d || 0) * k) + "px;animation-duration:" + (o.mt || 10) + "s;animation-delay:-" + n1(o.dl || 0) + "s";
-  return '<b class="pxa-w' + mv + (o.lit ? " lit" : "") + '" style="' + st + '"><i class="pxa ' + pxaClass(a.key) + (o.flip ? " flip" : "") + '" style="background-size:' + n1(w * A.n) + 'px ' + n1(h) +
-    'px;--to:-' + n1(w * A.n) + 'px;animation-duration:' + n1((o.t || A.t)) + 's;animation-timing-function:steps(' + A.n + ');animation-delay:-' + n1(((a.x * 7) % 13) / 10) + 's"></i></b>';
+  /* the frames sit side by side in one strip that slides under a window: a transform, so the GPU plays it */
+  return '<b class="pxa-w' + mv + (o.lit ? " lit" : "") + '" style="' + st + '"><s class="pxa-c' + (o.flip ? " flip" : "") + '"><i class="pxa ' + pxaClass(a.key) + '" style="width:' + (w * A.n) +
+    'px;animation-duration:' + n1((o.t || A.t)) + 's;animation-timing-function:steps(' + A.n + ');animation-delay:-' + n1(((a.x * 7) % 13) / 10) + 's"></i></s></b>';
 }
 function pxgEl(g, off, k) {
   var st = "left:" + n1((off + g.x) * k) + "px;bottom:" + n1((WH - g.b) * k) + "px;width:" + n1(g.w * k) + "px;height:" + n1(g.h * k) + "px;--c:" + g.c;

@@ -1,17 +1,17 @@
 # Graph Report - jordanian-arabic  (2026-12-06)
 
 ## Corpus Check
-- 40 files · ~184,136 words
+- 44 files · ~205,455 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 1 file(s) not represented in the graph (top: (none) 1)
 
 ## Summary
-- 245 nodes · 456 edges · 11 communities (9 shown, 2 thin omitted)
-- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 32 edges (avg confidence: 0.85)
+- 290 nodes · 561 edges · 14 communities (11 shown, 3 thin omitted)
+- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 45 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `13f70906`
+- Built from commit: `712691d9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,6 +20,8 @@
 - placesz.js
 - placesy.js
 - cedar
+- deep.js
+- hud.js
 - world.js
 - fx.js
 - pxraster.js
@@ -30,14 +32,14 @@
 ## God Nodes (most connected - your core abstractions)
 1. `ammanStreetX()` - 18 edges
 2. `irbidStreetX()` - 14 edges
-3. `pxrBuild()` - 11 edges
+3. `pxrBuild()` - 13 edges
 4. `sceneHTML()` - 11 edges
-5. `main()` - 9 edges
-6. `pxrStyle()` - 9 edges
-7. `jerashStreetX()` - 8 edges
-8. `petraStreetX()` - 8 edges
-9. `rumStreetX()` - 8 edges
-10. `xsSign()` - 8 edges
+5. `pxrStyle()` - 10 edges
+6. `main()` - 9 edges
+7. `pxrWorkerReady()` - 8 edges
+8. `jerashStreetX()` - 8 edges
+9. `petraStreetX()` - 8 edges
+10. `rumStreetX()` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -45,7 +47,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (11 total, 2 thin omitted)
+## Communities (14 total, 3 thin omitted)
 
 ### Community 0 - "placesx.js"
 Cohesion: 0.08
@@ -63,6 +65,14 @@ Nodes (13): fg(), fgArm(), fgLeg(), pxaBuild(), pxaClass(), pxaEl(), pxaKind(), 
 Cohesion: 0.20
 Nodes (9): g, label, n, g, label, n, voices, cedar (+1 more)
 
+### Community 5 - "deep.js"
+Cohesion: 0.23
+Nodes (17): advStories(), dpBuild(), end(), show(), dpChunks(), dpDraw(), dpLines(), dpListen() (+9 more)
+
+### Community 6 - "hud.js"
+Cohesion: 0.26
+Nodes (15): hostCheer(), hostMet(), hostsCard(), hudAria(), hudClose(), hudEl(), hudFill(), hudHTML() (+7 more)
+
 ### Community 7 - "world.js"
 Cohesion: 0.07
 Nodes (45): actorsHTML(), applyPlace(), end(), finish(), foodSVG(), guideAv(), guideHTML(), hit() (+37 more)
@@ -72,8 +82,8 @@ Cohesion: 0.12
 Nodes (25): acInit(), buzz(), checkQuests(), degFreq(), drum(), end(), ensureQuests(), fxPanel() (+17 more)
 
 ### Community 10 - "pxraster.js"
-Cohesion: 0.20
-Nodes (19): pxrBuild(), pxrCanvas(), pxrFonts(), pxrHash(), pxrHSL(), pxrImage(), pxrIsInk(), pxrKey() (+11 more)
+Cohesion: 0.17
+Nodes (26): pxrBuild(), pxrCanvas(), pxrDB(), pxrFonts(), pxrGet(), pxrHash(), pxrHSL(), pxrImage() (+18 more)
 
 ### Community 13 - "build.py"
 Cohesion: 0.15
@@ -84,7 +94,7 @@ Cohesion: 0.43
 Nodes (4): clear(), end(), finish(), paint()
 
 ## Knowledge Gaps
-- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_

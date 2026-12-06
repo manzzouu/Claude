@@ -58,47 +58,112 @@ function pxrImage(str) {
 function pxrCanvas(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
 
 /* long strips are drawn in slices so a phone never holds one giant canvas */
-var PXR_CHUNK = 1600;
+var PXR_CHUNK = 800;
 function pxrSlice(str, w, x0, cw) {
   return str.replace(/<svg([^>]*?)viewBox="[^"]*"([^>]*?)width="[^"]*"([^>]*?)height="[^"]*"/, function (m, a, b2, c) {
     return '<svg' + a + 'viewBox="' + x0 + ' 0 ' + cw + ' ' + WH + '"' + b2 + 'width="' + cw + '"' + c + 'height="' + WH + '"';
   });
 }
+/* one art pixel = the colour most of its 3x3 big pixels agree on (rows y0..y1 of one slice) */
+function pxrVote(src, SW, CW, S, px, W, AX, y0, y1) {
+  var vals = new Uint32Array(S * S);
+  for (var y = y0; y < y1; y++) {
+    for (var x = 0; x < CW; x++) {
+      var n = 0, base = y * S * SW + x * S;
+      for (var j = 0; j < S; j++) for (var i = 0; i < S; i++) { var c = src[base + j * SW + i]; if ((c >>> 24) >= 140) vals[n++] = c; }
+      if (n * 2 < S * S) { px[y * W + AX + x] = 0; continue; }
+      var best = vals[0], bc = 0;
+      for (var a = 0; a < n; a++) { var cnt = 0, va = vals[a]; for (var b = 0; b < n; b++) if (vals[b] === va) cnt++; if (cnt > bc) { bc = cnt; best = va; } }
+      px[y * W + AX + x] = (best | 0xff000000) >>> 0;
+    }
+  }
+}
 async function pxrBuild(id, li, sk) {
   var v = pxrVector(id, li, sk), W = Math.round(v.w / PXR_U), H = Math.round(WH / PXR_U), S = PXR_SS, SH = H * S;
-  var px = new Uint32Array(W * H), t0 = pxrNow(), vals = new Uint32Array(S * S);
+  var wk = await pxrWorkerReady(), jid = 0, px = null, t0 = pxrNow();
+  if (wk) { jid = ++PXR_WN; wk.postMessage({ t: "new", id: jid, W: W, H: H }); } else px = new Uint32Array(W * H);
   for (var x0 = 0; x0 < v.w; x0 += PXR_CHUNK) {
     var cw = Math.min(PXR_CHUNK, v.w - x0), CW = Math.round(cw / PXR_U), AX = Math.round(x0 / PXR_U), SW = CW * S;
     var im = await pxrImage(v.w <= PXR_CHUNK ? v.svg : pxrSlice(v.svg, v.w, x0, cw));
+    await pxrYield();
     var big = pxrCanvas(SW, SH), bx = big.getContext("2d", { willReadFrequently: true });
     bx.drawImage(im, 0, 0, SW, SH);
     await pxrYield();
-    var src = new Uint32Array(bx.getImageData(0, 0, SW, SH).data.buffer); big.width = big.height = 1;
-    for (var y = 0; y < H; y++) {
-      for (var x = 0; x < CW; x++) {
-        var n = 0, base = y * S * SW + x * S;
-        for (var j = 0; j < S; j++) for (var i = 0; i < S; i++) { var c = src[base + j * SW + i]; if ((c >>> 24) >= 140) vals[n++] = c; }
-        if (n * 2 < S * S) { px[y * W + AX + x] = 0; continue; }
-        var best = vals[0], bc = 0;
-        for (var a = 0; a < n; a++) { var cnt = 0, va = vals[a]; for (var b = 0; b < n; b++) if (vals[b] === va) cnt++; if (cnt > bc) { bc = cnt; best = va; } }
-        px[y * W + AX + x] = (best | 0xff000000) >>> 0;
-      }
-      if (pxrNow() - t0 > 12) { await pxrYield(); t0 = pxrNow(); }
-    }
-    src = null;
+    var data = bx.getImageData(0, 0, SW, SH).data; big.width = big.height = 1;
+    if (wk) { wk.postMessage({ t: "vote", id: jid, buf: data.buffer, SW: SW, CW: CW, S: S, AX: AX }, [data.buffer]); continue; }
+    var src = new Uint32Array(data.buffer);
+    for (var y = 0; y < H; y += 8) { pxrVote(src, SW, CW, S, px, W, AX, y, Math.min(H, y + 8)); if (pxrNow() - t0 > 12) { await pxrYield(); t0 = pxrNow(); } }
+    src = data = null;
   }
-  src = null;
-  await pxrStyle(px, W, H, id, li);
+  if (wk) { px = await new Promise(function (ok) { PXR_WJ[jid] = ok; wk.postMessage({ t: "style", id: jid, pid: id, li: li }); }); if (!px) throw new Error("worker"); }
+  else await pxrStyle(px, W, H, id, li);
   var c1 = pxrCanvas(W, H), x1 = c1.getContext("2d");
   var idata = x1.createImageData(W, H); idata.data.set(new Uint8ClampedArray(px.buffer)); x1.putImageData(idata, 0, 0);
   var c2 = pxrCanvas(W * PXR_T, H * PXR_T), x2 = c2.getContext("2d");
   x2.imageSmoothingEnabled = false; x2.drawImage(c1, 0, 0, W * PXR_T, H * PXR_T);
-  if (v.texts.length) { await pxrFonts(); pxrTexts(x2, v.texts, W * PXR_T, H * PXR_T, (W * PXR_T) / v.w); }
+  if (v.texts.length) { await pxrFonts(); await pxrYield(); pxrTexts(x2, v.texts, W * PXR_T, H * PXR_T, (W * PXR_T) / v.w); }
   return await new Promise(function (ok) {
-    if (c2.toBlob) c2.toBlob(function (b) { ok(b ? URL.createObjectURL(b) : c2.toDataURL()); }, "image/png");
+    if (c2.toBlob) c2.toBlob(function (b) { ok(b || c2.toDataURL()); }, "image/png");
     else ok(c2.toDataURL());
   });
 }
+
+/* ---------- the pixel maths runs in a worker, so the page never stalls while a place is drawn ---------- */
+var PXR_W = null, PXR_WP = null, PXR_WJ = {}, PXR_WN = 0;
+function pxrWorkerReady() {
+  if (PXR_WP) return PXR_WP;
+  return PXR_WP = new Promise(function (ok) {
+    var w, done = function (v) { if (done.d) return; done.d = 1; PXR_W = v; ok(v); };
+    try {
+      var code = [pxrHash, pxrIsInk, pxrHSL, pxrMul, pxrStyle, pxrVote].map(String).join("\n") +
+        "\nfunction pxrNow(){return 0}function pxrYield(){return Promise.resolve()}var J={};" +
+        "onmessage=function(e){var m=e.data,j=J[m.id];try{" +
+        "if(m.t==='ping'){postMessage({t:'pong'});return}" +
+        "if(m.t==='new'){J[m.id]={px:new Uint32Array(m.W*m.H),W:m.W,H:m.H};return}" +
+        "if(m.t==='vote'){pxrVote(new Uint32Array(m.buf),m.SW,m.CW,m.S,j.px,j.W,m.AX,0,j.H);return}" +
+        "if(m.t==='style'){pxrStyle(j.px,j.W,j.H,m.pid,m.li).then(function(){delete J[m.id];postMessage({id:m.id,buf:j.px.buffer},[j.px.buffer])})}" +
+        "}catch(err){delete J[m.id];postMessage({id:m.id,err:1})}};";
+      w = new Worker(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
+      w.onmessage = function (e) {
+        if (e.data.t === "pong") return done(w);
+        var r = PXR_WJ[e.data.id]; delete PXR_WJ[e.data.id]; if (r) r(e.data.buf ? new Uint32Array(e.data.buf) : null);
+      };
+      w.onerror = function () { done(false); Object.keys(PXR_WJ).forEach(function (k) { var r = PXR_WJ[k]; delete PXR_WJ[k]; r(null); }); PXR_WP = Promise.resolve(false); };
+      w.postMessage({ t: "ping" });
+      setTimeout(function () { done(false); }, 1500);
+    } catch (e) { done(false); }
+  });
+}
+
+/* ---------- finished tiles are kept on the device, so a place is only ever drawn once ---------- */
+var PXR_VER = "14";   /* raise this whenever any place art changes, so saved tiles are drawn again */
+var PXR_DB = null;
+function pxrDB() {
+  if (PXR_DB) return PXR_DB;
+  return PXR_DB = new Promise(function (ok) {
+    try {
+      var r = indexedDB.open("nashmi-tiles", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("t"); };
+      r.onsuccess = function () {
+        var db = r.result;
+        try {
+          var st = db.transaction("t", "readwrite").objectStore("t"), g = st.get("ver");
+          g.onsuccess = function () { if (g.result !== PXR_VER) { st.clear(); st.put(PXR_VER, "ver"); } ok(db); };
+          g.onerror = function () { ok(null); };
+        } catch (e) { ok(null); }
+      };
+      r.onerror = r.onblocked = function () { ok(null); };
+      setTimeout(function () { ok(null); }, 2000);
+    } catch (e) { ok(null); }
+  });
+}
+function pxrGet(k) {
+  return pxrDB().then(function (db) {
+    if (!db) return null;
+    return new Promise(function (ok) { try { var q = db.transaction("t").objectStore("t").get(k); q.onsuccess = function () { ok(q.result || null); }; q.onerror = function () { ok(null); }; } catch (e) { ok(null); } });
+  });
+}
+function pxrPut(k, b) { pxrDB().then(function (db) { if (db) try { db.transaction("t", "readwrite").objectStore("t").put(b, k); } catch (e) { } }); }
 
 /* ---------- 3 and 4. outlines, light, shadow and texture ---------- */
 var PXR_INK = [38, 40, 68];
@@ -221,20 +286,26 @@ async function pxrStyle(px, W, H, id, li) {
 
 /* ---------- 5. sign text, joined and crisp ---------- */
 function pxrTexts(ctx, texts, CW, CH, sc) {
-  var tc = pxrCanvas(CW, CH), t = tc.getContext("2d");
+  /* each word is drawn on its own small canvas sized to its box, hard-edged there, then stamped onto the strip:
+     reading and writing pixels on a canvas as wide as the whole street was the slowest step of a tile */
+  var tc = pxrCanvas(8, 8), t = tc.getContext("2d", { willReadFrequently: true });
   texts.forEach(function (o) {
-    var m = o.m;
-    t.setTransform(m[0] * sc, m[1] * sc, m[2] * sc, m[3] * sc, m[4] * sc, m[5] * sc);
+    var m = o.m, r = o.s * 1.4 + (o.sw || 0) * 2, wd = o.t.length * o.s * 0.9 + r;
+    var lx = o.a === "middle" ? o.x - wd / 2 : o.a === "end" ? o.x - wd : o.x, pts = [[lx - r, o.y - r * 1.4], [lx + wd + r, o.y - r * 1.4], [lx - r, o.y + r], [lx + wd + r, o.y + r]];
+    var xs = pts.map(function (q) { return (m[0] * q[0] + m[2] * q[1] + m[4]) * sc; }), ys = pts.map(function (q) { return (m[1] * q[0] + m[3] * q[1] + m[5]) * sc; });
+    var x0 = Math.max(0, Math.floor(Math.min.apply(null, xs))), y0 = Math.max(0, Math.floor(Math.min.apply(null, ys))), x1 = Math.min(CW, Math.ceil(Math.max.apply(null, xs))), y1 = Math.min(CH, Math.ceil(Math.max.apply(null, ys)));
+    var w = x1 - x0, h = y1 - y0; if (w <= 0 || h <= 0) return;
+    tc.width = w; tc.height = h;
+    t.setTransform(m[0] * sc, m[1] * sc, m[2] * sc, m[3] * sc, m[4] * sc - x0, m[5] * sc - y0);
     t.font = (o.w || 700) + " " + o.s + "px " + PXR_FONT;
     t.textAlign = o.a === "middle" ? "center" : o.a === "end" ? "right" : "left"; t.textBaseline = "alphabetic";
     if (o.k && o.k !== "none" && o.sw) { t.lineJoin = "round"; t.lineWidth = o.sw * 1.6; t.strokeStyle = o.k === K ? "#2a2238" : o.k; t.strokeText(o.t, o.x, o.y); }
     t.fillStyle = o.f; t.fillText(o.t, o.x, o.y);
+    var d = t.getImageData(0, 0, w, h), a = d.data;
+    for (var i = 3; i < a.length; i += 4) a[i] = a[i] >= 96 ? 255 : 0;
+    t.putImageData(d, 0, 0);
+    ctx.drawImage(tc, x0, y0);
   });
-  t.setTransform(1, 0, 0, 1, 0, 0);
-  var d = t.getImageData(0, 0, CW, CH), a = d.data;
-  for (var i = 3; i < a.length; i += 4) a[i] = a[i] >= 96 ? 255 : 0;
-  t.putImageData(d, 0, 0);
-  ctx.drawImage(tc, 0, 0);
 }
 
 /* ---------- queue: one tile at a time, in the background ---------- */
@@ -246,8 +317,12 @@ function pxrWant(key, id, li, sk, front) {
 async function pxrPump() {
   PXR.run = true;
   while (PXR.q.length) {
-    var j = PXR.q.shift(), key = j[0]; PXR.qk[key] = 2;
-    try { PXR.url[key] = await pxrBuild(j[1], j[2], j[3]); } catch (e) { if (window.console) console.warn("pixel tile", key, e); PXR.url[key] = PXR_BLANK; }
+    var j = PXR.q.shift(), key = j[0], ck = key + "-" + PL[j[1]].tw[j[2]], r = null; PXR.qk[key] = 2;
+    try {
+      r = await pxrGet(ck);
+      if (!r) { r = await pxrBuild(j[1], j[2], j[3]); if (typeof r !== "string") pxrPut(ck, r); }
+      PXR.url[key] = typeof r === "string" ? r : URL.createObjectURL(r);
+    } catch (e) { if (window.console) console.warn("pixel tile", key, e); PXR.url[key] = PXR_BLANK; }
     delete PXR.qk[key];
     pxrShow(key);
     await pxrYield();
@@ -264,8 +339,9 @@ function pxrShow(key) {
 /* ---------- hooks into the scene builder ---------- */
 tileSVG = function (id, li, sk, k) {
   var key = pxrKey(id, li, sk), u = PXR.url[key], w = Math.round(PL[id].tw[li] * k);
-  if (!u) pxrWant(key, id, li, sk, true);
-  return '<img class="pxt' + (u ? " in" : "") + '" data-pxk="' + key + '" src="' + (u || PXR_BLANK) + '" width="' + w + '" height="' + Math.round(WH * k) + '" alt="" draggable="false" decoding="async">';
+  var lazy = !u && k < 0.45;   /* small previews wait until they scroll near the screen */
+  if (!u) { if (lazy) pxrLazySoon(); else pxrWant(key, id, li, sk, true); }
+  return '<img class="pxt' + (u ? " in" : lazy ? " lazy" : "") + '" data-pxk="' + key + '" src="' + (u || PXR_BLANK) + '" width="' + w + '" height="' + Math.round(WH * k) + '" alt="" draggable="false" decoding="async">';
 };
 applyPlace = function () {
   var id = plCur(), sk = seasonFor(id), key = pxrKey(id, 0, sk);
@@ -277,6 +353,14 @@ applyPlace = function () {
     if (PXR.url[key]) bg.style.backgroundImage = "url(" + PXR.url[key] + ")"; else { bg.style.backgroundImage = "none"; pxrWant(key, id, 0, sk); }
   }
 };
+var PXR_IO = null, PXR_LZ = 0;
+function pxrLazySoon() { if (!PXR_LZ) PXR_LZ = setTimeout(pxrLazyScan, 0); }
+function pxrLazyScan() {
+  PXR_LZ = 0;
+  var want = function (im) { var k = im.getAttribute("data-pxk"), p = k.split("-"); im.classList.remove("lazy"); if (!PXR.url[k]) pxrWant(k, p[0], +p[1], p.slice(2).join("-")); else pxrShow(k); };
+  if (!PXR_IO && window.IntersectionObserver) PXR_IO = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { PXR_IO.unobserve(e.target); want(e.target); } }); }, { rootMargin: "300px 0px" });
+  Array.prototype.forEach.call(document.querySelectorAll("img.pxt.lazy"), function (im) { if (PXR_IO) PXR_IO.observe(im); else want(im); });
+}
 /* warm the next place quietly once the app is idle */
 function pxrWarm(id) { if (!id || !PL[id]) return; var sk = seasonFor(id); for (var li = 0; li < 3; li++) pxrWant(pxrKey(id, li, sk), id, li, sk); }
 window.addEventListener("load", function () { setTimeout(function () { try { pxrWarm(plCur()); } catch (e) { } }, 30); });

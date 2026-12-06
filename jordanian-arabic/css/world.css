@@ -428,9 +428,10 @@ svg.pxav,svg.pxpet,svg.pxsheet{overflow:hidden!important}
 .wscene .ws{position:relative}
 .pxal{position:absolute;left:0;top:0;bottom:0;pointer-events:none}
 .pxa-w{position:absolute;display:block}
-.pxa{position:absolute;inset:0;display:block;background-repeat:no-repeat;background-position:0 0;image-rendering:pixelated;animation-name:pxa;animation-iteration-count:infinite}
-.pxa.flip{transform:scaleX(-1)}
-@keyframes pxa{to{background-position:var(--to) 0}}
+.pxa-c{position:absolute;inset:0;display:block;overflow:hidden;text-decoration:none}
+.pxa-c.flip{transform:scaleX(-1)}
+.pxa{position:absolute;left:0;top:0;height:100%;display:block;background-repeat:no-repeat;background-size:100% 100%;image-rendering:pixelated;animation-name:pxa;animation-iteration-count:infinite}
+@keyframes pxa{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 .mv-drive{animation:pxdrive linear infinite}
 @keyframes pxdrive{0%{transform:translateX(0);opacity:0}6%{opacity:1}94%{opacity:1}100%{transform:translateX(var(--d));opacity:0}}
 .mv-stroll{animation:pxstroll linear infinite}
