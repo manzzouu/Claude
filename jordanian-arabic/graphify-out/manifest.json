@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "tools/voicepack/build.py": {
-    "mtime": 1796531311.365374,
-    "seen": 1796531329.3852584,
-    "ast_hash": "892da6a468a9739fc31e5350a2eb0e28",
+    "mtime": 1796532893.452935,
+    "seen": 1796532927.4810827,
+    "ast_hash": "e726c53f73b837a6a655ca69fcb50c07",
     "semantic_hash": ""
   },
   "tools/voicepack/collect.js": {

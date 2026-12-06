@@ -10,24 +10,26 @@ tools/voicepack/cache, so a run can be stopped and resumed, and only new phrases
 Output: audio/manifest.json, audio/<voice>/index.json, audio/<voice>/p<N>.bin (each pack about 1.5 MB).
 The free F0 tier allows 0.5 million characters a month; the whole course is roughly 70,000 characters per voice.
 """
-import argparse, json, os, sys, time, threading, urllib.request, urllib.error
+import argparse, json, os, re, shutil, sys, time, threading, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 from xml.sax.saxutils import escape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(os.path.dirname(HERE))
 VOICES = {"sana": ("ar-JO-SanaNeural", "Sana", "f"), "taim": ("ar-JO-TaimNeural", "Taim", "m"),
-          "coral": ("coral", "Lina", "f"), "nova": ("nova", "Rania", "f"), "shimmer": ("shimmer", "Dana", "f"),
-          "ash": ("ash", "Omar", "m"), "echo": ("echo", "Zaid", "m"), "onyx": ("onyx", "Hamzeh", "m")}
+          "marin": ("marin", "Lina", "f"), "cedar": ("cedar", "Omar", "m"),
+          "coral": ("coral", "Coral", "f"), "nova": ("nova", "Rania", "f"), "shimmer": ("shimmer", "Dana", "f"),
+          "ash": ("ash", "Ash", "m"), "echo": ("echo", "Zaid", "m"), "onyx": ("onyx", "Hamzeh", "m")}
 OPENAI_URL = "https://api.openai.com/v1/audio/speech"
-OPENAI_MODEL = "gpt-4o-mini-tts"
-OPENAI_SAY = ("You are a native speaker from Amman, Jordan, talking in everyday Jordanian Ammiya (Levantine), never Modern Standard "
-              "Arabic. The text is already spelled the way people in Amman say it, with short vowels marked: read every letter and "
-              "vowel exactly as written and do not 'correct' it to Fusha. Join the words smoothly as one natural breath, with the "
-              "stress and intonation a Jordanian would use; a hamza or long a after a prefix like bi- or li- flows straight on "
-              "(bita'kul, not bi-ta-a-kul). Speak warmly, clearly and a little slowly, like a friendly teacher talking to a learner. "
-              "Say only the text.")
-PACK = 1_500_000
+OPENAI_MODEL = "gpt-4o-mini-tts-2025-12-15"
+OPENAI_SAY = ("Voice: a young native Ammani (from Amman, Jordan) chatting casually with a friend. Accent: urban Jordanian Ammiya, never "
+              "Modern Standard Arabic and never Egyptian or Gulf. Read ق as a hard g (gāl for قال), the way many Jordanians say it, "
+              "and ء as a glottal stop. Final ة/ه is a light 'e' (imala), ث is t or s and ذ is d or z. Use natural Levantine stress "
+              "and melody, rising on questions. Fluency: connect the words smoothly in one relaxed breath, with the natural "
+              "reductions and linking of real speech; never pause between syllables or pronounce a prefix separately (بتاكل is "
+              "bitākul in one flowing word). Pace: natural conversational speed, relaxed and warm, not robotic, not "
+              "over-articulated. Say only the given text.")
+DIAC = re.compile("[\u064B-\u0652\u0670]")
 
 
 def vp_key(t):
@@ -47,9 +49,8 @@ def ssml(text, voice, rate):
 
 def request(prov, url, key, text, voice, rate):
     if prov == "openai":
-        sp = 0.94 if rate == "-4%" else max(0.25, min(4.0, 1 + float(rate.rstrip("%")) / 100))
-        body = json.dumps({"model": OPENAI_MODEL, "voice": voice, "input": text, "instructions": OPENAI_SAY,
-                           "response_format": "mp3", "speed": sp}).encode("utf-8")
+        body = json.dumps({"model": OPENAI_MODEL, "voice": voice, "input": DIAC.sub("", text), "instructions": OPENAI_SAY,
+                           "response_format": "mp3"}).encode("utf-8")
         req = urllib.request.Request(url, data=body, method="POST")
         req.add_header("Content-Type", "application/json")
         req.add_header("Authorization", "Bearer " + (key or "proxy-injected"))
@@ -65,6 +66,8 @@ def request(prov, url, key, text, voice, rate):
 
 def synth(prov, url, key, text, voice, rate, path, lock, stats):
     for attempt in range(8):
+        if stats.get("stop"):
+            return
         req = request(prov, url, key, text, voice, rate)
         try:
             with urllib.request.urlopen(req, timeout=90) as r:
@@ -82,6 +85,13 @@ def synth(prov, url, key, text, voice, rate, path, lock, stats):
                 msg = e.read()[:300].decode("utf-8", "replace")
                 print("%s refused the key (HTTP %d): %s" % (prov, e.code, msg), file=sys.stderr, flush=True)
                 os._exit(2)
+            body = e.read()[:400].decode("utf-8", "replace")
+            if "insufficient_quota" in body or "billing" in body.lower():
+                with lock:
+                    if not stats.get("stop"):
+                        print("  out of credit: stopping and packing what is recorded", flush=True)
+                    stats["stop"] = True
+                return
             wait = float(e.headers.get("Retry-After") or 0) or min(60, 2 ** attempt)
             time.sleep(wait)
         except Exception:
@@ -107,7 +117,7 @@ def main():
     if a.limit:
         texts = texts[: a.limit]
     if a.provider == "openai":
-        key, url, voices = os.environ.get("OPENAI_API_KEY", ""), OPENAI_URL, a.voices or "coral,ash"
+        key, url, voices = os.environ.get("OPENAI_API_KEY", ""), OPENAI_URL, a.voices or "marin,cedar"
     else:
         key, url, voices = os.environ.get("AZURE_SPEECH_KEY", ""), "https://%s.tts.speech.microsoft.com/cognitiveservices/v1" % a.region, a.voices or "sana,taim"
     mp = os.path.join(a.out, "manifest.json")
@@ -117,15 +127,25 @@ def main():
         vname, label, g = VOICES[v]
         cdir = os.path.join(a.cache, v)
         os.makedirs(cdir, exist_ok=True)
-        todo = [t for t in texts if not os.path.exists(os.path.join(cdir, vp_key(t) + ".mp3"))]
+        same = lambda t: DIAC.sub("", t) if a.provider == "openai" else t
+        first = {}
+        for t in sorted(texts, key=len):
+            first.setdefault(same(t), t)
+        todo = [t for t in first.values() if not os.path.exists(os.path.join(cdir, vp_key(t) + ".mp3"))]
         print("%s: %d phrases, %d to record" % (label, len(texts), len(todo)), flush=True)
         lock, stats = threading.Lock(), {"ok": 0, "fail": 0}
         if a.pack_only:
             todo = []
         with ThreadPoolExecutor(a.workers) as ex:
-            for t in todo:
+            for i, t in enumerate(todo):
+                if i and i % 250 == 0:
+                    ex.submit(print, "  queued %d of %d" % (i, len(todo)), flush=True)
                 ex.submit(synth, a.provider, url, key, t, vname, a.rate, os.path.join(cdir, vp_key(t) + ".mp3"), lock, stats)
         print("  recorded %d, failed %d" % (stats["ok"], stats["fail"]), flush=True)
+        for t in texts:
+            src, dst = os.path.join(cdir, vp_key(first[same(t)]) + ".mp3"), os.path.join(cdir, vp_key(t) + ".mp3")
+            if src != dst and os.path.exists(src) and not os.path.exists(dst):
+                shutil.copyfile(src, dst)
         # pack
         odir = os.path.join(a.out, v)
         os.makedirs(odir, exist_ok=True)

@@ -1,17 +1,17 @@
 # Graph Report - jordanian-arabic  (2026-12-06)
 
 ## Corpus Check
-- 36 files · ~169,707 words
+- 36 files · ~169,825 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 1 file(s) not represented in the graph (top: (none) 1)
 
 ## Summary
-- 192 nodes · 375 edges · 14 communities (13 shown, 1 thin omitted)
+- 194 nodes · 378 edges · 14 communities (13 shown, 1 thin omitted)
 - Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 23 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4d5f11db`
+- Built from commit: `23afcf30`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -37,23 +37,23 @@
 3. `pxrBuild()` - 11 edges
 4. `sceneHTML()` - 11 edges
 5. `pxrStyle()` - 9 edges
-6. `xsSign()` - 8 edges
+6. `main()` - 8 edges
 7. `jerashStreetX()` - 8 edges
-8. `rumStreetX()` - 8 edges
-9. `petraStreetX()` - 8 edges
-10. `musStep()` - 7 edges
+8. `petraStreetX()` - 8 edges
+9. `rumStreetX()` - 8 edges
+10. `xsSign()` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `ammanStreetX()` --calls--> `xsLamp()`  [EXTRACTED]
-  js/placesx.js → js/placesx.js  _Bridges community 3 → community 1_
-- `ammanStreetX()` --calls--> `xsSign()`  [EXTRACTED]
-  js/placesx.js → js/placesx.js  _Bridges community 2 → community 1_
-- `aqabaStreetX()` --calls--> `xsSign()`  [EXTRACTED]
-  js/placesx.js → js/placesx.js  _Bridges community 2 → community 3_
 - `jerashStreetX()` --calls--> `xsSign()`  [EXTRACTED]
-  js/placesx.js → js/placesx.js  _Bridges community 2 → community 0_
+  js/placesx.js → js/placesx.js  _Bridges community 0 → community 2_
 - `jerashStreetX()` --calls--> `xsStall()`  [EXTRACTED]
-  js/placesx.js → js/placesx.js  _Bridges community 3 → community 0_
+  js/placesx.js → js/placesx.js  _Bridges community 0 → community 3_
+- `irbidStreetX()` --calls--> `xsCactus()`  [EXTRACTED]
+  js/placesx.js → js/placesx.js  _Bridges community 0 → community 1_
+- `ammanStreetX()` --calls--> `xsDallah()`  [EXTRACTED]
+  js/placesx.js → js/placesx.js  _Bridges community 1 → community 2_
+- `ammanStreetX()` --calls--> `xsLamp()`  [EXTRACTED]
+  js/placesx.js → js/placesx.js  _Bridges community 1 → community 3_
 
 ## Import Cycles
 - None detected.
@@ -93,7 +93,7 @@ Cohesion: 0.20
 Nodes (19): pxrBuild(), pxrCanvas(), pxrFonts(), pxrHash(), pxrHSL(), pxrImage(), pxrIsInk(), pxrKey() (+11 more)
 
 ### Community 13 - "build.py"
-Cohesion: 0.18
+Cohesion: 0.16
 Nodes (5): main(), request(), ssml(), synth(), vp_key()
 
 ### Community 18 - "plCur"
@@ -123,7 +123,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `placesx.js` be split into smaller, more focused modules?**
   _Cohesion score 0.14761904761904762 - nodes in this community are weakly interconnected._
 - **Why does `irbidStreetX()` connect `ammanStreetX` to `placesx.js`, `rumStreetX`, `aqabaStreetX`?**
-  _High betweenness centrality (0.002) - this node is a cross-community bridge._
+  _High betweenness centrality (0.001) - this node is a cross-community bridge._
 - **Should `world.js` be split into smaller, more focused modules?**
   _Cohesion score 0.11594202898550725 - nodes in this community are weakly interconnected._
 - **Should `fx.js` be split into smaller, more focused modules?**
