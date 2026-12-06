@@ -248,3 +248,35 @@ nav.side a .bdg{background:var(--pink);border:0;font-family:var(--f-b);font-weig
 .avtab{border-radius:999px!important}
 .avtab.on{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--card)!important}
 .mnext .mn-go,.mnode.cur .mdot{animation:none!important}
+
+/* ---------- pixel accents: a light trace of the pixel world in the modern UI ---------- */
+:root{--f-px:"Pixelify Sans","Readex Pro",sans-serif;
+  --px-star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23a64bff' d='M3 0h1v2h1v1h2v1h-2v1h-1v2h-1v-2h-1v-1h-2v-1h2v-1h1z'/%3E%3Cpath fill='%23ff3d7f' d='M3 3h1v1h-1z'/%3E%3C/svg%3E")}
+/* HUD numbers in a pixel face */
+.top .pill:not(.rk),.mh-prog b,.mh-badge,.rhud>span,#combo b,.mn-rw .pill{font-family:var(--f-px);letter-spacing:.02em;font-variant-ligatures:no-common-ligatures}
+.mh-badge small{font-family:var(--f-b)}
+/* level badge: squircle with stepped pixel corners */
+.mh-badge{border-radius:0;box-shadow:none;clip-path:polygon(0 12px,4px 12px,4px 8px,8px 8px,8px 4px,12px 4px,12px 0,calc(100% - 12px) 0,calc(100% - 12px) 4px,calc(100% - 8px) 4px,calc(100% - 8px) 8px,calc(100% - 4px) 8px,calc(100% - 4px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 4px) calc(100% - 12px),calc(100% - 4px) calc(100% - 8px),calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) calc(100% - 4px),calc(100% - 12px) calc(100% - 4px),calc(100% - 12px) 100%,12px 100%,12px calc(100% - 4px),8px calc(100% - 4px),8px calc(100% - 8px),4px calc(100% - 8px),4px calc(100% - 12px),0 calc(100% - 12px))}
+.mh-badge:before{border-radius:0}
+/* progress bars fill in blocks */
+.bar{border-radius:4px}
+.bar i{border-radius:0}
+.bar i:after{border-radius:0;inset:0 0 55% 0}
+.bar:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 10px,var(--card) 10px 12px)}
+/* a pixel sparkle marks the page title and the mission card */
+.page>h1:first-of-type:before{content:"";display:inline-block;width:14px;height:14px;margin:0 10px .18em 0;vertical-align:middle;background:var(--px-star) center/contain no-repeat;image-rendering:pixelated}
+.mhero{position:relative}
+.mhero:after{content:"";position:absolute;top:10px;right:12px;width:21px;height:21px;background:var(--px-star) center/contain no-repeat;image-rendering:pixelated;opacity:.85;pointer-events:none;display:block}
+/* active tab: a square pixel dot */
+@media (max-width:860px){
+  #tabbar a{position:relative;padding-bottom:7px}
+  #tabbar a.on:after{content:"";position:absolute;left:50%;bottom:0;width:4px;height:4px;margin-left:-2px;background:var(--tc,var(--vio));box-shadow:4px 0 0 transparent}
+}
+
+/* ---------- swipe back from the left edge ---------- */
+.sbU{position:fixed;top:0;bottom:0;z-index:2;overflow:hidden;pointer-events:none;background-color:var(--bg);will-change:transform}
+.sbIn{position:absolute;left:0;right:0;top:0}
+.sbShade{position:absolute;inset:0;background:#0b0c24;opacity:.28}
+#main.sbTop{position:relative;z-index:3;min-height:100vh;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.6px,transparent 1.8px);background-size:24px 24px;box-shadow:-16px 0 30px -12px rgba(14,16,51,.4);will-change:transform;view-transition-name:none}
+html.sbDrag,html.sbDrag body{overflow-x:hidden}
+html.sbDrag *{user-select:none;-webkit-user-select:none}

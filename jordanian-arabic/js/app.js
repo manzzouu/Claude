@@ -14,7 +14,7 @@ function dstr(n) { return new Date(n * 864e5).toISOString().slice(0, 10); }
 
 /* ---------- state ---------- */
 function fresh() {
-  return { v: 1, t: 0, onb: 0, name: "", g: "", qaf: "g", tl: 1, fus: 1, en: 1, strict: 1, rate: 0.9, theme: "auto", lvl: 1,
+  return { v: 1, t: 0, onb: 0, name: "", g: "", qaf: "g", tl: 1, fus: 1, en: 1, strict: 1, rate: 1, theme: "auto", lvl: 1,
     xp: 0, days: {}, done: {}, quiz: {}, exams: {}, srs: {}, daily: null, dailyDays: {}, stories: {}, plan: {}, badges: {}, notes: {},
     self30: {}, st: { listen: 0, speak: 0, ai: 0, writes: 0, reviews: 0, perfect: 0, dailyDone: 0 }, start: "", writesLog: [] };
 }
@@ -22,6 +22,7 @@ var S = fresh();
 function load() {
   try { var j = localStorage.getItem(KEY); if (j) S = Object.assign(fresh(), JSON.parse(j)); } catch (e) { }
   S.st = Object.assign(fresh().st, S.st || {});
+  if (!S.vflow) { S.vflow = 1; if (S.rate < 1) S.rate = 1; } /* natural-speed voice is the new default */
 }
 var saveTimer = null, cloudBusy = false, cloudAgain = false;
 function save() {
@@ -53,7 +54,7 @@ function merge(a, b) {
 /* ---------- capabilities ---------- */
 function initCaps() {
   if (!window.claude || !window.claude.use) return;
-  window.claude.use("tts").then(function (t) { CAP.tts = t; }).catch(function () { });
+  window.claude.use("tts").then(function (t) { CAP.tts = t; ttsLangInit(); }).catch(function () { });
   window.claude.use("dictation").then(function (d) {
     CAP.dict = d; if (!d) return;
     d.onPartial(function (e) { if (MIC.partial) MIC.partial(e.text); });
@@ -80,14 +81,18 @@ function initCaps() {
 }
 
 /* ---------- audio ---------- */
-/* Voices: S.voice is "auto", "claude:<voice>" or "device:<name>". No engine has a true Jordanian Ammiyah voice,
-   so auto prefers a Jordanian (ar-JO) device voice (e.g. Edge's natural Sana/Taim), then Claude's neural voice, then the best Arabic device voice. */
+/* Voices: S.voice is "auto", "claude:<voice>" or "device:<name>". Auto order:
+   1) a natural Jordanian device voice (Edge: Microsoft Sana / Taim, Arabic Jordan): the closest thing to a local speaker;
+   2) Claude's neural voice, asked for Jordanian Arabic (ar-JO);
+   3) any natural Levantine/Arabic device voice, then whatever Arabic voice the device has. */
 function arVoices() { try { return window.speechSynthesis ? speechSynthesis.getVoices().filter(function (v) { return /^ar/i.test(v.lang); }) : []; } catch (e) { return []; } }
+function isNatural(v) { return /natural|online|neural|premium|enhanced|wavenet|siri/i.test(v.name); }
 function rankVoice(v) {
   var s = 0;
   if (/JO/i.test(v.lang)) s += 50; else if (/LB|SY|PS/i.test(v.lang)) s += 30; else if (/SA|AE|KW|QA|BH|OM/i.test(v.lang)) s += 10;
-  if (/natural|online|neural|premium|enhanced|wavenet/i.test(v.name)) s += 40;
+  if (isNatural(v)) s += 40;
   if (!v.localService) s += 5;
+  if (/hoda|naayf|zira|desktop|espeak/i.test(v.name)) s -= 30; /* old robotic engines */
   return s;
 }
 function bestDevice() { var vs = arVoices().slice().sort(function (a, b) { return rankVoice(b) - rankVoice(a); }); return vs[0] || null; }
@@ -96,31 +101,65 @@ function vMode() {
   if (v.indexOf("claude:") === 0 && CAP.tts) return { k: "claude", v: v.slice(7) };
   if (v.indexOf("device:") === 0) { var n = v.slice(7), d = arVoices().filter(function (x) { return x.name === n; })[0]; if (d) return { k: "device", dev: d }; }
   var b = bestDevice();
-  if (b && /JO/i.test(b.lang)) return { k: "device", dev: b };
+  if (b && /JO/i.test(b.lang) && isNatural(b)) return { k: "device", dev: b };
   if (CAP.tts) return { k: "claude", v: "" };
   return { k: "device", dev: b };
 }
-/* make written dialect easier for a standard-Arabic voice to say the Jordanian way */
+/* Claude's speech takes a region after the language when the platform knows the language */
+var TTS_LANG = "ar";
+function ttsLangInit() { try { if (CAP.tts && CAP.tts.languages) CAP.tts.languages().then(function (l) { if (l && l.indexOf("ar") >= 0) TTS_LANG = "ar-JO"; }).catch(function () { }); } catch (e) { } }
+
+/* Prepare written dialect so a voice reads it as one connected, natural phrase with Jordanian sounds and stress:
+   - drop the helper spellings in brackets and "a / b" alternatives;
+   - dialect endings: ـِة is said -eh; هلّق is said halla';
+   - Amman city ق is a glottal stop when chosen;
+   - tatweel and stray symbols that make engines stop are removed, and line breaks become commas so the voice keeps flowing;
+   - every phrase ends with punctuation, so the voice uses a falling statement tune or a rising question tune instead of
+     the flat, clipped tune of an unpunctuated fragment. */
+var Q_WORDS = /^(شو|ليش|وين|كيف|كيفك|مين|قديش|أديش|إمتى|امتى|أي|هل|بدك)$/;
 function ttsText(t) {
-  t = String(t || "").replace(/\([^)]*\)/g, " ").replace(/\s*\/\s*[^\s\/،.!?؟]+/g, "");
+  t = String(t || "").replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/\s*\/\s*[^\s\/،.!?؟]+/g, "");
+  t = t.replace(/ـ/g, "").replace(/[*_#~|<>{}^=+]/g, " ").replace(/[–—]/g, "، ").replace(/\s*[\r\n]+\s*/g, "، ");
+  t = t.replace(/\.{2,}|…/g, "، ");
   t = t.replace(/ِة(?=[\s،.!?؟:;"'»]|$)/g, "ِه");
+  t = t.replace(/(^|\s)ه[\u064B-\u0652]*ل[\u064B-\u0652]*ق(?=[\s،.!?؟]|$)/g, "$1هَلّأ");
   if (S.qaf === "a") t = t.replace(/ق/g, "ء");
-  return t.replace(/\s+/g, " ").trim();
+  t = t.replace(/\s+([،,.!?؟:;])/g, "$1").replace(/\s+/g, " ").trim();
+  if (!t) return t;
+  if (!/[.!?؟،:]$/.test(t)) t += Q_WORDS.test(strip(t.split(" ")[0])) ? "؟" : ".";
+  return t;
 }
+/* 0.7x on a synthetic voice stretches every sound: that is where the "stuck" robotic feel comes from. 0.82 is the slowest that still flows. */
+function ttsRate(r) { r = r || S.rate || 1; return Math.max(0.82, Math.min(1.5, r)); }
 function speak(text, el, rate) {
-  rate = rate || S.rate || 1;
-  var t = ttsText(text), m = vMode();
+  var r = ttsRate(rate), t = ttsText(text), m = vMode();
   $$(".say.speaking").forEach(function (x) { x.classList.remove("speaking"); });
   if (el) el.classList.add("speaking");
   var done = function () { if (el) el.classList.remove("speaking"); };
+  if (!t) { done(); return Promise.resolve(); }
   if (m.k === "claude") {
-    var o = { language: "ar", rate: Math.max(0.7, Math.min(1.5, rate)) }; if (m.v) o.voice = m.v;
+    var o = { language: TTS_LANG, rate: r }; if (m.v) o.voice = m.v;
     return CAP.tts.speak(t, o).then(done).catch(function (e) {
       if (e && e.code === "not_granted") { CAP.tts = null; toast("Claude's voice was switched off for this page"); return done(); }
-      return webSpeak(t, rate, bestDevice()).then(done);
+      if (e && e.code === "stopped") return done();
+      return webSpeak(t, r, bestDevice()).then(done);
     });
   }
-  return webSpeak(t, rate, m.dev).then(done);
+  return webSpeak(t, r, m.dev).then(done);
+}
+/* Several lines as ONE reading: the next line is prepared while the current one plays, so there are no dead gaps between lines. */
+var seqStop = false;
+function speakLines(lines, onLine, rate) {
+  seqStop = false;
+  var r = ttsRate(rate), m = vMode();
+  var L = lines.map(ttsText).filter(Boolean); if (!L.length) return Promise.resolve();
+  if (m.k === "claude" && CAP.tts) {
+    var off = CAP.tts.onLine ? CAP.tts.onLine(function (e) { if (onLine) onLine(e.line); }) : null;
+    var o = { language: TTS_LANG, rate: r }; if (m.v) o.voice = m.v;
+    return CAP.tts.speak(L.map(function (x, i) { return { text: x, id: "l" + i }; }), o)
+      .catch(function () { }).then(function () { if (off) off(); });
+  }
+  return (async function () { for (var i = 0; i < L.length && !seqStop; i++) { if (onLine) onLine(i); await webSpeak(L[i], r, m.dev); } })();
 }
 function webSpeak(text, rate, voice) {
   return new Promise(function (res) {
@@ -128,14 +167,15 @@ function webSpeak(text, rate, voice) {
       if (!window.speechSynthesis) { toast("Audio isn't available in this browser"); return res(); }
       speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
-      u.voice = voice || bestDevice(); u.lang = (u.voice && u.voice.lang) || "ar-JO"; u.rate = rate;
-      u.onend = u.onerror = function () { res(); };
+      u.voice = voice || bestDevice(); u.lang = (u.voice && u.voice.lang) || "ar-JO"; u.rate = rate; u.pitch = 1;
+      var fin = false, end = function () { if (!fin) { fin = true; res(); } };
+      u.onend = u.onerror = end;
       speechSynthesis.speak(u);
-      setTimeout(res, 15000);
+      setTimeout(end, 4000 + text.length * 160 / rate);
     } catch (e) { res(); }
   });
 }
-function stopSpeak() { try { if (CAP.tts) CAP.tts.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } }
+function stopSpeak() { seqStop = true; try { if (CAP.tts) CAP.tts.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } }
 
 /* ---------- microphone: dictation capability, else Web Speech, else null ---------- */
 var MIC = { partial: null, final: null, state: null, rec: null, on: false };

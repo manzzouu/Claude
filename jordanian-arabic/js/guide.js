@@ -475,13 +475,14 @@ function voiceCard() {
   var m = vMode();
   return '<div class="card" id="voiceCard"><h2 style="margin-top:0">' + ic("speaker") + ' Voice</h2>' +
     '<p>Now speaking: <b>' + esc(m.k === "claude" ? "Claude voice" + (m.v ? " (" + m.v + ")" : "") : m.dev ? m.dev.name + " · " + m.dev.lang : "your browser's default Arabic voice") + '</b></p>' +
+    (dev.some(function (v) { return /JO/i.test(v.lang) && isNatural(v); }) ? '<p class="fb ok" style="margin:6px 0">' + ic("check") + ' A natural Jordanian voice is on this device. Auto uses it.</p>' : '<p class="fb" style="margin:6px 0">For a genuine Jordanian accent, open the academy in <b>Microsoft Edge</b>: it has two natural Jordanian voices (Sana and Taim), and Auto picks them.</p>') +
     '<div class="chips">' + chip("auto", "Auto (best available)", "Jordanian device voice if you have one") +
     (CAP.tts ? ["buttery", "airy", "glassy", "rounded"].map(function (v) { return chip("claude:" + v, "Claude: " + v, "natural neural voice"); }).join("") : "") +
     dev.map(function (v) { return chip("device:" + v.name, (/JO/i.test(v.lang) ? "★ " : "") + v.name, v.lang + (/natural|online|neural|premium|enhanced/i.test(v.name) ? " · natural" : "")); }).join("") + '</div>' +
-    '<div class="row"><button class="btn tq" id="vTest">' + ic("speaker") + 'Test this voice</button><span class="mut">Tip: speed 1.0× sounds most human. Slow speeds make every synthetic voice sound robotic.</span></div>' +
+    '<div class="row"><button class="btn tq" id="vTest">' + ic("speaker") + 'Test this voice</button><span class="mut">Speed 1.0× sounds most human. The slow buttons never go below 0.82×, because slower than that makes every synthetic voice sound stuck.</span></div>' +
     '<details style="margin-top:10px"><summary><b>Why it may not sound fully Jordanian, and how to fix it</b></summary>' +
     '<p>No speech engine today has a true Jordanian <i>Ammiyah</i> voice: they read Arabic text with a standard (Fuṣḥā-like) accent. The app now helps them sound closer:</p>' +
-    '<ul><li>Text is adapted before it is spoken: the dialect ending <span class="ar">ـِة</span> is read as <i>-eh</i>, extra spellings are dropped, and if you chose the Amman city ق, it is spoken as a glottal stop.</li>' +
+    '<ul><li>Text is prepared before it is spoken: phrases are read as one connected sentence with a statement or question tune, the dialect ending <span class="ar">ـِة</span> is read as <i>-eh</i>, helper spellings are dropped, and if you chose the Amman city ق it is spoken as a glottal stop. Lists and dialogues play as one smooth reading with no dead gaps.</li>' +
     '<li><b>Best free upgrade:</b> open the academy in <b>Microsoft Edge</b> (Windows or Mac). It has natural Jordanian voices, <b>Sana</b> and <b>Taim (Arabic, Jordan)</b>; pick them above with the ★.</li>' +
     '<li>Android: install Google "Speech Services" and download the Arabic voice. iPhone/Mac: Settings → Accessibility → Spoken Content → Voices → Arabic → download an Enhanced voice.</li>' +
     '<li><b>For real native sound</b>, use real people: tap any word, then <b>Real speakers</b> (YouGlish video clips) or <b>Forvo</b> (native recordings), and spend 15 minutes a day in the <a href="#media">Media library</a> (Jordanian podcasts, series and songs).</li></ul></details></div>';

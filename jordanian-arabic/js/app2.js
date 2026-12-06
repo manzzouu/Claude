@@ -185,10 +185,8 @@ VIEWS.phrases.after = function () {
   $("#pst").onclick = function (e) { var b = e.target.closest("[data-s]"); if (!b) return; PS = b.getAttribute("data-s"); $$("#pst .chipb").forEach(function (x) { x.classList.toggle("on", x === b); }); draw(); };
   draw();
 };
-var seqStop = false;
 async function playSeq(lines, onLine) {
-  seqStop = false;
-  for (var i = 0; i < lines.length && !seqStop; i++) { if (onLine) onLine(i); await speak(lines[i]); await new Promise(function (r) { setTimeout(r, 350); }); }
+  await speakLines(lines, onLine);
   if (onLine) onLine(-1);
 }
 
@@ -261,7 +259,7 @@ var LM = { mode: "meaning" };
 VIEWS.listen = function () {
   return '<h1>Listening lab <span class="ar" style="font-size:1.2rem">مُخْتَبَر الاِسْتِماع</span></h1><p>Ten items per round. Items you have learned come first, then new ones from your level. Slow the speed down if you need to.</p>' +
     '<div class="card"><div class="chips" id="lmode">' + [["meaning", "Hear it, pick the meaning"], ["arabic", "Hear it, pick the Arabic"], ["type", "Dictation: type what you hear"]].map(function (m) { return '<button class="chipb' + (LM.mode === m[0] ? " on" : "") + '" data-m="' + m[0] + '">' + m[1] + '</button>'; }).join("") + '</div>' +
-    '<div class="row" style="margin-top:12px"><label for="lrate">Speed</label><input type="range" id="lrate" min="0.7" max="1.2" step="0.05" value="' + S.rate + '" style="width:200px"><span id="lrv">' + S.rate + '×</span></div>' +
+    '<div class="row" style="margin-top:12px"><label for="lrate">Speed</label><input type="range" id="lrate" min="0.85" max="1.25" step="0.05" value="' + S.rate + '" style="width:200px"><span id="lrv">' + S.rate + '×</span></div>' +
     '<div class="row" style="margin-top:12px"><button class="btn pink" id="lgo">' + ic("play") + 'Start a round</button></div></div><div class="card t-tq"><b>Real-accent practice:</b> this lab uses synthetic audio. For real Jordanian voices, use the podcasts and shows in the <a href="#media">Media library</a> with the three-pass method (gist, detail, shadow).</div>';
 };
 function lpool() {
@@ -603,7 +601,7 @@ VIEWS.prefs = function () {
     '<p><b>Sound effects</b></p><div class="chips">' + chip("snd", 1, "On") + chip("snd", 0, "Off") + '</div>' +
     '<p><b>Background music</b> (Arabic maqam loops, made live in your browser; pick the style from the note button at the top)</p><div class="chips">' + chip("mus", 1, "On") + chip("mus", 0, "Off") + '</div>' +
     '<p><b>Vibration</b> (phones that allow it)</p><div class="chips">' + chip("hap", 1, "On") + chip("hap", 0, "Off") + '</div>' +
-    '<p><label for="prate">Audio speed</label> <input type="range" id="prate" min="0.7" max="1.2" step="0.05" value="' + S.rate + '" style="width:200px"> <span id="prv">' + S.rate + '×</span></p></div>' +
+    '<p><label for="prate">Audio speed</label> <input type="range" id="prate" min="0.85" max="1.25" step="0.05" value="' + S.rate + '" style="width:200px"> <span id="prv">' + S.rate + '×</span></p></div>' +
     '<div class="card"><h2 style="margin-top:0">Your progress</h2><p>' + (CAP.uid ? "Your progress is saved to your account and syncs between devices." : "Your progress is saved in this browser.") + ' You can also copy a backup code and paste it on another device.</p>' +
     '<div class="row"><button class="btn" id="pexp">' + ic("copy") + 'Show backup code</button><button class="btn ghost" id="pimp">Import a code</button><button class="btn red" id="preset">Reset everything</button></div><div id="pbox"></div></div>';
 };
