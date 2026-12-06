@@ -27,7 +27,9 @@ var ATL_V = {
   train: { n: "Train", ar: "قِطار", say: ["القِطار وِصِل!", "The train is here!"], z: 2.2, sp: 120 },
   camel: { n: "Camel", ar: "جَمَل", say: ["عَالجَمَل، شْوَيّ شْوَيّ", "By camel, nice and slow"], z: 2.6, sp: 70 },
   jeep: { n: "Jeep", ar: "جيب", say: ["الجيب جاهِز، يَلّا!", "The jeep is ready, let's go!"], z: 1.9, sp: 160 },
-  walk: { n: "On foot", ar: "مَشي", say: ["بِنِمْشي مَعَ الشُّموع", "We walk with the candles"], z: 3, sp: 55 }
+  walk: { n: "On foot", ar: "مَشي", say: ["بِنِمْشي مَعَ الشُّموع", "We walk with the candles"], z: 3, sp: 55 },
+  bike: { n: "Bicycle", ar: "بِسِكْليت", say: ["عَالبِسِكْليت، يَلّا!", "By bike, let's go!"], z: 2.6, sp: 90 },
+  horse: { n: "Horse", ar: "حْصان", say: ["عَالحْصان، شْوَيّ شْوَيّ", "On horseback, nice and easy"], z: 2.8, sp: 80 }
 };
 var ATL_LEGS = [
   { v: "bus", w: [[35.93, 31.95], [35.9, 32.12], [35.84, 32.38], [35.85, 32.55]] },
@@ -39,9 +41,8 @@ var ATL_LEGS = [
   { v: "jeep", w: [[35.75, 29.45], [35.73, 29.75], [35.56, 30.08], [35.44, 30.33]] },
   { v: "walk", w: [[35.44, 30.33], [35.6, 30.36], [35.75, 30.3]] }
 ];
-function atLegPts(i) {
-  var L = ATL_LEGS[i]; if (L.pts) return L;
-  var P = L.w.map(atP), out = [];
+function atPath(w) {
+  var P = w.map(atP), out = [];
   for (var k = 0; k < P.length - 1; k++) {
     var p0 = P[Math.max(0, k - 1)], p1 = P[k], p2 = P[k + 1], p3 = P[Math.min(P.length - 1, k + 2)];
     for (var t = 0; t < 1; t += 0.05) {
@@ -51,9 +52,12 @@ function atLegPts(i) {
   }
   out.push(P[P.length - 1]);
   var cum = [0]; for (var q = 1; q < out.length; q++) cum.push(cum[q - 1] + Math.hypot(out[q][0] - out[q - 1][0], out[q][1] - out[q - 1][1]));
-  L.pts = out; L.cum = cum; L.len = cum[cum.length - 1];
-  return L;
+  return { pts: out, cum: cum, len: cum[cum.length - 1] };
 }
+function atLegPts(i) { var L = ATL_LEGS[i]; if (!L.pts) { var q = atPath(L.w); L.pts = q.pts; L.cum = q.cum; L.len = q.len; } return L; }
+/* a gentle curve between any two points, for trips off the main route */
+function atArc(a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], k = 0.14; return atPath([a, [(a[0] + b[0]) / 2 - dy * k, (a[1] + b[1]) / 2 + dx * k], b]); }
+function atKm(a, b) { return Math.hypot((a[0] - b[0]) * 94.6, (a[1] - b[1]) * 111); }
 function atAt(L, d, rev) {
   if (rev) d = L.len - d;
   d = Math.max(0, Math.min(L.len, d));
@@ -109,6 +113,7 @@ var ATL_DEC = {
     g.r(1, 6, 28, 11, "#7a4a2a"); g.r(1, 5, 28, 2, "#5a3420"); for (var x = 3; x < 27; x += 5) g.r(x, 8, 3, 4, "#ffd27a"); g.r(1, 15, 28, 2, "#3a2418"); wh(7); wh(23);
     g.r(31, 15, 2, 2, "#3a3d44"); g.r(34, 9, 24, 8, "#2f5a3a"); g.r(34, 9, 24, 1, "#4a8a5a"); g.r(56, 3, 12, 14, "#2f5a3a"); g.r(58, 5, 7, 5, "#ffd27a"); g.r(55, 2, 14, 2, "#1d1d22"); g.r(38, 2, 4, 7, "#1d1d22"); g.r(37, 1, 6, 2, "#3a3d44"); g.dome(48, 9, 3, 2, "#c8a23a");
     g.r(34, 15, 34, 2, "#1d1d22"); wh(40); wh(48); wh(62); g.poly([[33, 17], [30, 21], [36, 21]], "#c8322f"); }],
+  bike: [22, 16, function (g) { [4, 17].forEach(function (x) { g.disc(x, 11, 4, "#2a2430"); g.disc(x, 11, 3, "#f4f1ea"); g.disc(x, 11, 1, "#8a8494"); }); g.line(4, 11, 9, 5, "#e0312b"); g.line(9, 5, 15, 5, "#e0312b"); g.line(15, 5, 17, 11, "#e0312b"); g.line(9, 5, 11, 11, "#e0312b"); g.line(11, 11, 4, 11, "#e0312b"); g.line(15, 5, 15, 2, "#2a2430"); g.hl(14, 17, 2, "#2a2430"); g.hl(8, 11, 4, "#2a2430"); }],
   tent: [20, 12, function (g) { g.r(1, 4, 18, 8, "#2b2d33"); g.poly([[0, 4], [10, 0], [20, 4]], "#3a3d44"); for (var x = 2; x < 18; x += 4) g.r(x, 6, 2, 1, "#c8322f"); g.r(8, 7, 4, 5, "#ffb347"); }]
 };
 function atDec(k) { var d = ATL_DEC[k]; return atSpr("dec-" + k, d[0], d[1], d[2]); }
@@ -181,30 +186,89 @@ function atBoard() {
 }
 
 /* ---------- markup ---------- */
-function atState(id) { return id === plCur() ? "cur" : !plOpen(id) ? "lock" : S.stamps && S.stamps[id] ? "got" : "open"; }
+/* where you are: a stop, or a landmark you travelled to from that stop */
+function atHere() { var a = S.at || "", m = a.match(/^lm:(\w+)@(\w+)$/); if (m && LMX[m[1]] && m[2] === (S.place || "auto")) return { lm: m[1], ll: LMX[m[1]].ll, n: LMX[m[1]].n }; var id = plCur(); return { id: id, ll: JPOS[id], n: PL[id].n }; }
+function atState(id) { var h = atHere(); return !h.lm && id === h.id ? "cur" : !plOpen(id) ? "lock" : S.stamps && S.stamps[id] ? "got" : "open"; }
+function atFace() { return '<span class="atl-face">' + avatarSVG(Object.assign({}, S.av || AV0, { pet: "none" }), "idle", "headcrop") + '</span>'; }
 function atStopHTML(id, i) {
   var p = atP(JPOS[id]), st = atState(id), P = PL[id], lm = atLm(id);
-  var face = st === "cur" ? '<span class="atl-face">' + avatarSVG(Object.assign({}, S.av || AV0, { pet: "none" }), "idle", "headcrop") + '</span>' : '<b>' + (st === "got" ? "✓" : i + 1) + '</b>';
+  var face = st === "cur" ? atFace() : '<b>' + (st === "got" ? "✓" : i + 1) + '</b>';
   return '<div class="atl-b atl-stop st-' + st + '" data-ap="' + id + '" style="left:' + p[0].toFixed(1) + 'px;top:' + p[1].toFixed(1) + 'px;--d:' + (i * 0.07).toFixed(2) + 's"><div class="atl-bi">' +
     '<span class="atl-lb">' + esc(P.n) + ' <span class="ar">' + P.ar + '</span></span>' +
-    '<button class="atl-pin" aria-label="' + esc(P.n) + (st === "lock" ? ", locked" : st === "cur" ? ", you are here" : "") + '">' + face + '</button>' +
+    '<button class="atl-pin" aria-label="' + esc(P.n) + (st === "lock" ? ", lessons not open yet" : st === "cur" ? ", you are here" : "") + '">' + face + '</button>' +
     atImg(lm, 2, "atl-lm") + '</div></div>';
+}
+function atLxHTML(id, i) {
+  var L = LMX[id], p = atP(L.ll), here = atHere().lm === id, got = S.lmx && S.lmx[id];
+  return '<div class="atl-b atl-lx' + (here ? " lx-cur" : "") + (got ? " lx-got" : "") + '" data-lx="' + id + '" style="left:' + p[0].toFixed(1) + 'px;top:' + p[1].toFixed(1) + 'px;--d:' + (0.7 + i * 0.05).toFixed(2) + 's"><div class="atl-bi">' +
+    '<span class="atl-lb">' + esc(L.n) + ' <span class="ar">' + L.ar + '</span></span>' + (here ? atFace() : "") +
+    atImg(atLmx(id), 1.5, "atl-lxs") + '<button class="atl-lxp" aria-label="' + esc(L.n) + (here ? ", you are here" : "") + '">' + ic(got ? "check" : "star") + '</button></div></div>';
 }
 function atFlatAt(ll, cls, html, extra) { var p = atP(ll); return '<div class="atl-f ' + cls + '" style="left:' + p[0].toFixed(1) + 'px;top:' + p[1].toFixed(1) + 'px;' + (extra || "") + '">' + html + '</div>'; }
 function atBB(ll, cls, html, extra) { var p = atP(ll); return '<div class="atl-b ' + cls + '" style="left:' + p[0].toFixed(1) + 'px;top:' + p[1].toFixed(1) + 'px;' + (extra || "") + '"><div class="atl-bi">' + html + '</div></div>'; }
-function atSheetSpr(url, fw, fh, n, row, k, cls) { return '<span class="atl-sh ' + (cls || "") + '" style="width:' + fw * k + 'px;height:' + fh * k + 'px;background-image:url(' + url + ');background-size:' + fw * 4 * k + 'px auto;background-position:0 ' + (-row * fh * k) + 'px;--fw:' + fw * k * n + 'px;--n:' + n + '"></span>'; }
+function atSheetSpr(url, fw, fh, n, row, k, cls) { return '<span class="atl-sh ' + (cls || "") + '" style="width:' + fw * k + 'px;height:' + fh * k + 'px"><i style="width:' + fw * 4 * k + 'px;background-image:url(' + url + ');background-size:100% auto;background-position:0 ' + (-row * fh * k) + 'px"></i></span>'; }
 function atRouteSVG() {
   var o = '<svg class="atl-rt" width="' + ATL.PW + '" height="' + ATL.PH + '" viewBox="0 0 ' + ATL.PW + ' ' + ATL.PH + '" aria-hidden="true">', li = PL_ORDER.indexOf(plLatest());
-  ATL_LEGS.forEach(function (L, i) { L = atLegPts(i); var d = "M" + L.pts.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("L");
+  ATL_LEGS.forEach(function (L, i) { L = atLegPts(i); var d = atD(L.pts);
     o += '<path class="atl-trk" d="' + d + '"/><path class="atl-leg' + (i < li ? " done" : "") + '" data-leg="' + i + '" d="' + d + '" style="stroke-dasharray:' + L.len.toFixed(1) + ';stroke-dashoffset:' + (i < li ? 0 : L.len).toFixed(1) + '"/>'; });
   return o + '</svg>';
 }
+function atD(pts) { return "M" + pts.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("L"); }
+/* people, animals, traffic, birds and wind turbines that live on the board */
+var ATL_ROADS = [
+  [[35.93, 31.95], [35.99, 31.5], [36.0, 31.0], [35.85, 30.6], [35.73, 30.19], [35.5, 29.9], [35.2, 29.68], [35.0, 29.53]],
+  [[35.93, 31.95], [35.8, 31.72], [35.7, 31.18], [35.6, 30.84], [35.53, 30.53], [35.44, 30.33]],
+  [[35.56, 31.8], [35.53, 31.3], [35.42, 30.9], [35.2, 30.4], [35.05, 29.8], [35.0, 29.53]],
+  [[35.93, 31.95], [35.9, 32.12], [35.89, 32.28], [35.85, 32.55]],
+  [[35.93, 31.95], [36.09, 32.07], [36.21, 32.34], [36.85, 32.32], [37.6, 32.6], [38.6, 33.2]],
+  [[36.09, 32.07], [36.5, 31.95], [36.82, 31.84], [37.5, 31.4]]
+];
+function atCar(k) {
+  var C = [["#e0312b", 7], ["#f5c518", 7], ["#f4f1ea", 7], ["#2f5a8a", 7], ["#f4f1ea", 12, "#2f9a54"], ["#c8322f", 10, "#e6e8ee"]][k];
+  return atSpr("car" + k, C[1], 4, function (g) { var w = C[1]; g.r(0, 0, w, 4, C[0]); if (C[2]) { g.r(0, 0, w - 3, 4, C[2]); g.r(w - 3, 0, 3, 4, C[0]); } else { g.r(2, 0, 3, 4, dk(C[0], 0.25)); g.r(w - 2, 1, 1, 2, "#9ccbe0"); } g.p(w - 1, 0, "#fff3a0"); g.p(w - 1, 3, "#fff3a0"); });
+}
+function atLife() {
+  var o = "", A0 = Object.assign({}, AV0, { pet: "none", acc: "none", hair: "short" });
+  ATL_FOLK.forEach(function (f, i) {
+    var a = atP([f[0] - f[3], f[1]]), b = atP([f[0] + f[3], f[1] + f[3] * 0.3]), A = Object.assign({}, A0, f[2]);
+    o += '<div class="atl-mv z2m lf" data-lp="' + ((a[0] + b[0]) / 2).toFixed(0) + ',' + ((a[1] + b[1]) / 2).toFixed(0) + '" style="--x0:' + a[0].toFixed(0) + 'px;--y0:' + a[1].toFixed(0) + 'px;--x1:' + b[0].toFixed(0) + 'px;--y1:' + b[1].toFixed(0) + 'px;--dur:' + f[4] + 's;animation-delay:-' + (i * 3.7 % f[4]).toFixed(1) + 's"><div class="atl-b"><div class="atl-bi">' + atSheetSpr(avsSheet(A), FW, FH, 4, 1, 0.9) + '</div></div></div>';
+  });
+  ATL_FAUNA.forEach(function (f, i) {
+    var a = atP([f[0] - f[3], f[1]]), b = atP([f[0] + f[3], f[1] - f[3] * 0.3]);
+    o += '<div class="atl-mv z2m lf" data-lp="' + ((a[0] + b[0]) / 2).toFixed(0) + ',' + ((a[1] + b[1]) / 2).toFixed(0) + '" style="--x0:' + a[0].toFixed(0) + 'px;--y0:' + a[1].toFixed(0) + 'px;--x1:' + b[0].toFixed(0) + 'px;--y1:' + b[1].toFixed(0) + 'px;--dur:' + f[4] + 's;animation-delay:-' + (i * 2.3 % f[4]).toFixed(1) + 's"><div class="atl-b"><div class="atl-bi">' + atSheetSpr(petSheet(f[2]), PETW, PETH, 4, 1, 1.2) + '</div></div></div>';
+  });
+  /* traffic: little cars, buses and lorries seen from above, driving the real highways */
+  ATL_ROADS.forEach(function (r, i) {
+    var d = atD(r.map(atP)), n = i < 2 ? 2 : 1;
+    for (var k = 0; k < n; k++) { var dur = 26 + i * 5 + k * 7, s = atCar((i * 2 + k) % 6);
+      o += '<div class="atl-car' + (k ? " rev" : "") + '" style="offset-path:path(\'' + d + '\');animation-duration:' + dur + 's;animation-delay:-' + (k * dur / 2 + i * 3) + 's">' + atImg(s, 1.3) + '</div>'; }
+  });
+  /* birds over the Azraq wetland, the Dead Sea shore and the green north */
+  [[36.82, 31.9, 0], [35.6, 31.75, 6], [35.8, 32.45, 11]].forEach(function (b) { var p = atP([b[0], b[1]]);
+    o += '<div class="atl-flock lf" data-lp="' + p[0].toFixed(0) + ',' + p[1].toFixed(0) + '" style="left:' + p[0] + 'px;top:' + p[1] + 'px;animation-delay:-' + b[2] + 's"><div class="atl-b"><div class="atl-bi">' + [0, 1, 2].map(function (j) { return '<i class="atl-bird" style="--j:' + j + '"></i>'; }).join("") + '</div></div></div>'; });
+  /* wind turbines at Tafila, fish jumping in the Gulf of Aqaba, a falcon over Wadi Rum */
+  [[35.66, 30.98], [35.7, 30.95], [35.74, 30.97], [35.69, 31.01]].forEach(function (t, i) { o += atBB(t, "atl-wt z2 lf", '<span class="atl-wtb" style="animation-delay:-' + (i * 0.4) + 's"></span><span class="atl-wtt"></span>'); });
+  [[34.9, 29.35], [34.86, 29.22]].forEach(function (f, i) { o += atBB(f, "atl-fish lf", atSheetSpr(petSheet("turtle"), PETW, PETH, 4, 1, 0.8), "animation-delay:-" + i * 2.1 + "s"); });
+  o += '<div class="atl-fal lf" data-lp="' + atP([35.45, 29.75]).map(function (v) { return v.toFixed(0); }).join(",") + '" style="left:' + atP([35.45, 29.75])[0] + 'px;top:' + atP([35.45, 29.75])[1] + 'px"><div class="atl-b"><div class="atl-bi">' + atSheetSpr(petSheet("falcon"), PETW, PETH, 4, 1, 1) + '</div></div></div>';
+  return o;
+}
+function atSub() {
+  var h = atHere(), ci = PL_ORDER.indexOf(plLatest()), nx = plNext();
+  return 'You are at <b>' + esc(h.n) + '</b>. Lessons: chapter ' + (ci + 1) + ' of ' + PL_ORDER.length + ' (' + esc(PL[plLatest()].n) + ')' + (nx ? '. Travel anywhere you like; each place\'s Word Run and street talk open with its chapter.' : '. Every place is open.');
+}
+function atStripHTML() {
+  var h = atHere();
+  var chip = function (key, img, name, ar, st, sub) { return '<button class="atl-chip ' + st + '" data-fo="' + key + '"><span class="atl-ci">' + img + '</span><span class="atl-ct"><b>' + esc(name) + '</b><span class="ar">' + ar + '</span><small>' + sub + '</small></span></button>'; };
+  return '<div class="atl-strip" role="list" aria-label="Places and landmarks"><span class="atl-sl">Stops</span>' +
+    PL_ORDER.map(function (id, i) { var st = atState(id); return chip(id, atImg(atLm(id), 1), PL[id].n, PL[id].ar, "c-" + st, st === "cur" ? "You are here" : st === "got" ? "Stamped" : st === "lock" ? "Visit · lessons in ch. " + (i + 1) : "Stop " + (i + 1)); }).join("") +
+    '<span class="atl-sl">Landmarks</span>' +
+    LMX_ORDER.map(function (id) { var L = LMX[id], here = h.lm === id, got = S.lmx && S.lmx[id]; return chip("lm:" + id, atImg(atLmx(id), 1), L.n, L.ar, here ? "c-cur" : got ? "c-got" : "c-lx", here ? "You are here" : got ? "Explorer stamp" : "By " + ATL_V[L.v].n.toLowerCase()); }).join("") + '</div>';
+}
 function atHTML() {
   atBoard();
-  var li = PL_ORDER.indexOf(plLatest()), nx = plNext();
-  var stops = PL_ORDER.map(atStopHTML).join("");
+  var stops = PL_ORDER.map(atStopHTML).join(""), lxs = LMX_ORDER.map(atLxHTML).join(""), here = atHere();
   var ip = function (ll, k, sc) { return atBB(ll, "atl-dec z2", atImg(atDec(k), sc || 2)); };
-  var dec = [[[35.73, 32.33], "castle"], [[35.7, 31.18], "castle"], [[35.55, 30.55], "castle"], [[36.58, 31.8], "castle"], [[35.78, 32.38], "pine"], [[35.68, 32.3], "pine"], [[35.82, 32.42], "pine", 2], [[35.95, 32.43], "pine"], [[36.85, 31.86], "palm"], [[36.78, 31.82], "palm"], [[35.05, 29.6], "palm"], [[35.58, 29.62], "tent"], [[35.62, 31.55], "palm"]].map(function (d) { return ip(d[0], d[1], d[2]); }).join("");
+  var dec = [[[35.78, 32.38], "pine"], [[35.68, 32.3], "pine"], [[35.82, 32.42], "pine", 2], [[35.95, 32.43], "pine"], [[35.7, 32.4], "pine", 2], [[35.76, 32.22], "pine"], [[36.85, 31.86], "palm"], [[36.78, 31.82], "palm"], [[35.05, 29.6], "palm"], [[34.99, 29.58], "palm"], [[35.58, 29.62], "tent"], [[35.66, 29.55], "tent"], [[35.62, 31.55], "palm"], [[35.6, 32.05], "palm"], [[35.58, 31.9], "palm"]].map(function (d) { return ip(d[0], d[1], d[2]); }).join("");
   var camel = petSheet("camel"), sheep = petSheet("sheep");
   var anim = '<div class="atl-mv mv-car" style="--x0:' + atP([36.3, 30.45])[0] + 'px;--y0:' + atP([36.3, 30.45])[1] + 'px;--x1:' + atP([37.1, 30.85])[0] + 'px;--y1:' + atP([37.1, 30.85])[1] + 'px"><div class="atl-b z2"><div class="atl-bi">' + atSheetSpr(camel, PETW, PETH, 4, 1, 1.6) + atSheetSpr(camel, PETW, PETH, 4, 1, 1.6, "d2") + atSheetSpr(camel, PETW, PETH, 4, 1, 1.6, "d3") + '</div></div></div>' +
     atBB([36.05, 32.42], "atl-dec z2", atSheetSpr(sheep, PETW, PETH, 4, 0, 1.4) + atSheetSpr(sheep, PETW, PETH, 4, 0, 1.4, "d2")) +
@@ -212,16 +276,17 @@ function atHTML() {
     '<div class="atl-b atl-ball" style="left:' + atP([35.36, 29.78])[0] + 'px;top:' + atP([35.36, 29.78])[1] + 'px"><div class="atl-bi">' + atImg(atDec("balloon"), 2) + '</div></div>' + atFlatAt([35.36, 29.78], "atl-bsh", "");
   var clouds = [[36.0, 32.9, 0], [37.4, 31.6, 7], [35.6, 30.8, 14], [36.6, 29.9, 21]].map(function (c, i) { var p = atP([c[0], c[1]]); return '<div class="atl-cl" style="left:' + p[0] + 'px;top:' + p[1] + 'px;animation-delay:-' + c[2] + 's"><div class="atl-csh"></div><div class="atl-b"><div class="atl-bi">' + atImg(atDec("cloud"), 3) + '</div></div></div>'; }).join("");
   var spark = [[35.5, 31.6], [35.52, 31.3], [35.48, 31.45], [34.88, 29.45], [34.84, 29.3], [34.92, 29.2]].map(function (p, i) { return atFlatAt(p, "atl-spk", "", "animation-delay:" + (i * 0.37).toFixed(2) + "s"); }).join("");
-  var lights = [[35.93, 31.95], [36.09, 32.07], [35.85, 32.55], [35.0, 29.53], [35.73, 30.19], [35.7, 31.18], [35.89, 32.28]].map(function (p) { return atFlatAt(p, "atl-lt", ""); }).join("");
-  var labels = [[[37.6, 31.0], "Eastern desert", "البادْيِة"], [[35.62, 32.5], "Jordan Valley", "الغور"], [[35.12, 30.55], "Wadi Araba", "وادي عَرَبَة"], [[34.8, 29.1], "Red Sea", "البَحِر الأَحْمَر"], [[37.9, 32.55], "Black desert", "الحَرّة"]].map(function (l) { return atFlatAt(l[0], "atl-rl z2", esc(l[1]) + '<span class="ar">' + l[2] + '</span>'); }).join("");
-  var head = '<div class="atl-hd"><h2>' + ic("map") + 'Jordan map <span class="ar">خَريطِة الأُرْدُن</span></h2><p>Stop ' + (li + 1) + ' of ' + PL_ORDER.length + (nx ? '. Next: <b>' + esc(PL[nx].n) + '</b>, finish chapter ' + (li + 1) + ' to travel there by ' + esc(ATL_V[ATL_LEGS[li].v].n.toLowerCase()) + '.' : '. You have travelled all of Jordan.') + '</p></div>';
+  var lights = [[35.93, 31.95], [36.09, 32.07], [35.85, 32.55], [35.0, 29.53], [35.73, 30.19], [35.7, 31.18], [35.89, 32.28], [35.8, 31.72], [35.73, 32.04], [36.21, 32.34]].map(function (p) { return atFlatAt(p, "atl-lt", ""); }).join("");
+  var labels = [[[37.6, 31.0], "Eastern desert", "البادْيِة"], [[35.62, 32.5], "Jordan Valley", "الغور"], [[35.12, 30.55], "Wadi Araba", "وادي عَرَبَة"], [[34.8, 29.1], "Red Sea", "البَحِر الأَحْمَر"], [[37.9, 32.55], "Black desert", "الحَرّة"], [[35.42, 31.3], "Dead Sea", "البَحِر المَيِّت"], [[36.05, 30.95], "King's Highway", "الطَّريق المَلَكي"]].map(function (l) { return atFlatAt(l[0], "atl-rl z2", esc(l[1]) + '<span class="ar">' + l[2] + '</span>'); }).join("");
+  var head = '<div class="atl-hd"><h2>' + ic("map") + 'Jordan map <span class="ar">خَريطِة الأُرْدُن</span></h2><p id="atlSub">' + atSub() + '</p></div>';
   return '<div class="card atl" id="atl">' + head + '<div class="atl-vp z1" tabindex="0" role="application" aria-label="3D map of Jordan. Drag to look around, use plus and minus to zoom.">' +
     '<div class="atl-sky"><i></i><i></i><i></i></div><div class="atl-cam"><div class="atl-pl" style="width:' + ATL.PW + 'px;height:' + ATL.PH + 'px">' +
-    '<div class="atl-cvh"></div>' + atRouteSVG() + labels + spark + lights + '<div class="atl-ring" style="left:' + atP(JPOS[plCur()])[0] + 'px;top:' + atP(JPOS[plCur()])[1] + 'px"></div>' + dec + anim + stops + clouds + '<div class="atl-b atl-peekb" hidden><div class="atl-bi"><div class="atl-peek"></div></div></div>' +
+    '<div class="atl-cvh"></div>' + atRouteSVG() + labels + spark + lights + '<div class="atl-ring" style="left:' + atP(here.ll)[0] + 'px;top:' + atP(here.ll)[1] + 'px"></div>' + dec + anim + atLife() + lxs + stops + clouds + '<div class="atl-b atl-peekb" hidden><div class="atl-bi"><div class="atl-peek"></div></div></div>' +
     '</div></div>' +
     '<div class="atl-ui"><button data-az="in" aria-label="Zoom in">' + ic("plus") + '</button><button data-az="out" aria-label="Zoom out">' + ic("minus") + '</button><button data-az="fit" aria-label="Show all of Jordan">' + ic("fit") + '</button><button data-az="tilt" class="on" aria-label="3D view" aria-pressed="true">' + ic("cube") + '</button></div>' +
     '<div class="atl-hud" hidden></div><div class="atl-sheet" hidden></div><div class="atl-hint">Drag to look around, pinch to zoom in</div></div>' +
-    '<div class="atl-foot"><span class="atl-key"><i class="k-cur"></i>You are here</span><span class="atl-key"><i class="k-got"></i>Stamped</span><span class="atl-key"><i class="k-open"></i>Open</span><span class="atl-key"><i class="k-lock"></i>Locked</span><button class="btn sm ghost" data-az="replay">' + ic("play") + 'Replay my trip</button></div></div>';
+    atStripHTML() +
+    '<div class="atl-foot"><span class="atl-key"><i class="k-cur"></i>You</span><span class="atl-key"><i class="k-got"></i>Stamped</span><span class="atl-key"><i class="k-open"></i>Lessons open</span><span class="atl-key"><i class="k-lock"></i>Lessons later</span><span class="atl-key"><i class="k-lx"></i>Landmark</span><button class="btn sm ghost" data-az="replay">' + ic("play") + 'Replay my trip</button></div></div>';
 }
 
 /* ---------- camera ---------- */
@@ -238,6 +303,30 @@ function atApply() {
   if (z !== E.z) { E.z = z; E.vp.classList.remove("z1", "z2", "z3"); E.vp.classList.add("z" + z); if (z === 3) E.vp.classList.add("z2"); }
   if (z === 3) atPeek(); else if (E.peekId) { E.peekId = null; E.peek.hidden = true; }
   ATL.last = { cx: c.cx, cy: c.cy, s: c.s, t: c.t };
+  if (!E.cullT) E.cullT = setTimeout(atCull, ATL.trav ? 400 : 160);
+}
+/* adaptive quality: if this device draws the living map below about 45 frames a second, thin out the traffic and crowds */
+function atAdapt() {
+  var E = ATL.el; if (!E || ATL.lite != null) { if (ATL.lite) E.vp.classList.add("lite"); return; }
+  var win = 0, n = 0, t0 = 0, bad = 0;
+  var f = function (t) {
+    if (!ATL.el || ATL.el !== E || ATL.lite != null) return;
+    var r = E.vp.getBoundingClientRect(), vis = r.bottom > 0 && r.top < innerHeight && !document.hidden;
+    if (!vis || ATL.trav) { t0 = 0; n = 0; requestAnimationFrame(f); return; }
+    if (!t0) t0 = t; n++;
+    if (t - t0 > 2000) { var fps = n * 1000 / (t - t0); win++; if (fps < 45) bad++; t0 = 0; n = 0;
+      if (bad >= 2) { ATL.lite = 1; E.vp.classList.add("lite"); return; }
+      if (win >= 3) { ATL.lite = 0; return; } }
+    requestAnimationFrame(f);
+  };
+  setTimeout(function () { requestAnimationFrame(f); }, 2500);
+}
+/* only the people, animals and birds near the camera move; the rest stop and hide, which keeps the map smooth */
+function atCull() {
+  var E = ATL.el; if (!E) return; E.cullT = 0;
+  var c = ATL.cam, cos = Math.max(0.35, Math.cos(c.t * Math.PI / 180)), hw = E.vw / 2 / c.s * 1.5 + 40, hh = E.vh / 2 / (c.s * cos) * 1.5 + 60;
+  if (!E.lf) E.lf = Array.prototype.map.call(E.pl.querySelectorAll(".lf"), function (el) { var p = (el.getAttribute("data-lp") || "").split(","); if (p.length < 2) { var b = el.style; p = [parseFloat(b.left), parseFloat(b.top)]; } return [el, +p[0], +p[1]]; });
+  E.lf.forEach(function (L) { var off = Math.abs(L[1] - c.cx) > hw || Math.abs(L[2] - c.cy) > hh; if (off !== L[3]) { L[3] = off; L[0].classList.toggle("off", off); } });
 }
 function atFit() {
   var E = ATL.el; E.vw = E.vp.clientWidth; E.vh = E.vp.clientHeight;
@@ -254,7 +343,7 @@ function atTween(to, ms, done) {
     atApply(); if (k < 1) ATL.tw = requestAnimationFrame(step); else if (done) done();
   })(t0);
 }
-function atLook(id, zr, ms, done, off) { var p = atP(JPOS[id]), s = ATL.fitS * (zr || 3.2), cos = Math.max(0.35, Math.cos(ATL.cam.t * Math.PI / 180)); atTween({ cx: p[0], cy: p[1] - 10 + (off || 0) / (s * cos), s: s }, ms || 700, done); }
+function atLook(id, zr, ms, done, off) { var p = atP(atLL(id)), s = ATL.fitS * (zr || 3.2), cos = Math.max(0.35, Math.cos(ATL.cam.t * Math.PI / 180)); atTween({ cx: p[0], cy: p[1] - 10 + (off || 0) / (s * cos), s: s }, ms || 700, done); }
 function atZoom(f, px, py) {
   var c = ATL.cam, E = ATL.el, cos = Math.max(0.35, Math.cos(c.t * Math.PI / 180));
   px = px == null ? 0 : px; py = py == null ? 0 : py;
@@ -269,9 +358,9 @@ function atPeek() {
   E.pl.querySelectorAll(".atl-stop.peeked").forEach(function (x) { x.classList.remove("peeked"); });
   if (!best) { E.peek.hidden = true; return; }
   var ps = E.pl.querySelector('[data-ap="' + best + '"]'); if (ps) ps.classList.add("peeked");
-  var p = atP(JPOS[best]), op = plOpen(best);
+  var p = atP(JPOS[best]), here = atState(best) === "cur";
   E.peek.style.left = p[0] + "px"; E.peek.style.top = p[1] + "px"; E.peek.hidden = false;
-  E.peek.querySelector(".atl-peek").innerHTML = '<div class="atl-pw">' + sceneHTML(best, 96, { noRun: true, noTag: true }) + '</div><b>' + esc(PL[best].n) + ' <span class="ar">' + PL[best].ar + '</span></b><button class="btn sm ' + (op ? "pink" : "vio") + '" data-at="' + (op ? "in" : "peek") + '" data-id="' + best + '">' + ic(op ? "right" : "lock") + (op ? (best === plCur() ? "Step inside" : "Travel here") : "Preview") + '</button>';
+  E.peek.querySelector(".atl-peek").innerHTML = '<div class="atl-pw">' + sceneHTML(best, 96, { noRun: true, noTag: true }) + '</div><b>' + esc(PL[best].n) + ' <span class="ar">' + PL[best].ar + '</span></b><button class="btn sm pink" data-at="' + (here ? "in" : "go") + '" data-id="' + best + '">' + ic(here ? "right" : "rocket") + (here ? "Step inside" : "Travel here") + '</button>';
   try { wWatch(E.peek); } catch (e) { }
 }
 
@@ -313,19 +402,38 @@ function atZoomAnim(f, px, py) {
 }
 
 /* ---------- the stop sheet ---------- */
-function atSheet(id) {
-  var E = ATL.el, P = PL[id], i = PL_ORDER.indexOf(id), st = atState(id), sh = E.sheet;
-  E.pl.querySelectorAll(".atl-stop.sel").forEach(function (x) { x.classList.remove("sel"); });
-  if (!id) { sh.hidden = true; return; }
-  var se = E.pl.querySelector('[data-ap="' + id + '"]'); if (se) se.classList.add("sel");
-  var acts = st === "cur" ? '<button class="btn sm pink" data-at="in" data-id="' + id + '">' + ic("right") + 'Step inside</button><a class="btn sm" href="#run">' + ic("rocket") + 'Word Run</a>'
-    : st === "lock" ? '<button class="btn sm vio" data-at="peek" data-id="' + id + '">' + ic("eye") + 'Preview</button><span class="pill">' + ic("lock") + 'Finish chapter ' + i + ' first</span>'
-      : '<button class="btn sm pink" data-at="go" data-id="' + id + '">' + ic("rocket") + 'Travel here</button>';
-  var leg = i > 0 ? ATL_V[ATL_LEGS[i - 1].v] : null;
-  sh.innerHTML = '<button class="atl-x" data-at="x" aria-label="Close">' + ic("x") + '</button><div class="atl-sth">' + sceneHTML(id, 84, { noRun: true, noTag: true }) + '</div><div class="atl-stx"><small>Stop ' + (i + 1) + (st === "got" ? ", stamped" : st === "cur" ? ", you are here" : "") + (leg ? '. Arrive by ' + esc(leg.n.toLowerCase()) + ' <span class="ar">' + leg.ar + '</span>' : '') + '</small><h3>' + esc(P.n) + ' <span class="ar">' + P.ar + '</span></h3><p>' + esc(P.say.split(". ")[0]) + '.</p><div class="row">' + acts + '</div></div>';
+/* a stop card or a landmark card, shown over the bottom of the map */
+function atLL(t) { return Array.isArray(t) ? t : String(t).indexOf("lm:") === 0 ? LMX[t.slice(3)].ll : JPOS[t]; }
+function atRide(t) {
+  var h = atHere(), to = atLL(t);
+  if (String(t).indexOf("lm:") === 0) return LMX[t.slice(3)].v;
+  if (!h.lm) { var a = PL_ORDER.indexOf(h.id), b = PL_ORDER.indexOf(t); if (Math.abs(b - a) === 1) return ATL_LEGS[Math.min(a, b)].v; }
+  var km = atKm(h.ll, to); return t === "aqaba" && km > 170 ? "plane" : km > 60 ? "bus" : "taxi";
+}
+function atSheet(t) {
+  var E = ATL.el, sh = E.sheet;
+  E.pl.querySelectorAll(".atl-stop.sel,.atl-lx.sel").forEach(function (x) { x.classList.remove("sel"); });
+  $$(".atl-chip.on", E.root).forEach(function (x) { x.classList.remove("on"); });
+  if (!t) { sh.hidden = true; return; }
+  var lm = String(t).indexOf("lm:") === 0, id = lm ? t.slice(3) : t, h = atHere(), here = lm ? h.lm === id : !h.lm && h.id === id;
+  var se = E.pl.querySelector(lm ? '[data-lx="' + id + '"]' : '[data-ap="' + id + '"]'); if (se) se.classList.add("sel");
+  var ch = E.root.querySelector('[data-fo="' + t + '"]'); if (ch) { ch.classList.add("on"); try { ch.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); } catch (e) { } }
+  var V = ATL_V[atRide(t)], by = here ? "" : '<button class="btn sm pink" data-at="go" data-id="' + t + '">' + ic("rocket") + 'Travel by ' + esc(V.n.toLowerCase()) + '</button>';
+  var html;
+  if (lm) {
+    var L = LMX[id], got = S.lmx && S.lmx[id];
+    html = '<div class="atl-sth lxth" style="--sky:' + L.sky + ';--gr:' + L.gr + '">' + atImg(atLmx(id), 2) + '</div><div class="atl-stx"><small>Landmark' + (got ? ", explorer stamp collected" : "") + (here ? ", you are here" : "") + '</small><h3>' + esc(L.n) + ' <span class="ar">' + L.ar + '</span></h3><p>' + esc(L.f[0]) + '</p><div class="row">' + (here ? '<button class="btn sm pink" data-at="in">' + ic("right") + 'Explore it</button>' : by) + '</div></div>';
+  } else {
+    var P = PL[id], i = PL_ORDER.indexOf(id), st = atState(id);
+    var acts = here ? '<button class="btn sm pink" data-at="in">' + ic("right") + 'Step inside</button>' + (plOpen(id) ? '<a class="btn sm" href="#run">' + ic("rocket") + 'Word Run</a>' : "")
+      : by + (st === "lock" ? '<span class="pill">' + ic("lock") + 'Lessons in chapter ' + (i + 1) + '</span>' : "");
+    html = '<div class="atl-sth">' + sceneHTML(id, 84, { noRun: true, noTag: true }) + '</div><div class="atl-stx"><small>Stop ' + (i + 1) + (st === "got" ? ", stamped" : here ? ", you are here" : st === "lock" ? ", open to visit" : "") + '</small><h3>' + esc(P.n) + ' <span class="ar">' + P.ar + '</span></h3><p>' + esc(P.say.split(". ")[0]) + '.</p><div class="row">' + acts + '</div></div>';
+  }
+  sh.innerHTML = '<button class="atl-x" data-at="x" aria-label="Close">' + ic("x") + '</button>' + html;
   sh.hidden = false; sh.classList.remove("in"); void sh.offsetWidth; sh.classList.add("in");
   try { wWatch(sh); } catch (e) { }
 }
+function atFocus(t) { if (ATL.trav) return; FX.play("pop"); atSheet(t); var zr = ATL.cam.s / ATL.fitS; atLook(t, Math.min(4, Math.max(zr, 2.8)), 550, null, ATL.el.vh * 0.22); }
 
 /* ---------- travel ---------- */
 function atVehHTML(v) {
@@ -336,7 +444,8 @@ function atVehHTML(v) {
   else if (v === "jeep") spr = '<img src="' + vehURL({ kind: "pickup", c: "#c8322f", riders: 1 }) + '" width="66" height="36" alt="">';
   else if (v === "plane") spr = atImg(atDec("plane"), 2);
   else if (v === "train") spr = atImg(atDec("train"), 1.6);
-  else if (v === "camel") spr = atSheetSpr(petSheet("camel"), PETW, PETH, 4, 1, 2.2);
+  else if (v === "bike") spr = atImg(atDec("bike"), 2);
+  else if (v === "camel" || v === "horse") spr = atSheetSpr(petSheet(v), PETW, PETH, 4, 1, 2.2);
   else spr = atSheetSpr(avsSheet(A), FW, FH, 4, 1, 1.3);
   return '<span class="atl-vs">' + spr + '</span>' + (v === "walk" ? "" : '<span class="atl-vh">' + avatarSVG(A, "idle", "headcrop") + '</span>') + '<span class="atl-say"></span>';
 }
@@ -346,69 +455,84 @@ function atPuff(x, y, z, cls) {
   d.innerHTML = '<div class="atl-bi"><i></i></div>'; E.pl.appendChild(d);
   setTimeout(function () { d.remove(); E.puffs--; }, 900);
 }
-function atBurst(id) {
-  var E = ATL.el, p = atP(JPOS[id]), d = document.createElement("div"); d.className = "atl-b atl-burst"; d.style.left = p[0] + "px"; d.style.top = p[1] + "px";
+function atBurst(t) {
+  var E = ATL.el, p = atP(atLL(t)), d = document.createElement("div"); d.className = "atl-b atl-burst"; d.style.left = p[0] + "px"; d.style.top = p[1] + "px";
   var h = ""; for (var i = 0; i < 16; i++) { var a = i / 16 * Math.PI * 2; h += '<i style="--x:' + (Math.cos(a) * (40 + (i % 3) * 14)).toFixed(0) + 'px;--y:' + (Math.sin(a) * (30 + (i % 2) * 16) - 40).toFixed(0) + 'px;background:' + ["#ff3d8b", "#ffd23f", "#2fbf71", "#7b5cff"][i % 4] + '"></i>'; }
   d.innerHTML = '<div class="atl-bi">' + h + '</div>'; E.pl.appendChild(d); setTimeout(function () { d.remove(); }, 1300);
-  var pin = E.pl.querySelector('[data-ap="' + id + '"]'); if (pin) { pin.classList.remove("hit"); void pin.offsetWidth; pin.classList.add("hit"); }
+  var pin = E.pl.querySelector(String(t).indexOf("lm:") === 0 ? '[data-lx="' + t.slice(3) + '"]' : '[data-ap="' + t + '"]'); if (pin) { pin.classList.remove("hit"); void pin.offsetWidth; pin.classList.add("hit"); }
 }
-function atTravel(a, b, opt, done) {
-  var E = ATL.el; if (!E || a === b) { if (done) done(); return; }
+/* One trip is a list of legs: {L: path, v: vehicle, rev, k: index of a main-route leg or null, from, to, say}.
+   The vehicle drives each path, the route draws itself behind it, the camera follows, and the HUD names the ride. */
+function atTrip(steps, opt, done) {
+  var E = ATL.el; if (!E || !steps.length) { if (done) done(); return; }
   opt = opt || {};
-  var dir = b > a ? 1 : -1, legs = []; for (var i = a; i !== b; i += dir) legs.push(dir > 0 ? i : i - 1);
-  var T = ATL.trav = { skip: false, alive: true }, veh = document.createElement("div"), sh = document.createElement("div");
+  var T = ATL.trav = { skip: false, alive: true }, veh = document.createElement("div"), sh = document.createElement("div"), svg = E.pl.querySelector(".atl-rt");
   veh.className = "atl-veh"; sh.className = "atl-vsh"; E.pl.appendChild(sh); E.pl.appendChild(veh);
   E.vp.classList.add("trav"); atSheet(null);
-  var fast = opt.fast || legs.length > 2, li = 0;
-  var hud = E.hud; hud.hidden = false;
+  var fast = opt.fast || steps.length > 2, li = 0, end = opt.end, hud = E.hud, tmp = [];
+  hud.hidden = false;
   var finish = function () {
     if (!T.alive) return; T.alive = false; ATL.trav = null; cancelAnimationFrame(ATL.raf);
     veh.remove(); sh.remove(); hud.hidden = true; E.vp.classList.remove("trav");
-    E.pl.querySelectorAll(".atl-leg").forEach(function (p) { var k = +p.getAttribute("data-leg"); if (k < Math.max(a, b)) { p.style.strokeDashoffset = 0; p.classList.add("done"); } });
-    var id = PL_ORDER[b]; atBurst(id); FX.play(opt.chapter ? "level" : "ok"); try { speak("وْصِلْنا!"); } catch (e) { }
-    var say = veh.querySelector(".atl-say");
-    atLook(id, 3.4, 600, function () { if (done) setTimeout(done, opt.chapter ? 700 : 350); });
+    steps.forEach(function (s) { if (s.el) { s.el.style.strokeDashoffset = 0; s.el.classList.add("done"); } });
+    tmp.forEach(function (p) { p.classList.add("fade"); setTimeout(function () { p.remove(); }, 2600); });
+    atBurst(end); FX.play(opt.chapter ? "level" : "ok"); try { speak("وْصِلْنا!"); } catch (e) { }
+    atLook(end, 3.4, 600, function () { if (done) setTimeout(done, opt.chapter ? 700 : 300); });
   };
-  hud.innerHTML = '<div class="atl-hv"></div><div class="atl-ht"><b></b><small></small></div><div class="atl-hp">' + legs.map(function () { return "<i></i>"; }).join("") + '</div><button class="btn sm ghost" data-at="skip">Skip</button>';
+  hud.innerHTML = '<div class="atl-hv"></div><div class="atl-ht"><b></b><small></small></div><div class="atl-hp">' + steps.map(function () { return "<i></i>"; }).join("") + '</div><button class="btn sm ghost" data-at="skip">Skip</button>';
   hud.querySelector("[data-at=skip]").onclick = function () { T.skip = true; };
   var runLeg = function () {
     if (!T.alive) return;
-    if (T.skip || li >= legs.length) { var lastL = atLegPts(legs[legs.length - 1]); finish(); return; }
-    var k = legs[li], L = atLegPts(k), V = ATL_V[ATL_LEGS[k].v], rev = dir < 0, from = PL_ORDER[rev ? k + 1 : k], to = PL_ORDER[rev ? k : k + 1];
-    veh.className = "atl-veh v-" + ATL_LEGS[k].v; veh.innerHTML = '<div class="atl-b"><div class="atl-bi">' + atVehHTML(ATL_LEGS[k].v) + '</div></div>';
-    var say = veh.querySelector(".atl-say"); say.innerHTML = '<span class="ar">' + V.say[0] + '</span><small>' + esc(V.say[1]) + '</small>'; say.classList.add("on");
+    if (T.skip || li >= steps.length) { finish(); return; }
+    var S1 = steps[li], L = S1.L, vk = S1.v, V = ATL_V[vk], rev = !!S1.rev;
+    if (S1.k != null) S1.el = E.pl.querySelector('.atl-leg[data-leg="' + S1.k + '"]');
+    else { var pe = document.createElementNS("http://www.w3.org/2000/svg", "path"); pe.setAttribute("class", "atl-leg tmp"); pe.setAttribute("d", atD(L.pts)); pe.style.strokeDasharray = L.len.toFixed(1); pe.style.strokeDashoffset = L.len.toFixed(1); svg.appendChild(pe); tmp.push(pe); S1.el = pe; }
+    veh.className = "atl-veh v-" + vk; veh.innerHTML = '<div class="atl-b"><div class="atl-bi">' + atVehHTML(vk) + '</div></div>';
+    var say = veh.querySelector(".atl-say"), line = S1.say || V.say; say.innerHTML = '<span class="ar">' + line[0] + '</span><small>' + esc(line[1]) + '</small>'; say.classList.add("on");
     setTimeout(function () { say.classList.remove("on"); }, fast ? 1200 : 2200);
-    hud.querySelector(".atl-hv").innerHTML = atVehHTML(ATL_LEGS[k].v).split('<span class="atl-vh">')[0];
+    hud.querySelector(".atl-hv").innerHTML = atVehHTML(vk).split('<span class="atl-vh">')[0];
     hud.querySelector(".atl-ht b").innerHTML = esc(V.n) + ' <span class="ar">' + V.ar + '</span>';
-    hud.querySelector(".atl-ht small").textContent = PL[from].n + " to " + PL[to].n;
+    hud.querySelector(".atl-ht small").textContent = S1.from + " to " + S1.to;
     hud.querySelectorAll(".atl-hp i").forEach(function (d, j) { d.className = j < li ? "d" : j === li ? "on" : ""; });
     try { speak(V.ar); } catch (e) { }
     FX.play(V.fly ? "swipe" : "nav");
-    var path = E.pl.querySelector('.atl-leg[data-leg="' + k + '"]');
-    var dur = Math.max(fast ? 1500 : 2400, Math.min(fast ? 2600 : 4600, L.len / V.sp * 1000 * (fast ? 0.6 : 1))), t0 = performance.now(), lastPuff = 0, c = ATL.cam;
+    var path = S1.el, dur = Math.max(fast ? 1500 : 2400, Math.min(fast ? 2600 : 4600, L.len / V.sp * 1000 * (fast ? 0.6 : 1))), t0 = performance.now(), lastPuff = 0, c = ATL.cam;
     var zt = ATL.fitS * V.z * (E.vw < 500 ? 1 : 1.15);
     var frame = function (now) {
       if (!T.alive) return;
       if (T.skip) { runLeg(); return; }
       var k1 = Math.min(1, (now - t0) / dur), e = k1 < 0.5 ? 2 * k1 * k1 : 1 - Math.pow(-2 * k1 + 2, 2) / 2, p = atAt(L, e * L.len, rev);
-      var alt = V.fly ? Math.sin(Math.PI * e) * 110 : 0, bob = V.fly ? Math.sin(now / 160) * 3 : -Math.abs(Math.sin(now / (ATL_LEGS[k].v === "camel" ? 180 : 70))) * (ATL_LEGS[k].v === "train" ? 0.6 : 2.2);
+      var alt = V.fly ? Math.sin(Math.PI * e) * 110 : 0, bob = V.fly ? Math.sin(now / 160) * 3 : -Math.abs(Math.sin(now / (vk === "camel" || vk === "horse" ? 180 : 70))) * (vk === "train" ? 0.6 : 2.2);
       veh.style.transform = "translate3d(" + p[0].toFixed(1) + "px," + p[1].toFixed(1) + "px," + alt.toFixed(1) + "px)";
       veh.style.setProperty("--bob", bob.toFixed(2) + "px"); veh.classList.toggle("flip", p[2] < -0.05);
       sh.style.transform = "translate3d(" + p[0].toFixed(1) + "px," + p[1].toFixed(1) + "px,0) scale(" + (1 - alt / 260).toFixed(3) + ")"; sh.style.opacity = (0.55 - alt / 400).toFixed(2);
-      if (path) path.style.strokeDashoffset = rev ? 0 : (L.len * (1 - e)).toFixed(1);
-      if (now - lastPuff > (V.fly ? 70 : 110)) { lastPuff = now; var v = ATL_LEGS[k].v; atPuff(p[0] - (p[2] < 0 ? -1 : 1) * 14, p[1], alt + (v === "train" ? 30 : 4), v === "train" ? "steam" : V.fly ? "trail" : v === "walk" ? "glow" : v === "camel" ? "step" : "dust"); }
+      if (path) path.style.strokeDashoffset = rev && S1.k != null ? 0 : (L.len * (1 - e)).toFixed(1);
+      if (now - lastPuff > (V.fly ? 70 : 110)) { lastPuff = now; atPuff(p[0] - (p[2] < 0 ? -1 : 1) * 14, p[1], alt + (vk === "train" ? 30 : 4), vk === "train" ? "steam" : V.fly ? "trail" : vk === "walk" ? "glow" : vk === "camel" || vk === "horse" ? "step" : "dust"); }
       var f = 0.09; c.cx += (p[0] - c.cx) * f; c.cy += (p[1] - 18 - c.cy) * f; c.s += (zt - c.s) * 0.05; c.t += (54 - c.t) * 0.05; atApply();
       if (k1 < 1) ATL.raf = requestAnimationFrame(frame);
-      else { if (path) { path.style.strokeDashoffset = 0; path.classList.add("done"); } li++; if (li < legs.length) { atBurst(to); setTimeout(runLeg, fast ? 250 : 450); } else finish(); }
+      else { if (path) { path.style.strokeDashoffset = 0; path.classList.add("done"); } li++; if (li < steps.length) { atBurst(steps[li - 1].stop || end); setTimeout(runLeg, fast ? 250 : 450); } else finish(); }
     };
     ATL.raf = requestAnimationFrame(frame);
   };
-  if (atReduced()) { T.skip = true; }
-  var s0 = PL_ORDER[a]; atLook(s0, ATL_V[ATL_LEGS[legs[0]].v].z, 600, runLeg);
+  if (atReduced()) T.skip = true;
+  var a0 = atAt(steps[0].L, 0, steps[0].rev);
+  atTween({ cx: a0[0], cy: a0[1] - 10, s: ATL.fitS * ATL_V[steps[0].v].z }, 600, runLeg);
 }
-function atGoTo(id) {
-  var a = PL_ORDER.indexOf(plCur()), b = PL_ORDER.indexOf(id);
-  atTravel(a, b, {}, function () { S.place = id === plLatest() ? "auto" : id; save(); applyPlace(); ATL.keep = Object.assign({}, ATL.last); route(); });
+/* along the main route, stop by stop (the chapter trips and "replay my trip") */
+function atTravel(a, b, opt, done) {
+  if (a === b) { if (done) done(); return; }
+  var dir = b > a ? 1 : -1, steps = [];
+  for (var i = a; i !== b; i += dir) { var k = dir > 0 ? i : i - 1, L = atLegPts(k); steps.push({ L: L, v: L.v, k: k, rev: dir < 0, from: PL[PL_ORDER[i]].n, to: PL[PL_ORDER[i + dir]].n, stop: PL_ORDER[i + dir] }); }
+  atTrip(steps, Object.assign({ end: PL_ORDER[b] }, opt), done);
+}
+/* from wherever you are to any stop or landmark */
+function atGoTo(t) {
+  if (ATL.trav || !ATL.el) return;
+  var h = atHere(), lm = String(t).indexOf("lm:") === 0, to = atLL(t), name = lm ? LMX[t.slice(3)].n : PL[t].n;
+  var arrive = function () { if (window.jArrive) jArrive(t); };
+  if (!lm && !h.lm) { var a = PL_ORDER.indexOf(h.id), b = PL_ORDER.indexOf(t); if (a === b) { arrive(); return; } if (Math.abs(b - a) <= 2) { atTravel(a, b, {}, arrive); return; } }
+  var v = atRide(t), say = lm ? ["يَلّا عَ" + LMX[t.slice(3)].ar + "!", "Off to " + name + "!"] : null;
+  atTrip([{ L: atArc(h.ll, to), v: v, from: h.n, to: name, say: say }], { end: t }, arrive);
 }
 
 /* ---------- setup on the journey page ---------- */
@@ -418,7 +542,7 @@ function atInit() {
   var E = ATL.el = { root: root, vp: vp, pl: vp.querySelector(".atl-pl"), hud: vp.querySelector(".atl-hud"), sheet: vp.querySelector(".atl-sheet"), peek: vp.querySelector(".atl-peekb"), hint: vp.querySelector(".atl-hint"), z: 0, puffs: 0 };
   E.pl.querySelector(".atl-cvh").appendChild(atBoard());
   atFit();
-  var cur = plCur(), li = PL_ORDER.indexOf(plLatest()), p = atP(JPOS[cur]);
+  var li = PL_ORDER.indexOf(plLatest()), p = atP(atHere().ll);
   if (S.atl == null || S.atl > li) { S.atl = S.atl == null ? 0 : li; save(); }
   var pending = S.atl < li;
   if (ATL.keep) { ATL.cam = ATL.keep; ATL.keep = null; atClamp(); atApply(); }
@@ -427,63 +551,64 @@ function atInit() {
     ATL.cam = whole; atApply();
     if (!atReduced()) { vp.classList.add("pre"); requestAnimationFrame(function () { vp.classList.remove("pre"); vp.classList.add("drop"); }); }
     var after = function () {
-      if (pending) { var from = S.atl; atTravel(from, li, { chapter: li - from === 1, fast: li - from > 1 }, function () { S.atl = li; save(); }); }
+      if (!pending) return;
+      var from = S.atl, go = function () { if (!ATL.el || ATL.trav) return; atTravel(from, li, { chapter: li - from === 1, fast: li - from > 1 }, function () { S.atl = li; S.place = "auto"; S.at = ""; save(); if (window.jArrive) jArrive(PL_ORDER[li], 1); }); };
+      /* the chapter trip waits until the map is on screen */
+      var r = vp.getBoundingClientRect(); if (r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.3) go();
+      else if (window.IntersectionObserver) { var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); go(); } }, { threshold: 0.6 }); io.observe(vp); E.io = io; }
     };
     atTween({ t: 50 }, ATL.seen ? 350 : 900, function () { setTimeout(function () { atTween({ cx: p[0], cy: p[1] - 10, s: ATL.fitS * (pending ? 2.2 : 3) }, ATL.seen ? 650 : 1200, after); }, ATL.seen ? 0 : 250); });
     ATL.seen = 1;
   }
-  atGestures();
+  atGestures(); atAdapt();
   root.addEventListener("click", function (e) {
     var b = e.target.closest("[data-az]");
     if (b) { var k = b.getAttribute("data-az"); FX.play("tap");
       if (k === "in") atZoomAnim(1.7); else if (k === "out") atZoomAnim(1 / 1.7);
       else if (k === "fit") atTween({ cx: ATL.PW * 0.5, cy: ATL.PH * 0.56, s: ATL.fitS }, 600);
       else if (k === "tilt") { var on = ATL.cam.t < 20; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); atTween({ t: on ? 50 : 0 }, 600); }
-      else if (k === "replay" && !ATL.trav) { E.vp.scrollIntoView({ behavior: "smooth", block: "center" }); var li2 = PL_ORDER.indexOf(plCur()); if (li2 > 0) atTravel(0, li2, { fast: true }); else atTravel(0, 1, {}, function () { atLook(plCur(), 3, 700); }); }
+      else if (k === "replay" && !ATL.trav) { var li2 = PL_ORDER.indexOf(plLatest()); if (li2 > 0) atTravel(0, li2, { fast: true }); else atTravel(0, 1, {}, function () { atLook(atHere().ll, 3, 700); }); }
       return; }
     var a = e.target.closest("[data-at]");
     if (a) { var act = a.getAttribute("data-at"), id = a.getAttribute("data-id");
       if (act === "x") { FX.play("close"); atSheet(null); }
-      else if (act === "go") { atSheet(null); atGoTo(id); }
-      else if (act === "in") { if (id === plCur()) { var sc = $("#jScene"); if (sc) sc.scrollIntoView({ behavior: "smooth", block: "center" }); } else atGoTo(id); }
-      else if (act === "peek") { JPEEK = id; route(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+      else if (act === "go") { atGoTo(id); }
+      else if (act === "in") { var pn = $("#jPanel"); if (pn) pn.scrollIntoView({ behavior: "smooth", block: "start" }); }
       return; }
+    var fo = e.target.closest("[data-fo]");
+    if (fo) { atFocus(fo.getAttribute("data-fo")); return; }
     var st = e.target.closest("[data-ap]");
-    if (st && !ATL.trav) { var sid = st.getAttribute("data-ap"); FX.play("pop"); atSheet(sid); var zr = ATL.cam.s / ATL.fitS; atLook(sid, Math.min(4, Math.max(zr, 2.8)), 550, null, E.vh * 0.22); }
+    if (st) { atFocus(st.getAttribute("data-ap")); return; }
+    var lx = e.target.closest("[data-lx]");
+    if (lx) { atFocus("lm:" + lx.getAttribute("data-lx")); return; }
   });
   E.onResize = function () { atFit(); atClamp(); atApply(); }; window.addEventListener("resize", E.onResize);
   setTimeout(function () { E.hint && E.hint.classList.add("gone"); }, 6000);
 }
 function atKill() {
+  if (ATL.el && ATL.el.cullT) clearTimeout(ATL.el.cullT);
   if (ATL.trav) { ATL.trav.alive = false; ATL.trav = null; }
   cancelAnimationFrame(ATL.raf); cancelAnimationFrame(ATL.tw);
   if (ATL.unbind) ATL.unbind(); ATL.unbind = null;
   if (ATL.el && ATL.el.onResize) window.removeEventListener("resize", ATL.el.onResize);
+  if (ATL.el && ATL.el.io) ATL.el.io.disconnect();
   ATL.el = null;
 }
+/* after a trip the map updates in place: pins, the ring, the place strip and the line under the title */
+function atRefresh() {
+  var E = ATL.el; if (!E) return;
+  PL_ORDER.forEach(function (id, i) { var o = E.pl.querySelector('[data-ap="' + id + '"]'); if (o) { var d = document.createElement("div"); d.innerHTML = atStopHTML(id, i); o.replaceWith(d.firstChild); } });
+  LMX_ORDER.forEach(function (id, i) { var o = E.pl.querySelector('[data-lx="' + id + '"]'); if (o) { var d = document.createElement("div"); d.innerHTML = atLxHTML(id, i); o.replaceWith(d.firstChild); } });
+  var p = atP(atHere().ll), ring = E.pl.querySelector(".atl-ring"); if (ring) { ring.style.left = p[0] + "px"; ring.style.top = p[1] + "px"; }
+  var strip = E.root.querySelector(".atl-strip"), sx = strip ? strip.scrollLeft : 0; if (strip) { var d2 = document.createElement("div"); d2.innerHTML = atStripHTML(); strip.replaceWith(d2.firstChild); E.root.querySelector(".atl-strip").scrollLeft = sx; }
+  var sub = $("#atlSub"); if (sub) sub.innerHTML = atSub();
+  E.peekId = null; atApply();
+}
 
-/* the map replaces the old flat route and moves to the top of the journey page */
-jMap = function () { return ""; };
+/* draw the board, the landmarks and the people in idle time after start-up, so opening the map is instant */
 (function () {
-  var _v = VIEWS.journey, _a = VIEWS.journey.after;
-  VIEWS.journey = function () {
-    var h = _v.apply(this, arguments);
-    h = h.replace(/<div class="card jmapc">[\s\S]*?<\/p><\/div>/, "");
-    var at = atHTML(), i = h.indexOf("</p>");
-    return i > 0 ? h.slice(0, i + 4) + at + h.slice(i + 4) : at + h;
-  };
-  VIEWS.journey.after = function () {
-    var r = _a.apply(this, arguments), cl = cleanup;
-    var cap = function (e) { var g = e.target.closest("[data-goto]"); if (g && ATL.el && !ATL.trav) { e.stopImmediatePropagation(); e.preventDefault(); ATL.el.vp.scrollIntoView({ behavior: "smooth", block: "center" }); var id = g.getAttribute("data-goto"); setTimeout(function () { atGoTo(id); }, 350); } };
-    MAIN.addEventListener("click", cap, true);
-    try { atInit(); } catch (e) { console.error(e); }
-    cleanup = function () { MAIN.removeEventListener("click", cap, true); atKill(); if (cl) cl.apply(this, arguments); };
-    return r;
-  };
-})();
-
-/* draw the board and its landmarks in idle time after start-up, so opening the map is instant */
-(function () {
-  var warm = function () { try { atBoard(); PL_ORDER.forEach(atLm); Object.keys(ATL_DEC).forEach(atDec); } catch (e) { } };
-  setTimeout(function () { if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 4000 }); else warm(); }, 2500);
+  var warm = function () { try { atBoard(); PL_ORDER.forEach(atLm); LMX_ORDER.forEach(atLmx); Object.keys(ATL_DEC).forEach(atDec); for (var k = 0; k < 6; k++) atCar(k); } catch (e) { } };
+  var warm2 = function () { try { var A0 = Object.assign({}, AV0, { pet: "none", acc: "none", hair: "short" }); ATL_FOLK.forEach(function (f) { avsSheet(Object.assign({}, A0, f[2])); }); ATL_FAUNA.forEach(function (f) { petSheet(f[2]); }); } catch (e) { } };
+  var idle = function (fn, t) { setTimeout(function () { if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 4000 }); else fn(); }, t); };
+  idle(warm, 2500); idle(warm2, 4200);
 })();

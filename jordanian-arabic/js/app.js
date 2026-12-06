@@ -147,7 +147,7 @@ function ttsText(t) {
   return t;
 }
 /* 0.7x on a synthetic voice stretches every sound: that is where the "stuck" robotic feel comes from. 0.82 is the slowest that still flows. */
-function ttsRate(r) { r = r || S.rate || 1; return Math.max(0.82, Math.min(1.5, r)); }
+function ttsRate(r) { r = r || S.rate || 1; return Math.max(0.8, Math.min(1.4, r * 0.95)); }
 function speak(text, el, rate) {
   var r = ttsRate(rate), t = ttsText(text), m = vMode();
   $$(".say.speaking").forEach(function (x) { x.classList.remove("speaking"); });
@@ -155,7 +155,7 @@ function speak(text, el, rate) {
   var done = function () { if (el) el.classList.remove("speaking"); };
   if (!t) { done(); return Promise.resolve(); }
   if (window.VP && VP.has(t)) {
-    return VP.play(t, Math.max(0.75, rate || S.rate || 1)).then(done).catch(function () { return webSpeak(t, r, bestDevice()).then(done); });
+    return VP.play(t, rate || S.rate || 1).then(done).catch(function () { return webSpeak(t, r, bestDevice()).then(done); });
   }
   if (m.k === "claude") {
     var o = { language: TTS_LANG, rate: r }; if (m.v) o.voice = m.v;
@@ -173,7 +173,7 @@ function speakLines(lines, onLine, rate) {
   seqStop = false;
   var r = ttsRate(rate), m = vMode();
   var L = lines.map(ttsText).filter(Boolean); if (!L.length) return Promise.resolve();
-  if (window.VP && L.every(VP.has)) return (async function () { for (var i = 0; i < L.length && !seqStop; i++) { if (onLine) onLine(i); await VP.play(L[i], rate || S.rate || 1).catch(function () { }); } })();
+  if (window.VP && L.every(VP.has)) return (async function () { for (var i = 0; i < L.length && !seqStop; i++) { if (onLine) onLine(i); await VP.play(L[i], rate || S.rate || 1).catch(function () { }); if (S.vgap && i < L.length - 1 && !seqStop) await new Promise(function (r) { setTimeout(r, 1000 * VP.dur(L[i], rate) * S.vgap); }); } })();
   if (m.k === "claude" && CAP.tts) {
     var off = CAP.tts.onLine ? CAP.tts.onLine(function (e) { if (onLine) onLine(e.line); }) : null;
     var o = { language: TTS_LANG, rate: r }; if (m.v) o.voice = m.v;
@@ -502,7 +502,14 @@ function bar() {
 /* ---------- router ---------- */
 var VIEWS = {};
 var cleanup = null;
+/* Scroll memory: a page drawn again in place (same address) keeps its scroll, going back returns to where you were,
+   and only a new page starts at the top. */
+var RNAV = { h: null, stk: [], y: {} };
 function route() {
+  var h0 = (location.hash || "#home").slice(1) || "home", same = h0 === RNAV.h, keepY = window.scrollY, back = false;
+  if (RNAV.h != null) RNAV.y[RNAV.h] = window.scrollY;
+  if (!same) { var k = RNAV.stk.lastIndexOf(h0); if (k >= 0 && k === RNAV.stk.length - 2) { back = true; RNAV.stk.length = k + 1; } else { RNAV.stk.push(h0); if (RNAV.stk.length > 40) RNAV.stk.shift(); } }
+  RNAV.h = h0;
   if (cleanup) { try { cleanup(); } catch (e) { } cleanup = null; }
   stopSpeak(); if (MIC.on) micStop();
   var h = (location.hash || "#home").slice(1) || "home";
@@ -514,7 +521,9 @@ function route() {
   if (typeof html === "string") { MAIN.innerHTML = '<div class="page">' + html + '</div>'; }
   fillTL(MAIN); bar();
   if (fn.after) fn.after(arg);
-  window.scrollTo(0, 0);
+  var ty = same ? keepY : back ? (RNAV.y[h0] || 0) : 0;
+  if (ty) { var html2 = document.documentElement, sb = html2.style.scrollBehavior; html2.style.scrollBehavior = "auto"; window.scrollTo(0, ty); html2.style.scrollBehavior = sb; requestAnimationFrame(function () { if (Math.abs(window.scrollY - ty) > 4 && RNAV.h === h0) window.scrollTo(0, ty); }); }
+  else window.scrollTo(0, 0);
   if (!S.onb) onboarding();
 }
 function go(h) { if (location.hash === "#" + h) route(); else location.hash = h; }

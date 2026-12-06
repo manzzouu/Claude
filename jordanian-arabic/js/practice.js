@@ -302,7 +302,7 @@ VIEWS["gym-where"] = function () {
 };
 VIEWS["gym-where"].after = function () {
   MAIN.onclick = function (e) {
-    var b = e.target.closest("[data-where]"); if (b) { GY.where = b.getAttribute("data-where") || null; route(); window.scrollTo(0, 0); return; }
+    var b = e.target.closest("[data-where]"); if (b) { GY.where = b.getAttribute("data-where") || null; route(); return; }
     if (e.target.closest("#whRole")) { var w = WHERE.filter(function (x) { return x[0] === GY.where; })[0]; pendingRole = w ? w[5] : "free"; go("ai"); return; }
     if (e.target.closest("#whDrill")) {
       var w2 = WHERE.filter(function (x) { return x[0] === GY.where; })[0];

@@ -259,8 +259,8 @@ var LM = { mode: "meaning" };
 VIEWS.listen = function () {
   return '<h1>Listening lab <span class="ar" style="font-size:1.2rem">مُخْتَبَر الاِسْتِماع</span></h1><p>Ten items per round. Items you have learned come first, then new ones from your level. Slow the speed down if you need to.</p>' +
     '<div class="card"><div class="chips" id="lmode">' + [["meaning", "Hear it, pick the meaning"], ["arabic", "Hear it, pick the Arabic"], ["type", "Dictation: type what you hear"]].map(function (m) { return '<button class="chipb' + (LM.mode === m[0] ? " on" : "") + '" data-m="' + m[0] + '">' + m[1] + '</button>'; }).join("") + '</div>' +
-    '<div class="row" style="margin-top:12px"><label for="lrate">Speed</label><input type="range" id="lrate" min="0.85" max="1.25" step="0.05" value="' + S.rate + '" style="width:200px"><span id="lrv">' + S.rate + '×</span></div>' +
-    '<div class="row" style="margin-top:12px"><button class="btn pink" id="lgo">' + ic("play") + 'Start a round</button></div></div><div class="card t-tq"><b>Real-accent practice:</b> this lab uses synthetic audio. For real Jordanian voices, use the podcasts and shows in the <a href="#media">Media library</a> with the three-pass method (gist, detail, shadow).</div>';
+    '<div style="margin-top:12px">' + speedRow("lrate", "lrv") + '</div>' +
+    '<div class="row" style="margin-top:12px"><button class="btn pink" id="lgo">' + ic("play") + 'Start a round</button></div></div><div class="card t-tq"><b>Real-accent practice:</b> the lab plays recordings in an Amman accent. For more voices and real conversations, use the podcasts and shows in the <a href="#media">Media library</a> with the three-pass method (gist, detail, shadow).</div>';
 };
 function lpool() {
   var learned = Object.keys(S.srs).map(function (k) { return ITEM[k]; }).filter(Boolean);
@@ -270,7 +270,7 @@ function lpool() {
 }
 VIEWS.listen.after = function () {
   $("#lmode").onclick = function (e) { var b = e.target.closest("[data-m]"); if (!b) return; LM.mode = b.getAttribute("data-m"); $$("#lmode .chipb").forEach(function (x) { x.classList.toggle("on", x === b); }); };
-  $("#lrate").oninput = function (e) { S.rate = +e.target.value; $("#lrv").textContent = S.rate + "×"; save(); };
+  
   $("#lgo").onclick = function () {
     var pool = lpool();
     if (LM.mode === "type") return dictation(pool);
@@ -593,7 +593,7 @@ VIEWS.prefs = function () {
   var chip = function (k, v, label) { return '<button class="chipb' + (S[k] === v ? " on" : "") + '" data-k="' + k + '" data-v="' + v + '">' + label + '</button>'; };
   return '<h1>Preferences</h1><div class="card"><label for="pn">Your name (Nashmi uses it)</label><input type="text" id="pn" maxlength="30" value="' + esc(S.name) + '">' +
     '<p><b>Address me as</b></p><div class="chips">' + chip("g", "m", "إِنْتَ: male") + chip("g", "f", "إِنْتِ: female") + '</div>' +
-    '<p><b>Pronounce ق as</b></p><div class="chips">' + chip("qaf", "g", "g (Jordanian)") + chip("qaf", "a", "ʔ (Amman city)") + '</div>' +
+    
     '<p><b>My current level</b> (Live talk difficulty and listening pool)</p><div class="chips">' + [1, 2, 3, 4, 5].map(function (n) { return chip("lvl", n, "Level " + n); }).join("") + '</div>' +
     '<p><b>Show under Arabic</b></p><div class="chips">' + chip("tl", S.tl ? S.tl : -1, "Transliteration").replace('data-v="-1"', 'data-v="1"') + chip("fus", S.fus ? S.fus : -1, "Fuṣḥā").replace('data-v="-1"', 'data-v="1"') + chip("en", S.en ? S.en : -1, "English").replace('data-v="-1"', 'data-v="1"') + '</div>' +
     '<p><b>Strict mode</b> (quizzes and exams need today\'s Daily 10)</p><div class="chips">' + chip("strict", 1, "On") + chip("strict", 0, "Off") + '</div>' +
@@ -601,7 +601,7 @@ VIEWS.prefs = function () {
     '<p><b>Sound effects</b></p><div class="chips">' + chip("snd", 1, "On") + chip("snd", 0, "Off") + '</div>' +
     '<p><b>Background music</b> (Arabic maqam loops, made live in your browser; pick the style from the note button at the top)</p><div class="chips">' + chip("mus", 1, "On") + chip("mus", 0, "Off") + '</div>' +
     '<p><b>Vibration</b> (phones that allow it)</p><div class="chips">' + chip("hap", 1, "On") + chip("hap", 0, "Off") + '</div>' +
-    '<p><label for="prate">Audio speed</label> <input type="range" id="prate" min="0.85" max="1.25" step="0.05" value="' + S.rate + '" style="width:200px"> <span id="prv">' + S.rate + '×</span></p></div>' +
+    '</div>' +
     '<div class="card"><h2 style="margin-top:0">Your progress</h2><p>' + (CAP.uid ? "Your progress is saved to your account and syncs between devices." : "Your progress is saved in this browser.") + ' You can also copy a backup code and paste it on another device.</p>' +
     '<div class="row"><button class="btn" id="pexp">' + ic("copy") + 'Show backup code</button><button class="btn ghost" id="pimp">Import a code</button><button class="btn red" id="preset">Reset everything</button></div><div id="pbox"></div></div>';
 };
@@ -621,7 +621,7 @@ VIEWS.prefs.after = function () {
     if (e.target.closest("#preset2")) { S = fresh(); save(); applyPrefs(); route(); }
   };
   $("#pn").oninput = function (e) { S.name = e.target.value.slice(0, 30); save(); };
-  $("#prate").oninput = function (e) { S.rate = +e.target.value; $("#prv").textContent = S.rate + "×"; save(); };
+  
   cleanup = function () { MAIN.onclick = null; };
 };
 

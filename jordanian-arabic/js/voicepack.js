@@ -32,17 +32,25 @@ function vpPack(v, n) {
   return VP.packs[k];
 }
 VP.stop = function () { if (VP.cur) { try { VP.cur.a.pause(); } catch (e) { } var c = VP.cur; VP.cur = null; c.done(); } };
+/* Every clip carries its measured pace (Arabic letters a second, x10). Playing each one at VP.T letters a second makes
+   all phrases sound equally fast; the learner's speed setting then scales that one steady pace. A clip that the other
+   voice recorded better carries that voice's name in place 5. */
+VP.T = 6.3;
+VP.entry = function (t) { var v = VP.voice(); return v && VP.idx[v] && VP.idx[v][vpKey(t)]; };
+VP.pace = function (e) { if (!e || !e[3]) return 0.94; return Math.max(0.8, Math.min(1.22, VP.T / (e[3] / 10))); };
+VP.dur = function (t, rate) { var e = VP.entry(t); if (!e) return 0; return (e[2] * 8 / 32000) / (VP.pace(e) * (rate || S.rate || 1)); };
 VP.play = function (t, rate) {
   var v = VP.voice(), e = v && VP.idx[v] && VP.idx[v][vpKey(t)];
   if (!e) return Promise.reject(new Error("none"));
   VP.stop();
-  return vpPack(v, e[0]).then(function (buf) {
+  return vpPack(e[4] || v, e[0]).then(function (buf) {
     return new Promise(function (res) {
       var url = URL.createObjectURL(new Blob([buf.slice(e[1], e[1] + e[2])], { type: "audio/mpeg" }));
       var a = new Audio(url), fin = false;
       var done = function () { if (fin) return; fin = true; URL.revokeObjectURL(url); if (VP.cur && VP.cur.a === a) VP.cur = null; res(); };
       VP.cur = { a: a, done: done };
-      a.preservesPitch = true; a.playbackRate = Math.max(0.6, Math.min(1.5, rate || 1));
+      a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = true;
+      a.playbackRate = Math.max(0.55, Math.min(1.7, VP.pace(e) * (rate || 1)));
       a.onended = a.onerror = done;
       a.play().catch(done);
     });

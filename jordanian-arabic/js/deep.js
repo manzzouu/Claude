@@ -71,12 +71,12 @@ function dpMark(p) { var d = dpS(); if (!d.seen[p.id]) { d.seen[p.id] = 1; save(
 function dpListen() {
   $("#dpBox").innerHTML = '<div class="card"><div class="chips" id="dpMode">' + [["gist", "Hear it, pick the meaning"], ["gap", "Catch the missing word"], ["build", "Rebuild the sentence"]].map(function (m) { return '<button class="chipb' + (DP.mode === m[0] ? " on" : "") + '" data-m="' + m[0] + '">' + m[1] + '</button>'; }).join("") + '</div>' +
     '<p class="mut" id="dpMd">' + dpModeNote() + '</p>' +
-    '<div class="row"><label for="dpRate">Speed</label><input type="range" id="dpRate" min="0.75" max="1.25" step="0.05" value="' + S.rate + '" style="width:200px"><span id="dpRv">' + S.rate + '×</span></div>' +
+    speedRow("dpRate", "dpRv") +
     '<div class="row" style="margin-top:12px"><button class="btn pink" id="dpGo">' + ic("play") + 'Start a round of 8</button></div>' +
     (dpS().best[DP.mode] != null ? '<p class="mut" style="margin:8px 0 0">Your best in this mode: ' + dpS().best[DP.mode] + '%</p>' : '') + '</div>' +
     '<div class="card t-tq"><b>Why it\'s harder:</b> every item is a full sentence of 12 to 25 words from the hard-sentence bank and the long stories, and the wrong answers come from the same topic, so you have to catch the details, not just one key word.</div>';
   $("#dpMode").onclick = function (e) { var b = e.target.closest("[data-m]"); if (!b) return; DP.mode = b.getAttribute("data-m"); dpListen(); };
-  $("#dpRate").oninput = function (e) { S.rate = +e.target.value; $("#dpRv").textContent = S.rate + "×"; save(); };
+  
   $("#dpGo").onclick = dpRound;
 }
 function dpModeNote() {

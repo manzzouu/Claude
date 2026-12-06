@@ -1,0 +1,25 @@
+/* voice and listening controls (js/voice.js) */
+.spdrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.spdrow .spdt{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.spdrow .spdt svg{width:18px;height:18px}
+.spdrow .chips{margin:0}
+.spdrow .spdr{flex:1 1 140px;max-width:240px;accent-color:var(--pl,#7b5cff)}
+.spdrow .spdv{font-weight:700;font-variant-numeric:tabular-nums;min-width:7.5em;color:var(--pl,#7b5cff)}
+.vxcard h3{margin:18px 0 8px;font-size:1rem}
+.vxvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.vxv{position:relative;display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;
+  padding:12px 14px;border-radius:18px;border:2px solid var(--line2,#dcd8f0);background:var(--card);cursor:pointer;font:inherit;color:inherit;
+  box-shadow:0 4px 0 var(--line2,#dcd8f0);transition:transform .08s ease-out,box-shadow .08s ease-out,border-color .15s}
+.vxv:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line2,#dcd8f0)}
+.vxv.on{border-color:var(--pl,#7b5cff);box-shadow:0 4px 0 color-mix(in srgb,var(--pl,#7b5cff) 70%,#000)}
+.vxv .vxa{grid-row:1/3;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:1.2rem;color:#fff}
+.vxv .vxf{background:linear-gradient(160deg,#ff6fa8,#c2378a)}.vxv .vxm{background:linear-gradient(160deg,#3fb6ff,#2a5bd7)}
+.vxv b{font-size:1.05rem}.vxv small{color:var(--mut);font-size:.78rem}
+.vxv .vxp{position:absolute;right:10px;top:10px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--pl,#7b5cff) 14%,transparent);color:var(--pl,#7b5cff)}
+.vxv .vxp svg{width:14px;height:14px}
+.vxrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:8px 0;border-top:1px dashed var(--line2,#dcd8f0)}
+.vxrow>span{font-weight:600}
+.vxrow .chips{margin:0}
+.vxrow .chipb small,.vxmore .chipb small{display:block;font-size:.68rem;opacity:.75;font-weight:400}
+.vxhint{margin:8px 0 0;font-size:.85rem}
+.vxmore{margin-top:14px}.vxmore summary{cursor:pointer;font-weight:600}
