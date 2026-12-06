@@ -260,7 +260,7 @@ VIEWS.listen = function () {
   return '<h1>Listening lab <span class="ar" style="font-size:1.2rem">مُخْتَبَر الاِسْتِماع</span></h1><p>Ten items per round. Items you have learned come first, then new ones from your level. Slow the speed down if you need to.</p>' +
     '<div class="card"><div class="chips" id="lmode">' + [["meaning", "Hear it, pick the meaning"], ["arabic", "Hear it, pick the Arabic"], ["type", "Dictation: type what you hear"]].map(function (m) { return '<button class="chipb' + (LM.mode === m[0] ? " on" : "") + '" data-m="' + m[0] + '">' + m[1] + '</button>'; }).join("") + '</div>' +
     '<div style="margin-top:12px">' + speedRow("lrate", "lrv") + '</div>' +
-    '<div class="row" style="margin-top:12px"><button class="btn pink" id="lgo">' + ic("play") + 'Start a round</button></div></div><div class="card t-tq"><b>Real-accent practice:</b> the lab plays recordings in an Amman accent. For more voices and real conversations, use the podcasts and shows in the <a href="#media">Media library</a> with the three-pass method (gist, detail, shadow).</div>';
+    '<div class="row" style="margin-top:12px"><button class="btn pink" id="lgo">' + ic("play") + 'Start a round</button></div></div><div class="card t-tq"><b>Real-accent practice:</b> the lab plays neural-voice audio in an Amman accent. For human voices and real conversations, use the podcasts and shows in the <a href="#media">Media library</a> with the three-pass method (gist, detail, shadow).</div>';
 };
 function lpool() {
   var learned = Object.keys(S.srs).map(function (k) { return ITEM[k]; }).filter(Boolean);

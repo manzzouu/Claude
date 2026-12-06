@@ -60,7 +60,7 @@ function voiceCard() {
   };
   var back = cur.indexOf("rec:") === 0 || cur === "auto" ? "auto" : cur;
   return '<div class="card vxcard" id="voiceCard"><h2 style="margin-top:0">' + ic("speaker") + ' Voice and listening</h2>' +
-    (rec.length ? '<p class="mut" style="margin-top:0">Every lesson phrase is a recording in an Amman accent, played at one steady pace so you can follow it.</p><div class="vxvs">' + rec.map(vcard).join("") + '</div>' :
+    (rec.length ? '<p class="mut" style="margin-top:0">Lesson phrases come with ready-made audio in an Amman accent (made with neural voices, not recorded by people), played at one steady pace so you can follow it.</p><div class="vxvs">' + rec.map(vcard).join("") + '</div>' :
       '<p class="mut" style="margin-top:0">Loading the recorded voices…</p>') +
     '<h3>Pace</h3>' + speedRow() +
     '<p class="mut vxhint"><b>Learner</b> is a calm native pace. <b>Native</b> is how people in Amman really talk. Try Learner first, then move up a step each week.</p>' +

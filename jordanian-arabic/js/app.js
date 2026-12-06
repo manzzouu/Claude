@@ -23,6 +23,8 @@ function load() {
   try { var j = localStorage.getItem(KEY); if (j) S = Object.assign(fresh(), JSON.parse(j)); } catch (e) { }
   S.st = Object.assign(fresh().st, S.st || {});
   if (!S.vflow) { S.vflow = 1; if (S.rate < 1) S.rate = 1; } /* natural-speed voice is the new default */
+  /* learners with progress from before the script course existed already read Arabic */
+  if (S.reads == null && S.done && Object.keys(S.done).some(function (k) { return k.indexOf("abc") !== 0; })) S.reads = 1;
   if (!S.musOn2) { S.musOn2 = 1; S.mus = 1; S.hap = 1; S.snd = 1; } /* sound, music and vibration on by default (they never started on phones before) */
 }
 var saveTimer = null, cloudBusy = false, cloudAgain = false;

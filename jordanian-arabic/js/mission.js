@@ -6,7 +6,7 @@
 "use strict";
 
 var CHAPTERS = [
-  { p: "amman", lv: 1, c: ["snd", "prn"], st: ["s1"], goal: "Greet people, say who you are and read the street signs." },
+  { p: "amman", lv: 1, c: ["abc", "snd", "prn"], st: ["s1"], goal: "Greet people, say who you are and read the street signs." },
   { p: "irbid", lv: 1, c: ["pres", "past"], st: ["s2"], goal: "Talk about your day at Yarmouk: what you do and what you did." },
   { p: "jerash", lv: 1, c: ["fut", "num"], st: [], ex: 1, goal: "Make plans, count, tell the time and pay. Then beat the Level 1 exam." },
   { p: "deadsea", lv: 2, c: ["nouns", "prep"], st: ["s3", "s5"], goal: "Describe and compare things, and say where everything is." },
@@ -25,8 +25,8 @@ function chSteps(ci) {
   add("hear", id + ":hear", "Arrive in " + P.n + ": hear its " + P.words.length + " words", "journey", "Tap the scene. Your guide says each word: " + P.words.slice(0, 3).map(function (w) { return w[1]; }).join(", ") + "…", function () { return stampP(id).w.length >= P.words.length; });
   ch.c.forEach(function (c, i) {
     var C = COURSES[c];
-    C.lessons.forEach(function (l, j) { add("lesson", "l:" + l.id, l.title, "l-" + l.id, C.title + " · lesson " + (j + 1) + " of " + C.lessons.length, function () { return !!S.done[l.id]; }, { sec: j === 0 ? C.title : null }); });
-    if (BANK[c]) add("quiz", "q:" + c, "Quiz: " + C.title, "q-" + c, "Score 80% or more to pass", function () { return (S.quiz[c] || 0) >= 80; });
+    C.lessons.forEach(function (l, j) { add("lesson", "l:" + l.id, l.title, "l-" + l.id, C.title + " · lesson " + (j + 1) + " of " + C.lessons.length, function () { return !!S.done[l.id] || (c === "abc" && !!S.reads); }, { sec: j === 0 ? C.title : null }); });
+    if (BANK[c]) add("quiz", "q:" + c, "Quiz: " + C.title, "q-" + c, "Score 80% or more to pass", function () { return (S.quiz[c] || 0) >= 80 || (c === "abc" && !!S.reads); });
     if (i === 0) { talk = 1; add("talk", id + ":talk", "Street talk: " + P.talk.who, "talk", "Answer like a local in " + P.n, function () { return !!stampP(id).t; }, { sec: "Out in " + P.n }); }
     if (i === 1 || (i === ch.c.length - 1 && st.length)) { while (st.length) { var s = storyById(st.shift()); if (s) add("story", "s:" + s.id, s.title, "s-" + s.id, s.kind + " · read it and tap the words you don't know", function (sid) { return function () { return !!S.stories[sid]; }; }(s.id)); } }
   });

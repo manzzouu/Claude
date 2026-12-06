@@ -23,3 +23,16 @@
 .vxrow .chipb small,.vxmore .chipb small{display:block;font-size:.68rem;opacity:.75;font-weight:400}
 .vxhint{margin:8px 0 0;font-size:.85rem}
 .vxmore{margin-top:14px}.vxmore summary{cursor:pointer;font-weight:600}
+
+/* letter tables in the Start here course */
+.ltr-big{font-family:"Noto Naskh Arabic","Readex Pro",serif;font-size:1.9rem;line-height:1.5;font-weight:600}
+table.lt td{vertical-align:middle}
+.ltg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:12px 0}
+.ltc{display:flex;gap:12px;align-items:flex-start;padding:8px 12px;border-radius:14px;border:1.5px solid var(--line2,#e4e1f3);background:var(--card)}
+.ltc .ltr-big{flex:none;width:2.4rem;text-align:center;font-size:2.2rem;line-height:1.2;color:#19a35a}
+.ltc b{font-size:1rem}.ltc p{margin:2px 0;font-size:.9rem;line-height:1.35}
+.ltc{align-items:center;padding:6px 12px}
+.ltt{font-size:.9rem;line-height:1.35;min-width:0}
+.ltt .ltn{font-family:"Noto Naskh Arabic",serif;font-weight:700;font-size:1.05rem;margin-right:4px}
+.ltt .lte{margin-top:2px}.ltt .lte .ar{font-size:1.15rem}
+.ltt b{font-size:inherit}

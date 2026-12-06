@@ -171,7 +171,7 @@ var RTYPES = { podcast: "Podcast", video: "Video", film: "Film", series: "Series
 /* Research and justification page */
 var RESEARCH = `
 <h2>Why this course looks the way it does</h2>
-<p>You are a <b>"false beginner"</b>: the dialect is familiar but not controlled. Research on heritage and returning learners shows that such learners understand far more than they can produce, and that their gaps are in <b>morphology</b> (endings, prefixes) and <b>accuracy under pressure</b>. So the course starts with the grammar machine of the dialect (sounds, pronouns, the بـ present, past, future) and pushes output every day.</p>
+<p>The course serves two kinds of learner. Complete beginners start with <a href="#c-abc">Start here: the Arabic script</a>, which teaches the letters, the sounds and the vowel marks before any grammar. Many others are <b>"false beginners"</b>: the dialect is familiar but not controlled. Research on heritage and returning learners shows that such learners understand far more than they can produce, and that their gaps are in <b>morphology</b> (endings, prefixes) and <b>accuracy under pressure</b>. So the course starts with the grammar machine of the dialect (sounds, pronouns, the بـ present, past, future) and pushes output every day.</p>
 <h3>1. Grammar first, but only the dialect's grammar</h3>
 <p>The grammar here is checked against the open-access reference <a href="https://www.openbookpublishers.com/books/10.11647/obp.0410">Herin &amp; Al-Wer, <i>A Grammar of Jordanian Arabic</i> (Open Book Publishers, 2025)</a> and <a href="https://press.georgetown.edu/Book/A-Learners-Grammar-of-Levantine-Arabic"><i>A Learner's Grammar of Levantine Arabic</i></a>. Each rule is shown as a <b>formula</b> derived from Fuṣḥā (e.g. يَكْتُبُ → بِكْتِب), because you already know Fuṣḥā patterns: linking new forms to known ones is faster than learning them cold (schema theory; Ausubel's "meaningful learning").</p>
 <h3>2. Comprehensible input</h3>
@@ -191,7 +191,7 @@ var RESEARCH = `
 <h3>Why harakat and translit if natives don't use them?</h3>
 <p>Dialect vowels differ from Fuṣḥā (بِكْتِب not يَكْتُبُ). Full vowels stop you from reading dialect words with Fuṣḥā vowels. Two limits: Arabic script has no letters for the dialect's <b>e</b> and <b>o</b> sounds (بَيْت = bēt, مَدْرَسِة = madrase), so translit is shown under every word; and you can switch the qāf to <b>g</b> (Bedouin/rural, very common for men) or <b>ʔ</b> (urban Amman) in settings.</p>
 <h3>Honest limits</h3>
-<ul><li>The audio is your browser's text-to-speech. It reads Arabic, but not with a true Jordanian accent. Use it for rhythm and vowels; use the podcasts, films and songs for the real accent.</li>
+<ul><li>The lesson audio is made with neural text-to-speech voices prompted for an Amman accent, then trimmed and played at one steady learner pace. It is not a recording of human native speakers, so a word can occasionally sound slightly off; a few newer lines fall back to a voice on your device. Use it for rhythm and vowels, and use the podcasts, films, songs and real people for the full accent.</li>
 <li>Pronunciation scoring uses speech recognition, which is tuned to standard Arabic and may mishear dialect. Treat the score as a hint.</li>
 <li>Amman speech varies by family origin (Palestinian-urban, Jordanian-rural, Bedouin) and by gender. The course teaches the common Amman variety and shows the main alternatives.</li></ul>
 <h3>What to expect after 30 days</h3>

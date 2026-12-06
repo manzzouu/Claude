@@ -7,7 +7,7 @@ COURSES.snd = {
   objectives: ["Predict how a Fuṣḥā word changes in Jordanian speech", "Choose between the ʔ and g pronunciations of ق and know who uses which", "Read consonant clusters and the e/o vowels from harakat", "Use the first 15 survival phrases with the right reply"],
   lessons: [
     { id: "snd1", title: "Five sound shifts from Fuṣḥā to Jordanian", body: `
-<p>You already know Fuṣḥā spelling. Jordanian Ammiyah keeps most of the same roots, but a handful of regular sound changes turn a Fuṣḥā word into a Jordanian one. Learn these five and you can recognise thousands of words you have heard before.</p>
+<p>This course assumes you can read Arabic letters with harakat (if not, do <a href="#c-abc">Start here: the Arabic script</a> first). Jordanian Ammiyah keeps most of the same roots, but a handful of regular sound changes turn a Fuṣḥā word into a Jordanian one. Learn these five and you can recognise thousands of words you have heard before.</p>
 <h3>1. ق becomes ʔ (hamza) or g</h3>
 <p>This is the famous one. In Amman, especially among women and in Palestinian-Jordanian families, ق is pronounced as a glottal stop, like the break in "uh-oh". Across most of Jordan, and among many Ammani men, it is pronounced <b>g</b> as in "go". Researchers (Al-Wer and Herin) describe this as a social marker: the g sound signals Jordanian identity, the ʔ sound signals city speech.</p>
 ${X([["قَدّيش؟", "كَمْ؟", "How much? (gaddēsh / ʔaddēsh)"], ["قَلْبي", "قَلْبي", "My heart (galbi / ʔalbi)"], ["قَهْوِة", "قَهْوَة", "Coffee (gahwe / ʔahwe)"], ["بَقول", "أَقولُ", "I say (bagūl / baʔūl)"], ["القُدْس", "القُدْس", "Jerusalem: religious and formal words often keep a real q"]])}
