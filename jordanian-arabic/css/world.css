@@ -397,3 +397,9 @@ svg.pxav,svg.pxpet,svg.pxsheet{overflow:hidden!important}
 @media (prefers-reduced-motion: reduce){.pxi,.pxtw{animation:none!important}}
 .wnight .wrunner,.wnight .wguide,.wnight .wa{filter:brightness(.78) saturate(.85)}
 .wwx i{border-radius:0!important}
+.wscene .ws img.pxt:not(.in){opacity:0}
+.wscene .ws img.pxt.in{animation:pxtIn .35s ease-out both}
+@keyframes pxtIn{from{opacity:0}to{opacity:1}}
+.pxav .pxi.one{animation:none!important}
+.jroute{animation:none!important}
+.jpin.cur{animation:jpin .6s var(--spring) both!important}

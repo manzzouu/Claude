@@ -213,6 +213,9 @@ function avsSheet(A) {
   AVS_POSES.forEach(function (pose, row) { for (var f = 0; f < 4; f++) { var fr = avsFrame(A, pose, f % AVS_N[row]); sh.g.drawImage(fr.c, f * FW, row * FH); } });
   return AVSHEET[key] = sh.url();
 }
+/* one still frame, for thumbnails and portraits: much cheaper than a whole sheet */
+var AVONE = {};
+function avsOne(A, pose) { var key = avsKey(A) + "|" + pose; if (AVONE[key]) return AVONE[key]; var fr = avsFrame(A, pose, 0); return AVONE[key] = fr.url(); }
 /* draw one frame straight into a scene tile (static townspeople) */
 function pxPersonAt(g, x, by, o, pose) {
   var A = Object.assign({}, AV0, npcSpec(o)), fr = avsFrame(A, pose || "idle", 0);
@@ -226,7 +229,8 @@ avatarSVG = function (A, pose, cls) {
   var clip = head ? '<rect x="12" y="-20" width="100" height="100"/>' : '<rect x="0" y="-4" width="120" height="164"/>';
   return '<svg class="av2 pxav ' + (cls || "") + '" viewBox="' + vb + '" data-pose="' + pose + '" role="img" aria-label="' + esc(A.label || "Avatar") + '"><clipPath id="' + id + '">' + clip + '</clipPath>' +
     (head ? "" : '<rect class="avsh" x="38" y="151" width="48" height="5" rx="2.5" fill="rgba(40,28,40,.2)"/>') +
-    '<g clip-path="url(#' + id + ')"><g class="pxr"><image class="pxi" href="' + avsSheet(A) + '" x="0" y="-4" width="' + (FW * 4 * 4) + '" height="' + (FH * 8 * 4) + '" preserveAspectRatio="none"/></g></g></svg>';
+    (/headcrop|still/.test(cls || "") ? '<image class="pxi one" href="' + avsOne(A, pose) + '" x="0" y="-4" width="' + (FW * 4) + '" height="' + (FH * 4) + '" preserveAspectRatio="none"/></svg>' :
+    '<g clip-path="url(#' + id + ')"><g class="pxr"><image class="pxi" href="' + avsSheet(A) + '" x="0" y="-4" width="' + (FW * 4 * 4) + '" height="' + (FH * 8 * 4) + '" preserveAspectRatio="none"/></g></g></svg>');
 };
 npcWalkSVG = function (o) { return avatarSVG(Object.assign({}, AV0, npcSpec(o)), "walk", "npcw"); };
 npcSVG = function (o, walk, cls) { return avatarSVG(Object.assign({}, AV0, npcSpec(o)), walk ? "walk" : "idle", "npc " + (cls || "")); };
@@ -334,3 +338,4 @@ function foodURL(f) {
   return SPR[key] = g.url();
 }
 foodSVG = function (f) { return '<svg viewBox="0 -4 60 56"><image href="' + foodURL(f) + '" x="0" y="-4" width="60" height="57.5" preserveAspectRatio="none" style="image-rendering:pixelated"/></svg>'; };
+

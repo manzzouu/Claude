@@ -227,12 +227,13 @@ var _routeBase = route, lastHash = null;
 route = function () {
   var h = location.hash || "#home", same = h === lastHash; lastHash = h;
   document.documentElement.classList.toggle("same", same);
-  if (!same && document.startViewTransition && !RM && MAIN.childElementCount) {
-    try { document.startViewTransition(function () { _routeBase(); }); return; } catch (e) { }
+  if (!same && document.startViewTransition && !RM && MAIN.childElementCount && VT_OK) {
+    try { var vt = document.startViewTransition(function () { _routeBase(); }); [vt.ready, vt.finished, vt.updateCallbackDone].forEach(function (pr) { if (pr && pr.catch) pr.catch(function () { }); }); return; } catch (e) { }
   }
   _routeBase();
 };
-if (document.startViewTransition) document.documentElement.classList.add("vt");
+var VT_OK = !!(window.matchMedia && matchMedia("(hover:hover) and (pointer:fine)").matches);
+if (document.startViewTransition && VT_OK) document.documentElement.classList.add("vt");
 
 /* ---------- swipe gesture (flashcards): 1:1 tracking, velocity-aware release, spring back ---------- */
 FX.swipeable = function (el, o) {

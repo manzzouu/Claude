@@ -179,7 +179,7 @@ function weatherHTML(id, sk) {
   var P = PL[id], kind = null;
   if (sk === "winter" && P.snowy) kind = "snow"; else if (sk === "autumn" && P.leafy) kind = "leaf"; else if (sk === "spring" && P.leafy) kind = "petal"; else if (id === "rum") kind = "dust";
   if (!kind) return "";
-  var r = rng(id.length * 31 + sk.length), o = '<div class="wwx wx-' + kind + '" aria-hidden="true">', n = kind === "snow" ? 36 : 14;
+  var r = rng(id.length * 31 + sk.length), o = '<div class="wwx wx-' + kind + '" aria-hidden="true">', n = kind === "snow" ? 16 : 10;
   for (var i = 0; i < n; i++) o += '<i style="left:' + n1(r() * 100) + '%;animation-duration:' + n1((kind === "snow" ? 5 : 7) + r() * 5) + 's;animation-delay:-' + n1(r() * 10) + 's;--s:' + n1(0.6 + r() * 0.8) + ';--dx:' + n1(-40 + r() * 80) + 'px"></i>';
   return o + '</div>';
 }
@@ -281,7 +281,7 @@ function stampHeard(id, i) { var p = stampP(id); if (p.w.indexOf(i) < 0) { p.w.p
 function stampArt(id, big) {
   var P = PL[id], got = S.stamps && S.stamps[id], c = got ? P.ink : "#b9bccb", r = big ? 0 : (PL_ORDER.indexOf(id) * 37 % 17) - 8;
   return '<svg class="stamp' + (got ? " got" : "") + '" viewBox="0 0 120 120" style="transform:rotate(' + r + 'deg)" role="img" aria-label="' + esc(P.n) + (got ? " stamp" : " (not yet)") + '"><circle cx="60" cy="60" r="54" fill="none" stroke="' + c + '" stroke-width="5" stroke-dasharray="' + (got ? "0" : "6 6") + '"/><circle cx="60" cy="60" r="44" fill="none" stroke="' + c + '" stroke-width="2"/>' +
-    '<text x="60" y="58" text-anchor="middle" font-family="Baloo Bhaijaan 2,Noto Naskh Arabic,sans-serif" font-weight="800" font-size="' + (P.ar.length > 9 ? 14 : 19) + '" fill="' + c + '" direction="rtl">' + P.ar + '</text><text x="60" y="80" text-anchor="middle" font-family="Pixelify Sans,Handjet,Rubik,sans-serif" font-weight="800" font-size="' + (P.n.length > 12 ? 7.5 : 10) + '" fill="' + c + '" letter-spacing="1">' + esc(P.n.toUpperCase()) + '</text>' + (got ? '<text x="60" y="96" text-anchor="middle" font-size="9" font-weight="700" fill="' + c + '">' + esc(S.stamps[id]) + '</text>' : "") + '</svg>';
+    '<text x="60" y="58" text-anchor="middle" font-family="Readex Pro,Noto Naskh Arabic,sans-serif" font-weight="800" font-size="' + (P.ar.length > 9 ? 14 : 19) + '" fill="' + c + '" direction="rtl">' + P.ar + '</text><text x="60" y="80" text-anchor="middle" font-family="Unbounded,Readex Pro,sans-serif" font-weight="800" font-size="' + (P.n.length > 12 ? 7.5 : 10) + '" fill="' + c + '" letter-spacing="1">' + esc(P.n.toUpperCase()) + '</text>' + (got ? '<text x="60" y="96" text-anchor="middle" font-size="9" font-weight="700" fill="' + c + '">' + esc(S.stamps[id]) + '</text>' : "") + '</svg>';
 }
 function passportHTML(focus) {
   var n = Object.keys(S.stamps || {}).length, id = focus || plCur();
@@ -320,7 +320,7 @@ function jMap() {
   PL_ORDER.forEach(function (id, i) {
     var q = jxy(JPOS[id]), op = plOpen(id), got = S.stamps && S.stamps[id];
     o += '<g class="jpin' + (op ? "" : " lock") + (id === cur ? " cur" : "") + '" data-jp="' + id + '" style="animation-delay:' + (0.2 + i * 0.08) + 's;transform-origin:' + n1(q[0]) + 'px ' + n1(q[1]) + 'px" tabindex="0" role="button" aria-label="' + esc(PL[id].n) + (op ? "" : " (locked)") + '">' +
-      P("M" + n1(q[0]) + " " + n1(q[1]) + "c-10 -12 -12 -18 -12 -22a12 12 0 0 1 24 0c0 4 -2 10 -12 22z", op ? (id === cur ? "#ff3d8b" : got ? "#19a35a" : "#ffd23f") : "#c9c3d4", 2.4) + '<text x="' + n1(q[0]) + '" y="' + n1(q[1] - 18) + '" text-anchor="middle" font-size="11" font-weight="800" font-family="Pixelify Sans,Handjet,Rubik,sans-serif" fill="' + K + '">' + (got ? "✓" : i + 1) + '</text></g>';
+      P("M" + n1(q[0]) + " " + n1(q[1]) + "c-10 -12 -12 -18 -12 -22a12 12 0 0 1 24 0c0 4 -2 10 -12 22z", op ? (id === cur ? "#ff3d8b" : got ? "#19a35a" : "#ffd23f") : "#c9c3d4", 2.4) + '<text x="' + n1(q[0]) + '" y="' + n1(q[1] - 18) + '" text-anchor="middle" font-size="11" font-weight="800" font-family="Unbounded,Readex Pro,sans-serif" fill="' + K + '">' + (got ? "✓" : i + 1) + '</text></g>';
   });
   return o + '</svg>';
 }

@@ -150,7 +150,7 @@ VIEWS.home.after = function () {
 function misBar() {
   var b = $("#misBar"), hh = (location.hash || "#home").slice(1) || "home", h = hh;
   var ci = chIdx(), cur = misCur(ci), L = misAll()[ci], s = cur >= 0 ? L[cur] : null;
-  if (!S.onb || h === "home" || !s || (typeof TR !== "undefined" && TR.on)) { if (b) b.classList.remove("on"); return; }
+  if (!S.onb || h === "home" || !s || ((h === "run" || h === "talk") && window.innerWidth < 760) || (typeof TR !== "undefined" && TR.on)) { if (b) b.classList.remove("on"); return; }
   if (!b) { b = document.createElement("div"); b.id = "misBar"; b.setAttribute("role", "status"); document.body.appendChild(b); b.onclick = function (e) { var g = e.target.closest("[data-mis]"); if (g) misGo(misFind(g.getAttribute("data-mis"))); if (e.target.closest("[data-mhome]")) go("home"); }; }
   var here = hh === s.h, m = MK[s.k], last = S.misOn ? misFind(S.misOn) : null, justDone = last && last.done() && last.key !== s.key && Date.now() - (S.misJust || 0) < 120000;
   b.style.setProperty("--mc", m[2]);

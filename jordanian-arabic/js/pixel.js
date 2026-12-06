@@ -71,7 +71,7 @@ function noHarakat(t) { return t.replace(/[ً-ْٰ]/g, ""); }
 PX.prototype.text = function (t, x, y, size, c, o) {
   o = o || {}; t = noHarakat(t);
   var cv = PXTC || (PXTC = document.createElement("canvas")), tg = cv.getContext("2d", { willReadFrequently: true });
-  var font = (o.wt || 700) + " " + size + "px " + (o.font || "Handjet, 'Noto Kufi Arabic', 'Noto Naskh Arabic', sans-serif");
+  var font = (o.wt || 700) + " " + size + "px " + (o.font || "'Readex Pro', 'Noto Kufi Arabic', 'Noto Naskh Arabic', sans-serif");
   tg.font = font; var tw = Math.ceil(tg.measureText(t).width) + 4, th = Math.ceil(size * 1.8);
   cv.width = tw; cv.height = th; tg.font = font; tg.fillStyle = "#000"; tg.textBaseline = "middle"; tg.textAlign = "center";
   tg.fillText(t, tw / 2, th / 2);

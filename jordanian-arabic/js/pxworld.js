@@ -127,16 +127,6 @@ actorsHTML = function (id, k) {
     return '<div class="wa ' + a.d + '" style="animation-duration:' + a.t + 's;animation-delay:-' + a.l + 's;bottom:' + n1((WH - a.y) * k) + 'px"><div class="wai" style="width:' + n1(w) + 'px;height:' + n1(h) + 'px">' + a.s + '</div></div>';
   }).join("");
 };
-/* once the pixel fonts arrive, redraw anything drawn with the fallback font */
-if (document.fonts && document.fonts.load) {
-  Promise.all([document.fonts.load("700 11px Handjet", "كنافة"), document.fonts.load("700 11px Handjet", "Amman")]).then(function () {
-    var had = Object.keys(PXCACHE).length; if (!had) return;
-    Object.keys(PXCACHE).forEach(function (k) { if (/^[a-z]+-\d-/.test(k)) delete PXCACHE[k]; });
-    try { var bg = $("#wbg"); if (bg) bg.removeAttribute("data-p"); applyPlace(); if (/^#?(home|journey|run|talk|)$/.test(location.hash.replace("#", ""))) route(); } catch (e) { }
-  }).catch(function () { });
-}
-
-/* ================= AMMAN ================= */
 function amFar(g, W, r) {
   pxHillCity(g, W, 58, 10, 11, STONE.cream, [g.hz, 0.5], { f1: 2, f2: 5, trees: 0.08, minarets: [120, 410] });
   /* the twin towers and a tall hotel on the far ridge */

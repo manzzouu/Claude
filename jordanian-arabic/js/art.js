@@ -12,7 +12,7 @@ function R(x, y, w, h, f, sw, rx, ex) { return '<rect x="' + n1(x) + '" y="' + n
 function C(cx, cy, r, f, sw, ex) { return '<circle cx="' + n1(cx) + '" cy="' + n1(cy) + '" r="' + n1(r) + '" fill="' + f + '"' + stk(sw == null ? 2.5 : sw) + (ex || "") + '/>'; }
 function E(cx, cy, rx, ry, f, sw, ex) { return '<ellipse cx="' + n1(cx) + '" cy="' + n1(cy) + '" rx="' + n1(rx) + '" ry="' + n1(ry) + '" fill="' + f + '"' + stk(sw == null ? 2.5 : sw) + (ex || "") + '/>'; }
 function Ln(d, c, w, ex) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' + (ex || "") + '/>'; }
-function Tx(x, y, t, size, f, ex) { return '<text x="' + n1(x) + '" y="' + n1(y) + '" text-anchor="middle" font-family="Handjet,Rubik,Noto Naskh Arabic,sans-serif" font-weight="800" font-size="' + size + '" fill="' + f + '" stroke="' + K + '" stroke-width="' + n1(size * 0.16) + '" paint-order="stroke" stroke-linejoin="round"' + (ex || "") + '>' + t + '</text>'; }
+function Tx(x, y, t, size, f, ex) { return '<text x="' + n1(x) + '" y="' + n1(y) + '" text-anchor="middle" font-family="Readex Pro,Noto Kufi Arabic,Noto Naskh Arabic,sans-serif" font-weight="800" font-size="' + size + '" fill="' + f + '" stroke="' + K + '" stroke-width="' + n1(size * 0.16) + '" paint-order="stroke" stroke-linejoin="round"' + (ex || "") + '>' + t + '</text>'; }
 function rng(s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
 function shade(h, f) {
   h = h.replace("#", ""); if (h.length === 3) h = h.split("").map(function (c) { return c + c; }).join("");
