@@ -60,7 +60,7 @@ var STP_SHAPES = ["circle", "rect", "hex", "oval", "seal"], STP_INK = ["#c8322f"
 function stpGrain() {
   if (stpGrain.u) return stpGrain.u;
   var c = document.createElement("canvas"); c.width = c.height = 110; var g = c.getContext("2d"), d = g.createImageData(110, 110), r = 7;
-  for (var i = 0; i < d.data.length; i += 4) { r = (r * 16807) % 2147483647; var k = r % 100; d.data[i + 3] = k < 9 ? 40 : k < 15 ? 150 : 255; }
+  for (var i = 0; i < d.data.length; i += 4) { r = (r * 16807) % 2147483647; var k = r % 100; d.data[i + 3] = k < 3 ? 120 : k < 9 ? 200 : 255; }
   g.putImageData(d, 0, 0); return stpGrain.u = c.toDataURL();
 }
 /* the landmark as an engraving: dark lines and shading become ink, light paint and sky drop out */
@@ -78,37 +78,49 @@ function stpInk(kind, id) {
   var U = 4, big = new PX(w * U, h * U); big.g.imageSmoothingEnabled = false; big.g.drawImage(g.c, 0, 0, w * U, h * U);
   return STP_INKC[key] = { u: big.url(), w: w, h: h };
 }
-function stpTxt(t, x, y, size, max, cls, ar) {
-  var est = (ar ? 0.5 : 0.72) * size * strip(t).length, fit = est > max ? ' textLength="' + max + '" lengthAdjust="spacingAndGlyphs"' : "";
-  return '<text class="' + cls + '" x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="middle"' + fit + (ar ? ' direction="rtl"' : "") + '>' + (ar ? t : esc(t.toUpperCase())) + '</text>';
+/* Arabic is always set straight, never along a curve: on a curve each letter is placed on its own and the word falls apart.
+   It is fitted by shrinking the type, never by stretching it, and the vowel marks are left off so the name reads cleanly. */
+function stpAr(t, x, y, size, max) {
+  var w = strip(t), sz = Math.min(size, max / (0.5 * w.replace(/\s/g, "").length + 0.3 * (w.split(" ").length - 1)));
+  return '<text class="sa" x="' + x + '" y="' + y + '" font-size="' + sz.toFixed(1) + '" text-anchor="middle" direction="rtl" unicode-bidi="plaintext">' + w + '</text>';
 }
-function stpOnArc(t, id, size, max, cls, ar) {
-  var est = (ar ? 0.5 : 0.72) * size * strip(t).length, fit = est > max ? ' textLength="' + max + '" lengthAdjust="spacingAndGlyphs"' : "";
-  return '<text class="' + cls + '" font-size="' + size + '"' + (ar ? ' direction="rtl"' : "") + '><textPath href="#' + id + '" startOffset="50%" text-anchor="middle"' + fit + '>' + (ar ? t : esc(t.toUpperCase())) + '</textPath></text>';
+function stpTxt(t, x, y, size, max, cls) {
+  var est = 0.7 * size * String(t).length, sz = est > max ? size * max / est : size;
+  return '<text class="' + cls + '" x="' + x + '" y="' + y + '" font-size="' + sz.toFixed(1) + '" text-anchor="middle">' + esc(String(t).toUpperCase()) + '</text>';
 }
-/* every stamp is one SVG: the frame, the engraved landmark, the place name in Arabic and English, the date */
+function stpOnArc(t, id, size, max, cls) {
+  var est = 0.74 * size * String(t).length, sz = est > max ? size * max / est : size;
+  return '<text class="' + cls + '" font-size="' + sz.toFixed(1) + '"><textPath href="#' + id + '" startOffset="50%" text-anchor="middle">' + esc(String(t).toUpperCase()) + '</textPath></text>';
+}
+function stpStar(x, y, r, c) { var o = ""; for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; o += (i ? "L" : "M") + (x + rr * Math.cos(a)).toFixed(2) + " " + (y + rr * Math.sin(a)).toFixed(2); } return '<path d="' + o + 'Z" fill="' + c + '"/>'; }
+/* every stamp is one SVG: a fine double frame, the engraved landmark, the name in Arabic and English, the date */
 function stpSVG(k, c, got, ar, en, date, ink, uid) {
-  var dash = got ? "" : ' stroke-dasharray="5 5"', F = ' fill="none" stroke="' + c + '"', o = '<svg viewBox="0 0 120 120" aria-hidden="true" style="color:' + c + '">';
-  var img = function (x, y, w, h) { var s = Math.min(w / ink.w, h / ink.h), iw = ink.w * s, ih = ink.h * s; return '<rect x="' + (60 - iw / 2).toFixed(1) + '" y="' + (y + (h - ih) / 2).toFixed(1) + '" width="' + iw.toFixed(1) + '" height="' + ih.toFixed(1) + '" fill="' + c + '" mask="url(#m' + uid + ')"/>'; };
-  var mask = function (x, y, w, h) { var s = Math.min(w / ink.w, h / ink.h), iw = ink.w * s, ih = ink.h * s; return '<mask id="m' + uid + '" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><image href="' + ink.u + '" x="' + (60 - iw / 2).toFixed(1) + '" y="' + (y + (h - ih) / 2).toFixed(1) + '" width="' + iw.toFixed(1) + '" height="' + ih.toFixed(1) + '" preserveAspectRatio="none" style="image-rendering:pixelated"/></mask>'; };
-  var dt = got ? date : "";
+  var dash = got ? "" : ' stroke-dasharray="4 4"', F = ' fill="none" stroke="' + c + '"', o = '<svg viewBox="0 0 120 120" aria-hidden="true" style="color:' + c + '">';
+  var fit = function (y, w, h) { var s = Math.min(w / ink.w, h / ink.h), iw = ink.w * s, ih = ink.h * s; return [(60 - iw / 2).toFixed(1), (y + (h - ih) / 2).toFixed(1), iw.toFixed(1), ih.toFixed(1)]; };
+  var img = function (y, w, h) { var f = fit(y, w, h); return '<rect x="' + f[0] + '" y="' + f[1] + '" width="' + f[2] + '" height="' + f[3] + '" fill="' + c + '" mask="url(#m' + uid + ')"/>'; };
+  var mask = function (y, w, h) { var f = fit(y, w, h); return '<mask id="m' + uid + '" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><image href="' + ink.u + '" x="' + f[0] + '" y="' + f[1] + '" width="' + f[2] + '" height="' + f[3] + '" preserveAspectRatio="none" style="image-rendering:pixelated"/></mask>'; };
+  var dt = got ? date : "", dots = function (pathD) { return '<path d="' + pathD + '"' + F + ' stroke-width="1.3" stroke-linecap="round" stroke-dasharray="0.01 2.9"/>'; };
   if (k === "circle" || k === "seal") {
-    o += '<defs><path id="ta' + uid + '" d="M17 60A43 43 0 0 1 103 60"/><path id="tb' + uid + '" d="M10 60A50 50 0 0 0 110 60"/>' + mask(0, 36, 50, 36) + '</defs>';
-    o += '<circle cx="60" cy="60" r="57"' + F + ' stroke-width="3"' + dash + '/><circle cx="60" cy="60" r="39"' + F + ' stroke-width="1.6"/>';
-    if (k === "seal") for (var j = 0; j < 24; j++) { var an = j * Math.PI / 12; o += '<circle cx="' + (60 + 53.5 * Math.cos(an)).toFixed(1) + '" cy="' + (60 + 53.5 * Math.sin(an)).toFixed(1) + '" r="0.9" fill="' + c + '"/>'; }
-    o += stpOnArc(ar, "ta" + uid, 12, 92, "sa", 1) + stpOnArc(en, "tb" + uid, 8.6, 106, "se") + '<circle cx="14" cy="60" r="1.8" fill="' + c + '"/><circle cx="106" cy="60" r="1.8" fill="' + c + '"/>';
-    o += img(0, 36, 50, 36) + (dt ? stpTxt(dt, 60, 84, 6.5, 50, "sd") : "");
+    o += '<defs><path id="tb' + uid + '" d="M15.5 60A44.5 44.5 0 0 0 104.5 60"/><path id="tt' + uid + '" d="M17.5 60A42.5 42.5 0 0 1 102.5 60"/>' + mask(44, 50, 30) + '</defs>';
+    if (k === "seal") { var sc = ""; for (var j = 0; j < 36; j++) { var a0 = j * Math.PI / 18, a1 = (j + 1) * Math.PI / 18, am = (a0 + a1) / 2; sc += (j ? "" : "M" + (60 + 54 * Math.cos(a0)).toFixed(2) + " " + (60 + 54 * Math.sin(a0)).toFixed(2)) + "Q" + (60 + 58.5 * Math.cos(am)).toFixed(2) + " " + (60 + 58.5 * Math.sin(am)).toFixed(2) + " " + (60 + 54 * Math.cos(a1)).toFixed(2) + " " + (60 + 54 * Math.sin(a1)).toFixed(2); } o += '<path d="' + sc + 'Z"' + F + ' stroke-width="2.2"' + dash + '/>'; }
+    else o += '<circle cx="60" cy="60" r="56.5"' + F + ' stroke-width="2.6"' + dash + '/>';
+    o += '<circle cx="60" cy="60" r="51.5"' + F + ' stroke-width=".8"/><circle cx="60" cy="60" r="37.5"' + F + ' stroke-width="1.3"/><circle cx="60" cy="60" r="35"' + F + ' stroke-width=".5"/>';
+    o += stpOnArc("Hashemite Kingdom of Jordan", "tt" + uid, 5.4, 108, "sk") + stpOnArc(en, "tb" + uid, 8.4, 92, "se") + stpStar(15.5, 60, 2.6, c) + stpStar(104.5, 60, 2.6, c);
+    o += stpAr(ar, 60, 42, 11.5, 42) + img(44, 50, 28) + (dt ? stpTxt(dt, 60, 83.5, 5.6, 40, "sd") : "");
   } else if (k === "oval") {
-    o += '<defs><path id="ta' + uid + '" d="M17 60A43 34 0 0 1 103 60"/><path id="tb' + uid + '" d="M10 60A50 41 0 0 0 110 60"/>' + mask(0, 42, 56, 30) + '</defs>';
-    o += '<ellipse cx="60" cy="60" rx="57" ry="47"' + F + ' stroke-width="3"' + dash + '/><ellipse cx="60" cy="60" rx="40" ry="31"' + F + ' stroke-width="1.6"/>';
-    o += stpOnArc(ar, "ta" + uid, 11.5, 86, "sa", 1) + stpOnArc(en, "tb" + uid, 8.2, 100, "se");
-    o += img(0, 42, 56, 30) + (dt ? stpTxt(dt, 60, 83, 6, 44, "sd") : "");
+    o += '<defs><path id="tb' + uid + '" d="M14 60A46 37 0 0 0 106 60"/><path id="tt' + uid + '" d="M16.5 60A43.5 34.5 0 0 1 103.5 60"/>' + mask(46, 54, 26) + '</defs>';
+    o += '<ellipse cx="60" cy="60" rx="57" ry="48"' + F + ' stroke-width="2.6"' + dash + '/><ellipse cx="60" cy="60" rx="52.5" ry="43.5"' + F + ' stroke-width=".8"/><ellipse cx="60" cy="60" rx="39" ry="30"' + F + ' stroke-width="1.3"/>';
+    o += stpOnArc("Hashemite Kingdom of Jordan", "tt" + uid, 5.2, 104, "sk") + stpOnArc(en, "tb" + uid, 8, 92, "se") + stpStar(14, 60, 2.4, c) + stpStar(106, 60, 2.4, c);
+    o += stpAr(ar, 60, 44.5, 10.5, 46) + img(46, 54, 24) + (dt ? stpTxt(dt, 60, 80.5, 5.4, 40, "sd") : "");
   } else if (k === "rect") {
-    o += '<defs>' + mask(0, 32, 76, 46) + '</defs><rect x="5" y="12" width="110" height="96" rx="6"' + F + ' stroke-width="3"' + dash + '/><rect x="11" y="18" width="98" height="84" rx="3"' + F + ' stroke-width="1.2"/>';
-    o += '<path d="M11 31H109M11 84H109"' + F + ' stroke-width="1.2"/>' + stpTxt(ar, 60, 28.5, 11, 88, "sa", 1) + img(0, 34, 76, 46) + stpTxt(en, 60, 93, 8.4, 90, "se") + (dt ? stpTxt(dt, 60, 100.5, 6, 60, "sd") : "");
+    o += '<defs>' + mask(36, 80, 42) + '</defs><rect x="5" y="10" width="110" height="100" rx="4"' + F + ' stroke-width="2.6"' + dash + '/><rect x="10" y="15" width="100" height="90" rx="1.5"' + F + ' stroke-width=".8"/>';
+    o += '<path d="M10 33H110M10 84H110"' + F + ' stroke-width=".8"/>' + dots("M14 36.5H106") + dots("M14 80.5H106");
+    [[10, 15], [110, 15], [10, 105], [110, 105]].forEach(function (q) { o += '<path d="M' + q[0] + ' ' + (q[1] - 3.2) + 'L' + (q[0] + 3.2) + ' ' + q[1] + 'L' + q[0] + ' ' + (q[1] + 3.2) + 'L' + (q[0] - 3.2) + ' ' + q[1] + 'Z" fill="' + c + '"/>'; });
+    o += stpAr(ar, 60, 29, 13, 84) + img(39, 80, 40) + stpTxt(en, 60, 94, 8.4, 88, "se") + (dt ? stpTxt(dt, 60, 101.5, 5.4, 50, "sd") : "");
   } else {
-    o += '<defs>' + mask(0, 34, 62, 44) + '</defs><path d="M33 6H87L115 60 87 114H33L5 60Z"' + F + ' stroke-width="3" stroke-linejoin="round"' + dash + '/><path d="M37 13H83L108 60 83 107H37L12 60Z"' + F + ' stroke-width="1.2" stroke-linejoin="round"/>';
-    o += stpTxt(ar, 60, 29, 11, 56, "sa", 1) + img(0, 34, 62, 44) + stpTxt(en, 60, 90, 7.6, 66, "se") + (dt ? stpTxt(dt, 60, 99, 6, 40, "sd") : "");
+    o += '<defs>' + mask(38, 62, 40) + '</defs><path d="M33 5H87L115.5 60 87 115H33L4.5 60Z"' + F + ' stroke-width="2.6" stroke-linejoin="round"' + dash + '/><path d="M36.5 11H83.5L109 60 83.5 109H36.5L11 60Z"' + F + ' stroke-width=".8" stroke-linejoin="round"/>';
+    o += dots("M30 35H90") + dots("M30 84H90") + stpStar(19, 60, 2.4, c) + stpStar(101, 60, 2.4, c);
+    o += stpAr(ar, 60, 29, 12.5, 56) + img(38, 62, 44) + stpTxt(en, 60, 94, 7.8, 62, "se") + (dt ? stpTxt(dt, 60, 101.5, 5.2, 36, "sd") : "");
   }
   return o + '</svg>';
 }

@@ -263,12 +263,14 @@
 .passs.cur{background:color-mix(in srgb,var(--pl,#7b5cff) 12%,transparent)}
 .stp{position:relative;aspect-ratio:1;color:var(--sc)}
 .stpi{position:absolute;inset:0;rotate:var(--r)}
-.stp.got .stpi{-webkit-mask-image:var(--grain);mask-image:var(--grain);-webkit-mask-size:110px;mask-size:110px;opacity:.93}
+.stp.got .stpi{-webkit-mask-image:var(--grain);mask-image:var(--grain);-webkit-mask-size:110px;mask-size:110px;opacity:.95}
+.stp.got svg{filter:drop-shadow(0 0 .3px currentColor)}
 .stp:not(.got) .stpi{opacity:.6}
 .stp svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.stp text{fill:var(--sc);font-family:"Rubik",system-ui,sans-serif;font-weight:800;letter-spacing:.06em}
-.stp text.sa{font-family:"Readex Pro","Noto Naskh Arabic",sans-serif;font-weight:700;letter-spacing:0}
-.stp text.sd{font-weight:700;letter-spacing:.08em;opacity:.85}
+.stp text{fill:var(--sc);font-family:"Readex Pro",system-ui,sans-serif;font-weight:600;letter-spacing:.14em}
+.stp text.sa{font-family:"Noto Naskh Arabic","Readex Pro",serif;font-weight:700;letter-spacing:0}
+.stp text.sk{font-weight:500;letter-spacing:.22em;opacity:.8}
+.stp text.sd{font-weight:500;letter-spacing:.18em;opacity:.85}
 .stl{position:absolute;right:0;top:0;width:20%;height:20%;display:grid;place-items:center;border-radius:50%;background:var(--card);color:#9a9db0;box-shadow:0 0 0 1.5px #c9ccd8}
 .stl svg{position:static;width:60%;height:60%}
 .stp.thunk .stpi{animation:stpThunk .55s cubic-bezier(.2,1.6,.4,1) both;animation-delay:.25s}
