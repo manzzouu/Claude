@@ -405,7 +405,7 @@ function runPool(id) {
 }
 VIEWS.run = function () {
   var id = plCur(), P = PL[id], best = (S.runBest || {})[id] || 0;
-  return '<h1>Word Run <span class="ar" style="font-size:1.2rem">سِباق الكَلِمات</span></h1><p>You run through ' + esc(P.n) + '. The prompt shows an English word: <b>run into the matching Arabic word</b> and <b>jump over the wrong ones</b>. Grab food in the air for <b>+10 HP</b>. Tap, click or press Space to jump.</p>' +
+  return '<h1>Word Run <span class="ar" style="font-size:1.2rem">سِباق الكَلِمات</span></h1><p class="rintro">Run into the Arabic for the English word. Jump the others. Tap anywhere on the street to jump.</p>' +
     '<div class="card runc"><div id="runStage"></div></div><div class="runfoot"><span class="pill">' + ic("trophy") + 'Best here: ' + best + '</span><span class="pill">' + ic("star") + 'Stamp needs 100</span><a class="btn sm ghost" href="#journey">' + ic("map") + 'Change place</a></div>';
 };
 VIEWS.run.after = function () {
@@ -421,80 +421,109 @@ VIEWS.run.after = function () {
   rn.innerHTML = (A.pet && A.pet !== "none" ? '<div class="wpet" style="width:' + n1(34 * k) + 'px">' + petSVG(A.pet) + '</div>' : "") + '<div class="rbody" style="width:' + n1(84 * k * 120 / 164) + 'px">' + avatarSVG(A, "run") + '</div>';
   sc.appendChild(rn);
   var ov = document.createElement("div"); ov.className = "rover"; sc.appendChild(ov);
+  var bsvg = null;
   var ws = $$(".ws.jsx", sc), tws = PL[id].tw.map(function (w) { return w * k; });
-  var G = { pool: runPool(id), hearts: 3, score: 0, combo: 0, bestCombo: 0, right: 0, missed: [], t: 75, dist: 0, v: 190, y: 0, vy: 0, items: [], wave: null, on: false, last: 0, raf: 0, nextFood: 2 };
+  var G = sc.__G = { pool: runPool(id), hearts: 3, score: 0, combo: 0, bestCombo: 0, right: 0, missed: [], t: 75, dist: 0, v: 190, y: 0, vy: 0, items: [], wave: null, on: false, last: 0, raf: 0, nextFood: 2 };
   function hudDraw() { hud.innerHTML = '<span class="rh" aria-label="' + G.hearts + ' hearts">' + [0, 1, 2].map(function (i) { return '<i class="' + (i < G.hearts ? "on" : "") + '">' + ic("heart") + '</i>'; }).join("") + '</span><span><b>' + G.score + '</b> pts</span>' + (G.combo > 1 ? '<span class="rc">x' + G.combo + '</span>' : "") + '<span>' + ic("clock") + Math.max(0, Math.ceil(G.t)) + 's</span>'; }
   function say(t) { try { speak(t); } catch (e) { } }
   function pop(txt, x, y, cls) { var d = document.createElement("div"); d.className = "rpop " + (cls || ""); d.textContent = txt; d.style.left = n1(x * k) + "px"; d.style.bottom = n1((WH - y) * k) + "px"; sc.appendChild(d); setTimeout(function () { d.remove(); }, 1000); }
-  function newWave() {
+  /* a new wave drops in as soon as the last one is over: its first word lands 1.8 s ahead of the runner
+     (time to read the prompt), the next ones follow at least 1.3 s apart */
+  function spawnWave() {
     var pool = G.pool, tgt = pool[Math.floor(Math.random() * pool.length)], others = pool.filter(function (w) { return w !== tgt; }), ch = [tgt];
     while (ch.length < 3 && others.length) ch.push(others.splice(Math.floor(Math.random() * others.length), 1)[0]);
     ch.sort(function () { return Math.random() - 0.5; });
-    G.wave = { t: tgt, done: false };
-    pr.innerHTML = '<small>Find</small><b>' + esc(tgt[1]) + '</b><button class="rsay" aria-label="Hear the Arabic">' + ic("speaker") + '</button>';
-    pr.querySelector(".rsay").onclick = function (e) { e.stopPropagation(); say(tgt[0]); };
-    var x = sc.clientWidth / k + 40;
-    ch.forEach(function (w) {
-      var wd = 34 + w[0].length * 8, el = document.createElement("div"); el.className = "rchip"; el.innerHTML = '<span class="ar">' + w[0] + '</span>';
-      el.style.width = n1(wd * k) + "px"; el.style.bottom = n1((WH - GR) * k) + "px"; layer.appendChild(el);
-      G.items.push({ kind: "w", w: w, ok: w === tgt, x: x, wd: wd, el: el, wave: G.wave });
-      x += wd + 170 + Math.random() * 110;
+    var wave = { t: tgt, done: false, items: [] };
+    /* words are spaced by time, not distance: at any speed there is at least ~1.3 s between two words,
+       a full jump (0.9 s) plus time to land and decide; between two waves there is a little more, to read the new prompt */
+    var x = RX + Math.max(330, G.v * 1.8), fx = 0;
+    ch.forEach(function (w, i) {
+      var wd = Math.min(130, 30 + w[0].length * 7), el = document.createElement("div"); el.className = "rchip"; el.innerHTML = '<span class="ar">' + w[0] + '</span>';
+      el.style.width = n1(wd * k) + "px"; el.style.bottom = n1((WH - GR) * k) + "px"; el.style.transform = "translate3d(" + n1(x * k) + "px,0,0)"; layer.appendChild(el);
+      var it = { kind: "w", w: w, ok: w === tgt, x: x, wd: wd, el: el, wave: wave }; G.items.push(it); wave.items.push(it);
+      var gap = Math.max(230, G.v * 1.3) + Math.random() * 70;
+      if (i === 0) fx = x + wd + gap / 2 - 22;
+      el.firstChild.style.animationDelay = (i * 0.08) + "s"; x += wd + gap;
     });
+    showWave(wave);
     if (--G.nextFood <= 0) {
       G.nextFood = 2 + Math.floor(Math.random() * 2);
       var fs = PL[id].food, f = fs[Math.floor(Math.random() * fs.length)], fe = document.createElement("div"); fe.className = "rfood"; fe.innerHTML = foodSVG(f) + '<em>+10 HP</em>';
       fe.style.width = n1(44 * k) + "px"; fe.style.bottom = n1((WH - GR + 100) * k) + "px"; layer.appendChild(fe);
-      G.items.push({ kind: "f", f: f, x: sc.clientWidth / k + 130, wd: 44, el: fe });
+      G.items.push({ kind: "f", f: f, x: fx, wd: 44, el: fe });
     }
+  }
+  function showWave(w) {
+    G.wave = w; var tgt = w.t;
+    pr.innerHTML = '<small>Find</small><b>' + esc(tgt[1]) + '</b><button class="rsay" aria-label="Hear the Arabic">' + ic("speaker") + '</button>';
+    pr.querySelector(".rsay").onclick = function (e) { e.stopPropagation(); say(tgt[0]); };
+    pr.classList.remove("rnew"); void pr.offsetWidth; pr.classList.add("rnew");
   }
   function hit(it) {
     it.gone = true;
     if (it.kind === "f") {
       it.el.classList.add("got"); var F = FOODS[it.f];
       if (G.hearts < 3) { G.hearts++; pop("+10 HP", RX, GR - 120, "hp"); } else { G.score += 5; pop("+5", RX, GR - 120, "hp"); }
-      FX.play("coin"); toast(F[1] + "  " + F[0]); say(F[0]); hudDraw(); return;
+      FX.play("coin"); pop(F[1], RX + 40, GR - 150, "hp"); say(F[0]); hudDraw(); return;
     }
     if (it.ok) {
       G.combo++; G.bestCombo = Math.max(G.bestCombo, G.combo); G.right++; var pts = 10 + Math.min(10, (G.combo - 1) * 2); G.score += pts;
       it.el.classList.add("got"); pop("+" + pts, RX + 10, GR - 80); FX.play(G.combo > 2 ? "combo" : "ok"); say(it.w[0]);
       it.wave.done = true; G.items.forEach(function (o) { if (o.wave === it.wave && !o.gone) { o.gone = true; o.el.classList.add("fade"); } });
+
     } else {
       G.hearts--; G.combo = 0; it.el.classList.add("bad"); sc.classList.remove("rshake"); void sc.offsetWidth; sc.classList.add("rshake"); FX.play("bad");
       pop("✗ " + it.w[1], RX + 10, GR - 80, "no"); if (G.missed.indexOf(it.wave.t) < 0) G.missed.push(it.wave.t);
     }
     hudDraw();
   }
-  function jump() { if (G.on && G.y >= -2) { G.vy = -640; FX.play("swipe"); } }
+  /* a tap always counts: on the ground it jumps at once; a tap up to 0.18 s before landing is kept and fires on landing */
+  var JV = -700, GRAV = 1500;
+  function jump() {
+    if (!G.on) return;
+    if (G.y >= -2) { G.vy = JV; G.y = -0.5; G.buf = 0; rn.classList.remove("rland"); rn.classList.add("rup"); FX.play("swipe"); }
+    else G.buf = 0.18;
+  }
   function step(ts) {
     if (!G.on) return;
     var dt = Math.min(0.05, (ts - (G.last || ts)) / 1000); G.last = ts;
-    G.t -= dt; G.v = Math.min(310, G.v + dt * 2.2); G.dist += G.v * dt;
-    G.vy += 1600 * dt; G.y = Math.min(0, G.y + G.vy * dt); if (G.y >= 0) G.vy = 0;
-    for (var i = 0; i < 3; i++) if (ws[i]) ws[i].style.transform = "translateX(" + n1(-((G.dist * [0.13, 0.34, 1][i] * k) % tws[i])) + "px)";
-    rn.style.transform = "translateY(" + n1(G.y * k) + "px)";
-    var bsvg = rn.querySelector(".av2"); if (bsvg) { var ps = G.y < -2 ? "jump" : "run"; if (bsvg.getAttribute("data-pose") !== ps) bsvg.setAttribute("data-pose", ps); }
-    G.items.forEach(function (it) {
-      it.x -= G.v * dt; it.el.style.transform = "translateX(" + n1(it.x * k) + "px)";
-      if (it.gone) return;
-      if (it.x < RX + 12 && it.x + it.wd > RX - 12) {
-        if (it.kind === "w" && G.y > -30) hit(it);
-        else if (it.kind === "f" && G.y < -60) hit(it);
+    G.t -= dt; G.v = Math.min(290, G.v + dt * 1.8);
+    var V = G.v; G.dist += V * dt;
+    var wasAir = G.y < -2;
+    if (wasAir || G.vy < 0) { G.vy += GRAV * dt; G.y = Math.min(0, G.y + G.vy * dt); }
+    if (G.y >= 0) { G.y = 0; G.vy = 0; if (wasAir) { rn.classList.remove("rup"); rn.classList.add("rland"); G.landT = 0.16; if (G.buf > 0) jump(); } }
+    G.buf = Math.max(0, (G.buf || 0) - dt); if (G.landT > 0 && (G.landT -= dt) <= 0) rn.classList.remove("rland");
+    for (var i = 0; i < 3; i++) if (ws[i]) ws[i].style.transform = "translate3d(" + n1(-((G.dist * [0.13, 0.34, 1][i] * k) % tws[i])) + "px,0,0)";
+    rn.style.transform = "translate3d(0," + n1(G.y * k) + "px,0)";
+    if (bsvg) { var ps = G.y < -2 ? "jump" : "run"; if (G.pose !== ps) { G.pose = ps; bsvg.setAttribute("data-pose", ps); } }
+    for (var j = 0; j < G.items.length; j++) {
+      var it = G.items[j];
+      it.x -= V * dt; it.el.style.transform = "translate3d(" + n1(it.x * k) + "px,0,0)";
+      if (it.gone) continue;
+      /* hit boxes: the runner's feet (RX ± 10) against the word without its rounded ends */
+      if (it.x + 10 < RX + 10 && it.x + it.wd - 10 > RX - 10) {
+        if (it.kind === "w" && G.y > -24) hit(it);
+        else if (it.kind === "f" && G.y < -55) hit(it);
       }
-      if (it.kind === "w" && it.ok && !it.gone && it.x + it.wd < RX - 12) { it.gone = true; it.wave.done = true; G.hearts--; G.combo = 0; FX.play("bad"); it.el.classList.add("bad"); pop("Missed: " + it.w[0], RX, GR - 90, "no"); if (G.missed.indexOf(it.w) < 0) G.missed.push(it.w); hudDraw(); }
-    });
+      if (it.kind === "w" && it.ok && !it.gone && it.x + it.wd - 10 < RX - 10) { it.gone = true; it.wave.done = true; G.hearts--; G.combo = 0; FX.play("bad"); it.el.classList.add("bad"); pop("Missed: " + it.w[0], RX, GR - 90, "no"); if (G.missed.indexOf(it.w) < 0) G.missed.push(it.w); hudDraw(); }
+    }
     G.items = G.items.filter(function (it) { if (it.x + it.wd < -60) { it.el.remove(); return false; } return true; });
-    var waveLeft = G.items.some(function (it) { return it.kind === "w" && it.wave === G.wave && it.x + it.wd > RX - 30; });
-    if (!G.wave || !waveLeft) newWave();
+    if (G.wave && (G.wave.done || G.wave.items.every(function (o) { return o.x + o.wd - 10 < RX - 10; }))) G.wave = null;
+    if (!G.wave) spawnWave();
     if (Math.ceil(G.t) !== G._ts) { G._ts = Math.ceil(G.t); hudDraw(); }
     if (G.hearts <= 0 || G.t <= 0) { end(); return; }
     G.raf = requestAnimationFrame(step);
   }
   function start() {
-    layer.innerHTML = ""; G.items = []; G.hearts = 3; G.score = 0; G.combo = 0; G.bestCombo = 0; G.right = 0; G.missed = []; G.t = 75; G.v = 190; G.dist = 0; G.y = 0; G.vy = 0; G.wave = null; G.nextFood = 2; G.last = 0;
-    ov.hidden = true; G.on = true; hudDraw(); FX.play("tap"); G.raf = requestAnimationFrame(step);
+    layer.innerHTML = ""; G.items = []; G.hearts = 3; G.score = 0; G.combo = 0; G.bestCombo = 0; G.right = 0; G.missed = []; G.t = 75; G.v = 190; G.dist = 0; G.y = 0; G.vy = 0; G.wave = null; G.nextFood = 2; G.last = 0; G.buf = 0; G.pose = "";
+    bsvg = rn.querySelector(".av2"); sc.classList.add("rplay");
+    ov.hidden = true; G.on = true; hudDraw(); FX.play("tap");
+    var r = sc.getBoundingClientRect(), bar = document.getElementById("tabbar"), bh = bar ? bar.getBoundingClientRect().height : 0;
+    if (r.top < 60 || r.bottom > window.innerHeight - bh - 8) window.scrollBy({ top: r.top - Math.max(64, (window.innerHeight - bh - r.height) / 2), behavior: "smooth" });
+    G.raf = requestAnimationFrame(step);
   }
   function end() {
-    G.on = false; cancelAnimationFrame(G.raf);
+    G.on = false; cancelAnimationFrame(G.raf); sc.classList.remove("rplay");
     var xp = Math.min(60, 5 + Math.round(G.score / 8)), cn = G.right + Math.floor(G.bestCombo / 3) * 2;
     S.runBest = S.runBest || {}; var nb = G.score > (S.runBest[id] || 0); if (nb) S.runBest[id] = G.score;
     var p = stampP(id); p.r = Math.max(p.r || 0, G.score); save();
@@ -530,42 +559,69 @@ VIEWS.talk = function () {
     '<div class="runfoot"><a class="btn sm ghost" href="#journey">' + ic("map") + 'Change place</a></div>';
 };
 VIEWS.talk.after = function () {
-  var id = plCur(), T = PL[id].talk, i = 0, tries = 0, good = 0, log = $("#tlog"), opt = $("#topt"), npcSvg = $(".tnpc svg"), meSvg = $(".tme svg"), tm = null;
+  var id = plCur(), T = PL[id].talk, i = 0, tries = 0, good = 0, log = $("#tlog"), opt = $("#topt"), npcSvg = $(".tnpc svg"), meSvg = $(".tme svg"), alive = true;
   wWatch(MAIN);
-  function line(who, ar, en) { var d = document.createElement("div"); d.className = "tline tl-" + who; d.innerHTML = '<div class="tb">' + A(ar) + '<span class="tl"></span><small>' + esc(en) + '</small></div>'; log.appendChild(d); fillTL(d); log.scrollTop = log.scrollHeight; return d; }
-  function turn() {
+  /* the conversation never talks over itself: each line is spoken to the end (or a safe time limit if audio fails)
+     before the next bubble appears, and the reply buttons show only after the speaker has finished */
+  function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  function talkSay(ar, el) {
+    var cap = 2500 + String(ar).length * 140 / (S.rate || 1), p = null;
+    try { p = speak(ar, el); } catch (e) { p = null; }
+    return Promise.race([p || wait(900), wait(cap)]);
+  }
+  function line(who, ar, en) {
+    var d = document.createElement("div"); d.className = "tline tl-" + who;
+    d.innerHTML = '<div class="tb">' + A(ar) + '<span class="tl"></span><small>' + esc(en) + '</small>' + (who === "npc" ? '<button class="tre" aria-label="Hear it again">' + ic("speaker") + '</button>' : "") + '</div>';
+    var re = d.querySelector(".tre"); if (re) re.onclick = function () { speak(ar, re); };
+    log.appendChild(d); fillTL(d); log.scrollTop = log.scrollHeight; return d;
+  }
+  function typing() { var d = document.createElement("div"); d.className = "tline tl-npc ttyping"; d.innerHTML = '<div class="tb"><i></i><i></i><i></i></div>'; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+  function listening(who) { opt.innerHTML = '<p class="tlisten">' + ic("speaker") + '<span>' + esc(who) + ' is talking…</span></p>'; }
+  async function npcSays(ar, en) {
+    listening(T.who.split(",")[0]);
+    var ty = typing(); await wait(500); log.removeChild(ty); if (!alive) return false;
+    var d = line("npc", ar, en); if (npcSvg) npcSvg.setAttribute("data-pose", "wave");
+    d.classList.add("now"); await talkSay(ar, d.querySelector(".tre")); d.classList.remove("now");
+    if (npcSvg) npcSvg.setAttribute("data-pose", "idle");
+    await wait(250); return alive;
+  }
+  async function turn() {
     if (i >= T.lines.length) return finish();
     var L = T.lines[i]; tries = 0;
-    line("npc", L[0], L[1]); if (npcSvg) { npcSvg.setAttribute("data-pose", "wave"); }
-    try { speak(L[0]); } catch (e) { }
+    if (!(await npcSays(L[0], L[1]))) return;
     var os = L[2].slice().sort(function () { return Math.random() - 0.5; });
-    opt.innerHTML = '<p class="k">Your reply:</p>' + os.map(function (o) { return '<button class="topb" data-ok="' + (o[2] ? 1 : 0) + '" data-en="' + esc(o[1]) + '" data-ar="' + esc(o[0]) + '"><span class="ar">' + esc(o[0]) + '</span><small>' + esc(o[1]) + '</small></button>'; }).join("");
+    opt.innerHTML = '<p class="k">Your reply:</p>' + os.map(function (o, n) { return '<button class="topb" style="animation-delay:' + (n * 0.06) + 's" data-ok="' + (o[2] ? 1 : 0) + '" data-en="' + esc(o[1]) + '" data-ar="' + esc(o[0]) + '"><span class="ar">' + esc(o[0]) + '</span><small>' + esc(o[1]) + '</small></button>'; }).join("");
   }
-  function finish() {
-    line("npc", T.end[0], T.end[1]); try { speak(T.end[0]); } catch (e) { }
+  async function finish() {
+    if (!(await npcSays(T.end[0], T.end[1]))) return;
     if (npcSvg) npcSvg.setAttribute("data-pose", "cheer"); if (meSvg) meSvg.setAttribute("data-pose", "cheer");
     var p = stampP(id), first = !p.t; p.t = 1; save();
     opt.innerHTML = '<div class="tdone"><h3>Conversation done!</h3><p>' + good + ' of ' + T.lines.length + ' right on the first try.' + (T.tip ? ' <b>Custom:</b> ' + esc(T.tip) : "") + '</p><div class="row"><button class="btn" data-again>' + ic("loop") + 'Talk again</button><a class="btn pink" href="#run">' + ic("rocket") + 'Word Run</a></div></div>';
     addXP(first ? 15 : 5, "Street talk"); confetti(50); FX.play("win");
     stampCheck(id);
   }
-  opt.onclick = function (e) {
+  opt.onclick = async function (e) {
     if (e.target.closest("[data-again]")) { route(); return; }
     var b = e.target.closest(".topb"); if (!b || b.disabled) return;
     if (b.getAttribute("data-ok") === "1") {
       $$(".topb", opt).forEach(function (x) { x.disabled = true; }); b.classList.add("ok");
       if (!tries) { good++; coins(3, "talk"); }
-      FX.play("ok"); line("me", b.getAttribute("data-ar"), b.getAttribute("data-en"));
-      if (meSvg) { meSvg.setAttribute("data-pose", "wave"); setTimeout(function () { meSvg.setAttribute("data-pose", "idle"); }, 1400); }
-      try { speak(b.getAttribute("data-ar")); } catch (x) { }
-      i++; tm = setTimeout(turn, 1700);
+      FX.play("ok");
+      var ar = b.getAttribute("data-ar"), d = line("me", ar, b.getAttribute("data-en"));
+      opt.innerHTML = '<p class="tlisten">' + ic("mic") + '<span>You say it…</span></p>';
+      if (meSvg) meSvg.setAttribute("data-pose", "wave");
+      d.classList.add("now"); await talkSay(ar); d.classList.remove("now");
+      if (meSvg) meSvg.setAttribute("data-pose", "idle");
+      if (!alive) return;
+      await wait(350); if (!alive) return;
+      i++; turn();
     } else {
       tries++; b.classList.add("no"); b.disabled = true; FX.play("bad");
       toast("That means \"" + b.getAttribute("data-en") + "\". Try another.", "x");
     }
   };
   turn();
-  cleanup = function () { opt.onclick = null; clearTimeout(tm); };
+  cleanup = function () { alive = false; opt.onclick = null; try { stopSpeak(); } catch (e) { } };
 };
 
 /* =====================================================================

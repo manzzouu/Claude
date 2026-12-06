@@ -136,8 +136,12 @@ function pxrWorkerReady() {
 }
 
 /* ---------- finished tiles are kept on the device, so a place is only ever drawn once ---------- */
-var PXR_VER = "14";   /* raise this whenever any place art changes, so saved tiles are drawn again */
+var PXR_VER = "15";   /* raise this whenever any place art changes, so saved tiles are drawn again */
 var PXR_DB = null;
+/* the tiles shipped as files (js/tilemap.js) are used first; drawing on the device is only the fallback */
+var PXR_OK = window.PXR_FILES && PXR_FILES.v === "15" && !/[?&]nofiles/.test(location.search);
+function pxrFile(key) { return PXR_OK && PXR_FILES.m[key] && !PXR_FILES.bad ? PXR_FILES.m[key] : null; }
+function pxrDataURL(b) { return new Promise(function (ok, no) { var f = new FileReader(); f.onload = function () { ok(f.result); }; f.onerror = no; f.readAsDataURL(b); }); }
 function pxrDB() {
   if (PXR_DB) return PXR_DB;
   return PXR_DB = new Promise(function (ok) {
@@ -320,8 +324,12 @@ async function pxrPump() {
     var j = PXR.q.shift(), key = j[0], ck = key + "-" + PL[j[1]].tw[j[2]], r = null; PXR.qk[key] = 2;
     try {
       r = await pxrGet(ck);
-      if (!r) { r = await pxrBuild(j[1], j[2], j[3]); if (typeof r !== "string") pxrPut(ck, r); }
-      PXR.url[key] = typeof r === "string" ? r : URL.createObjectURL(r);
+      if (typeof r !== "string") {   /* only text is kept: some phones hand back saved Blobs that no longer display */
+        r = await pxrBuild(j[1], j[2], j[3]);
+        if (typeof r !== "string") r = await pxrDataURL(r);
+        pxrPut(ck, r);
+      }
+      PXR.url[key] = r;
     } catch (e) { if (window.console) console.warn("pixel tile", key, e); PXR.url[key] = PXR_BLANK; }
     delete PXR.qk[key];
     pxrShow(key);
@@ -338,10 +346,11 @@ function pxrShow(key) {
 
 /* ---------- hooks into the scene builder ---------- */
 tileSVG = function (id, li, sk, k) {
-  var key = pxrKey(id, li, sk), u = PXR.url[key], w = Math.round(PL[id].tw[li] * k);
-  var lazy = !u && k < 0.45;   /* small previews wait until they scroll near the screen */
+  var key = pxrKey(id, li, sk), f = !PXR.url[key] && pxrFile(key), w = Math.round(PL[id].tw[li] * k), h = Math.round(WH * k);
+  if (f) return '<img class="pxt in" data-pxk="' + key + '" src="' + f + '" width="' + w + '" height="' + h + '" alt="" draggable="false" decoding="async"' + (k < 0.45 ? ' loading="lazy"' : "") + '>';
+  var u = PXR.url[key], lazy = !u && k < 0.45;   /* small previews wait until they scroll near the screen */
   if (!u) { if (lazy) pxrLazySoon(); else pxrWant(key, id, li, sk, true); }
-  return '<img class="pxt' + (u ? " in" : lazy ? " lazy" : "") + '" data-pxk="' + key + '" src="' + (u || PXR_BLANK) + '" width="' + w + '" height="' + Math.round(WH * k) + '" alt="" draggable="false" decoding="async">';
+  return '<img class="pxt' + (u ? " in" : lazy ? " lazy" : "") + '" data-pxk="' + key + '" src="' + (u || PXR_BLANK) + '" width="' + w + '" height="' + h + '" alt="" draggable="false" decoding="async">';
 };
 applyPlace = function () {
   var id = plCur(), sk = seasonFor(id), key = pxrKey(id, 0, sk);
@@ -350,7 +359,8 @@ applyPlace = function () {
   if (!bg) { bg = document.createElement("div"); bg.id = "wbg"; bg.setAttribute("aria-hidden", "true"); document.body.insertBefore(bg, document.body.firstChild); }
   if (bg.getAttribute("data-pk") !== key) {
     bg.setAttribute("data-pk", key); bg.innerHTML = "";
-    if (PXR.url[key]) bg.style.backgroundImage = "url(" + PXR.url[key] + ")"; else { bg.style.backgroundImage = "none"; pxrWant(key, id, 0, sk); }
+    var f = pxrFile(key) || PXR.url[key];
+    if (f) bg.style.backgroundImage = "url(" + f + ")"; else { bg.style.backgroundImage = "none"; pxrWant(key, id, 0, sk); }
   }
 };
 var PXR_IO = null, PXR_LZ = 0;
@@ -362,5 +372,14 @@ function pxrLazyScan() {
   Array.prototype.forEach.call(document.querySelectorAll("img.pxt.lazy"), function (im) { if (PXR_IO) PXR_IO.observe(im); else want(im); });
 }
 /* warm the next place quietly once the app is idle */
-function pxrWarm(id) { if (!id || !PL[id]) return; var sk = seasonFor(id); for (var li = 0; li < 3; li++) pxrWant(pxrKey(id, li, sk), id, li, sk); }
+function pxrWarm(id) {
+  if (!id || !PL[id]) return; var sk = seasonFor(id);
+  for (var li = 0; li < 3; li++) { var key = pxrKey(id, li, sk), f = pxrFile(key); if (f) { var im = new Image(); im.decoding = "async"; im.src = f; } else pxrWant(key, id, li, sk); }
+}
+/* a shipped tile that fails to load (offline copy, old cache) is drawn on the device instead */
+document.addEventListener("error", function (e) {
+  var im = e.target; if (!im || im.tagName !== "IMG" || !im.classList.contains("pxt")) return;
+  var k = im.getAttribute("data-pxk"), src = im.getAttribute("src") || ""; if (!k || src.indexOf("tiles/") !== 0) return;
+  PXR_FILES.bad = true; var p = k.split("-"); im.classList.remove("in"); im.src = PXR_BLANK; pxrWant(k, p[0], +p[1], p.slice(2).join("-"), true);
+}, true);
 window.addEventListener("load", function () { setTimeout(function () { try { pxrWarm(plCur()); } catch (e) { } }, 30); });

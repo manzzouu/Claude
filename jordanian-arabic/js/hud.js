@@ -111,12 +111,13 @@ function hudAria() { ["pXP", "pRank", "pStreak"].forEach(function (k) { var e = 
 /* ================= place theme =================
    The place you are in tints the app: its sky washes the top of each page, its skyline runs along the top bar
    and the tab bar, its accent colours the XP panel, and its host cheers your missions. */
+function pxrAbs(u) { if (/^(data|blob):/.test(u)) return u; var a = document.createElement("a"); a.href = u; return a.href || u; }
 function plTheme() {
   var id = plCur(), P = PL[id], r = document.documentElement; if (!P) return;
   r.style.setProperty("--pl", P.ink); r.style.setProperty("--pl-sky", P.sky); r.setAttribute("data-pl", id);
   r.classList.toggle("pl-night", !!P.night);
-  var u = PXR.url[pxrKey(id, 0, seasonFor(id))];
-  if (u) r.style.setProperty("--pl-far", "url(" + u + ")"); else r.style.removeProperty("--pl-far");
+  var k0 = pxrKey(id, 0, seasonFor(id)), u = (typeof pxrFile === "function" && pxrFile(k0)) || PXR.url[k0];
+  if (u) r.style.setProperty("--pl-far", "url(\"" + pxrAbs(u) + "\")"); else r.style.removeProperty("--pl-far");
 }
 (function () {
   var _ap = applyPlace;

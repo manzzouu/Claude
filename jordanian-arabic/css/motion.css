@@ -1,0 +1,28 @@
+/* bold motion from the avatar and the places (see js/motion.js) */
+#swoosh{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden;visibility:hidden}
+#swoosh.go{visibility:visible}
+#swoosh .swb{position:absolute;top:-10vh;bottom:-10vh;left:0;width:78vw;min-width:320px;
+  background:linear-gradient(90deg,transparent 0,color-mix(in srgb,var(--swc) 55%,transparent) 14%,var(--swc) 38%,color-mix(in srgb,var(--swc) 80%,#fff) 70%,transparent 100%);
+  transform:translate3d(-110%,0,0) skewX(-14deg);will-change:transform}
+#swoosh .swn{position:absolute;left:12%;top:38%;font-family:var(--f-ar,"Noto Naskh Arabic",serif);font-weight:700;font-size:clamp(72px,18vw,190px);line-height:1;color:#fff;opacity:.92;
+  -webkit-text-stroke:3px rgba(0,0,0,.18);transform:skewX(14deg);white-space:nowrap;text-shadow:0 8px 0 rgba(0,0,0,.12)}
+#swoosh .swa{position:absolute;right:6%;bottom:calc(10vh + 110px);width:clamp(70px,16vw,120px);transform:skewX(14deg)}
+#swoosh .swa svg{width:100%;height:auto;display:block}
+
+/* XP star flies to the counter */
+.xpfly{position:fixed;z-index:80;pointer-events:none;display:flex;align-items:center;gap:4px;margin:-16px 0 0 -16px;
+  color:#fff;font-weight:800;animation:xpFly .72s cubic-bezier(.5,-.3,.6,1) forwards;will-change:transform,opacity}
+.xpfly svg{width:32px;height:32px;fill:#ffd21f;stroke:#b8860b;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+.xpfly b{background:var(--vio,#7b5cff);border-radius:999px;padding:1px 8px;font-size:.9rem;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+@keyframes xpFly{0%{transform:translate3d(0,0,0) scale(.6);opacity:0}18%{transform:translate3d(0,-36px,0) scale(1.25);opacity:1}
+  100%{transform:translate3d(var(--dx),var(--dy),0) scale(.45);opacity:.2}}
+
+/* page titles land, a place-coloured stroke sweeps under them */
+.page>h1{position:relative;animation:h1In .55s cubic-bezier(.25,1.5,.45,1) both}
+.page>h1::after{content:"";position:absolute;left:0;bottom:-8px;height:6px;width:min(220px,60%);border-radius:3px;
+  background:linear-gradient(90deg,var(--pl,#7b5cff),color-mix(in srgb,var(--pl,#7b5cff) 30%,#ffd21f));transform-origin:left;animation:h1Line .6s .18s cubic-bezier(.2,.9,.3,1) both}
+@keyframes h1In{0%{opacity:0;transform:translateY(18px) scale(.92)}100%{opacity:1;transform:none}}
+@keyframes h1Line{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+html.same .page>h1,html.same .page>h1::after{animation:none}
+
+@media (prefers-reduced-motion: reduce){#swoosh{display:none}.xpfly{display:none}.page>h1,.page>h1::after{animation:none!important}}

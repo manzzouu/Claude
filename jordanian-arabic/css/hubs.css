@@ -1,0 +1,43 @@
+/* one clear menu: skill balance, meters, page tabs, back and day/night buttons */
+.skw{display:grid;gap:6px;margin:4px 2px 6px;padding:10px 12px;border-radius:16px;text-decoration:none;color:var(--ink);
+  background:color-mix(in srgb,var(--acc,#7b5cff) 9%,var(--card));border:1px solid color-mix(in srgb,var(--acc,#7b5cff) 22%,transparent)}
+nav.side a.skw{min-height:0;display:grid;padding:10px 12px}
+nav.side a.skw:hover{background:color-mix(in srgb,var(--acc,#7b5cff) 14%,var(--card))}
+.skh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.skh b{font-size:.9rem}.skh small{color:var(--mut);font-size:.75rem}
+.skbar{display:flex;gap:3px;height:10px}
+.skbar i{position:relative;border-radius:5px;background:color-mix(in srgb,var(--c) 18%,transparent);overflow:hidden}
+.skbar u{position:absolute;inset:0 auto 0 0;background:var(--c);border-radius:5px;transition:width .6s cubic-bezier(.2,.9,.3,1)}
+.skn{font-size:.78rem;color:var(--mut);line-height:1.3}
+.skm{margin-left:auto;flex:none;width:30px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--f),color-mix(in srgb,var(--c) 16%,transparent) var(--f))}
+nav.side a .bdg+.skm{margin-left:6px}
+nav.side a .bdg.nx{background:var(--acc,#7b5cff);color:#fff;font-size:.68rem;padding:1px 7px}
+
+/* tabs that join pages of one group */
+.hubt{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px 0 14px;padding:4px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}
+.hubt::-webkit-scrollbar{display:none}
+.hubt a{flex:1 0 auto;text-align:center;padding:8px 14px;border-radius:12px;text-decoration:none;color:var(--mut);font-weight:600;font-size:.9rem;white-space:nowrap;min-height:40px;display:grid;place-items:center;transition:background .2s,color .2s}
+.hubt a.on{background:var(--card);color:var(--ink);box-shadow:0 2px 0 color-mix(in srgb,var(--acc,#7b5cff) 55%,transparent),0 6px 16px -10px rgba(0,0,0,.4)}
+
+/* header: back and day/night */
+#backBtn[hidden]{display:none}
+#backBtn svg,#themeBtn svg{width:22px;height:22px}
+#themeBtn svg{transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+#themeBtn:active svg{transform:rotate(-60deg) scale(.85)}
+html.thx,html.thx body,html.thx .card,html.thx nav.side,html.thx header.top{transition:background-color .4s ease,color .4s ease,border-color .4s ease!important}
+@media (max-width:560px){
+  body.has-back #logo{display:none}
+  header.top{gap:6px}
+  header.top .pill{padding-left:6px;padding-right:8px}
+}
+@media (max-width:380px){header.top .pill.fire{display:none}}
+
+/* phones: one slim mission strip above the tab bar, no floating buddy over the page (the guide lives in Profile) */
+@media (max-width:560px){
+  body:not(.at-home) #buddy{display:none}
+  #misBar{right:8px!important;left:8px;padding:6px 6px 6px 8px;gap:8px;border-radius:18px}
+  #misBar .mb-t small,#misBar [data-mhome]{display:none}
+  #misBar .mb-ic{width:34px;height:34px;flex:none}
+  #misBar .mb-t b{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  #misBar .mb-t{min-width:0;flex:1}
+  body:has(#misBar.on) .page{padding-bottom:170px}
+}
