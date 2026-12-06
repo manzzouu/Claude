@@ -94,8 +94,8 @@ table.ex td{border-color:var(--line)}
 .tile{border:1.5px solid var(--line2)!important;border-radius:14px!important;box-shadow:0 4px 10px -8px rgba(36,30,120,.5)}
 .tile.ok{border-color:var(--grn)!important}.tile.bad{border-color:var(--red)!important}
 .fb{border:0;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line)}
-.bub,.msg,.dlg,.hitem,.sfin div,.formula,.heard,.dayg a,.avi,.avtab,.jthumb,.avp-stage,.snap{border-width:1px!important;border-color:var(--line2)!important}
-.formula,.heard{border-style:dashed!important}
+.bub,.msg,.dlg,.hitem,.sfin div,div.formula,.heard,.dayg a,.avi,.avtab,.jthumb,.avp-stage,.snap{border-width:1px!important;border-color:var(--line2)!important}
+div.formula,.heard{border-style:dashed!important}
 .lnode,.lvnum,.ck,.mic,.gs,.sdot,.storyl .num,.badge .med{border-width:2px!important;border-color:var(--line2)!important}
 
 /* ---------- side menu ---------- */

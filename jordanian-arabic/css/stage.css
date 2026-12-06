@@ -1,0 +1,52 @@
+/* the place is the interior (see js/stage.js), a docked bottom bar, and reading order for mixed text */
+:root{--acc:var(--pl,#7b5cff)}
+
+/* ---- street window at the top of every page ---- */
+.pstage{position:relative;display:block;height:132px;margin:0 0 18px;border-radius:24px;overflow:hidden;text-decoration:none;
+  border:1px solid color-mix(in srgb,var(--pl,#7b5cff) 35%,var(--line));box-shadow:0 14px 30px -20px color-mix(in srgb,var(--pl,#7b5cff) 80%,#000);isolation:isolate}
+.pstage .pstw{position:absolute;left:0;right:0;bottom:0}
+.pstage .pstw .wscene{border-radius:0;margin:0;box-shadow:none;border:0}
+@media (min-width:561px){.pstage{height:164px}}
+.stsign{position:absolute;left:12px;top:10px;z-index:8;display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 10px;border-radius:12px;
+  background:color-mix(in srgb,var(--pl,#7b5cff) 88%,#000);color:#fff;font-weight:700;font-size:.85rem;box-shadow:0 3px 0 rgba(0,0,0,.28);line-height:1.2}
+.stsign .ar{font-size:1.05rem;line-height:1.2}
+.stsign i{font-style:normal;font-weight:500;opacity:.8;font-size:.75rem;padding-left:8px;border-left:1px solid rgba(255,255,255,.35)}
+.pstage:active{transform:scale(.99)}
+
+/* ---- the side panel opens on the same street ---- */
+nav.side a.nstage{position:relative;display:block;height:104px;min-height:0;padding:0;margin:0 0 10px;border-radius:20px;overflow:hidden;border:1px solid color-mix(in srgb,var(--pl,#7b5cff) 35%,var(--line))}
+nav.side a.nstage .pstw{position:absolute;left:0;right:0;bottom:0}
+nav.side a.nstage svg{width:auto;height:auto;padding:0;border-radius:0;background:none;box-shadow:none}
+nav.side a.nstage .wscene{border-radius:0;margin:0}
+nav.side a.nstage .stsign{top:8px;left:8px;font-size:.78rem}
+
+/* ---- the place colours the interface ---- */
+.hubt a.on{box-shadow:0 2px 0 var(--pl,#7b5cff),0 6px 16px -10px rgba(0,0,0,.4)}
+nav.side a.on{background:color-mix(in srgb,var(--pl,#7b5cff) 13%,var(--card))!important;border-color:color-mix(in srgb,var(--pl,#7b5cff) 35%,transparent)!important}
+.card{border-top-color:color-mix(in srgb,var(--pl,#7b5cff) 45%,var(--line))}
+#wbg{opacity:.34!important;filter:none!important}
+[data-theme="dark"] #wbg{opacity:.3!important;filter:brightness(.6)!important}
+
+/* ---- Me tab is your face ---- */
+#tabbar a .mehead{display:block;width:36px;height:36px;border-radius:13px;overflow:hidden;background:color-mix(in srgb,var(--pl,#7b5cff) 14%,var(--card))}
+#tabbar a .mehead svg{width:100%;height:100%;display:block;padding:0;background:none!important;box-shadow:none}
+#tabbar a.on .mehead{box-shadow:0 0 0 2px var(--pl,#7b5cff)}
+
+/* ---- phones: a solid bar docked to the bottom edge, nothing floating over the page ---- */
+@media (max-width:760px){
+  #tabbar{left:0!important;right:0!important;bottom:0!important;border-radius:22px 22px 0 0!important;border-width:1px 0 0!important;
+    background:var(--card)!important;padding:6px 6px calc(8px + env(safe-area-inset-bottom))!important;overflow:visible!important;
+    box-shadow:0 -10px 28px -18px rgba(20,16,60,.45)!important}
+  #tabbar::before{border-radius:22px 22px 0 0!important}
+  .page{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}
+  #buddy{display:none!important}
+}
+#misBar{display:none!important}
+.top{background:var(--card)!important}
+
+/* ---- reading order for mixed English and Arabic (js/bidi.js) ---- */
+.archain{display:inline-block;direction:rtl;unicode-bidi:isolate;max-width:100%;vertical-align:middle;padding:0 .4em;margin:0 .1em;border-radius:10px;
+  background:color-mix(in srgb,var(--pl,#7b5cff) 9%,transparent);line-height:1.9}
+.archain .arw{display:inline-block;margin:0 .3em;color:var(--pl,#7b5cff);font-weight:800;font-family:var(--f-b);unicode-bidi:isolate}
+.arib{display:inline-block;max-width:100%;vertical-align:middle;text-align:right}
+.arnw{white-space:nowrap}

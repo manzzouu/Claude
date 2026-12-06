@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "css/game.css": {
-    "mtime": 1796518273.774933,
-    "seen": 1796529697.1751635,
-    "ast_hash": "ae37f0cc1db7d54e1c015963b585de68",
+    "mtime": 1796549952.8847504,
+    "seen": 1796550306.5498173,
+    "ast_hash": "0416fe76ec78c144a0bbe17fe9e6d053",
     "semantic_hash": ""
   },
   "css/world.css": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1796548513.6100976,
-    "seen": 1796549007.2628758,
-    "ast_hash": "ea0e6fd28de2259a13efd0e2e4b2f9a4",
+    "mtime": 1796550043.4510667,
+    "seen": 1796550306.549884,
+    "ast_hash": "d788c6a461f051fb900651bc3c343ae8",
     "semantic_hash": ""
   },
   "tools/voicepack/README.md": {
@@ -552,15 +552,15 @@
     "semantic_hash": ""
   },
   "css/hubs.css": {
-    "mtime": 1796548412.932817,
-    "seen": 1796549007.2627861,
-    "ast_hash": "741f45045ce421a7119a1941e1d90bf8",
+    "mtime": 1796550131.4969845,
+    "seen": 1796550306.5498197,
+    "ast_hash": "32dc3018cb5922a25d816bdcc208d072",
     "semantic_hash": ""
   },
   "css/motion.css": {
-    "mtime": 1796548688.1127145,
-    "seen": 1796549007.262791,
-    "ast_hash": "58755ba499b2bcaacd3cf666f45860b2",
+    "mtime": 1796549980.1189625,
+    "seen": 1796550306.5498233,
+    "ast_hash": "09e2ce47102c7f04c8daf7ff2314dc97",
     "semantic_hash": ""
   },
   "js/hubs.js": {
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "js/motion.js": {
-    "mtime": 1796548776.8328385,
-    "seen": 1796549007.2628314,
-    "ast_hash": "fb3358d6a92401206010cd53f2863912",
+    "mtime": 1796549983.0753326,
+    "seen": 1796550306.5498533,
+    "ast_hash": "9c40629f3c88707fccb4dc359f4c18f9",
     "semantic_hash": ""
   },
   "js/tilemap.js": {
@@ -897,6 +897,24 @@
     "mtime": 1796547692.63296,
     "seen": 1796549007.2629547,
     "ast_hash": "d41b43325791352f8c3bfe1cdb362939",
+    "semantic_hash": ""
+  },
+  "css/stage.css": {
+    "mtime": 1796550060.5569148,
+    "seen": 1796550306.5498247,
+    "ast_hash": "cc8f4e5ce4aaf1116b384f00305dd95c",
+    "semantic_hash": ""
+  },
+  "js/bidi.js": {
+    "mtime": 1796550175.854595,
+    "seen": 1796550306.5498338,
+    "ast_hash": "314c09452c3a1e8184a371f1817f8b17",
+    "semantic_hash": ""
+  },
+  "js/stage.js": {
+    "mtime": 1796550124.6115193,
+    "seen": 1796550306.5498676,
+    "ast_hash": "3f112c5b5fbcc93decd6529a26f3116e",
     "semantic_hash": ""
   }
 }

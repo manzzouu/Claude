@@ -1,48 +1,12 @@
 /* BOLD MOTION, built from the avatar and the places.
-   1. Moving between sections: a band in the current place's colour sweeps across the screen with the place name in
-      big Arabic letters, and your own avatar sprints along its edge. It runs on the compositor (transform only), never
-      delays the page, and is skipped for tab switches inside one group and for quick repeat taps.
+   1. (removed: the sweep between sections)
    2. Earning XP: a star flies from where you are to the XP counter, which bumps, and the mascot in the top bar hops.
    3. Page titles land with a bounce and a place-coloured underline sweeps under them (CSS).
    Everything is off for people who ask their device for reduced motion. */
 "use strict";
 
-var MO = { el: null, last: 0, hub: null, avKey: "" };
 function moReduced() { return RM || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
-function moGroup(h) {
-  var b = (h || "home").split("-")[0];
-  if (typeof HUB_OF !== "undefined" && HUB_OF[b]) return HUB_OF[b];
-  return ({ c: "course", l: "course", q: "course", exam: "course", s: "read" })[b] || b;
-}
-function moBuild() {
-  if (MO.el) return MO.el;
-  var d = document.createElement("div"); d.id = "swoosh"; d.setAttribute("aria-hidden", "true");
-  d.innerHTML = '<div class="swb"><span class="swn"></span><span class="swa"></span></div>';
-  document.body.appendChild(d); MO.el = d; return d;
-}
-function moSwoosh() {
-  if (moReduced()) return;
-  var d = moBuild(), id = plCur(), P = PL[id] || {}, A = S.av || AV0, k = JSON.stringify(A);
-  d.style.setProperty("--swc", P.ink || "#7b5cff");
-  d.querySelector(".swn").textContent = P.ar || "";
-  if (MO.avKey !== k) { MO.avKey = k; d.querySelector(".swa").innerHTML = avatarSVG(Object.assign({}, A, { pet: "none" }), "run"); }
-  /* Web Animations: starts on the compositor with no forced layout of the page that was just drawn */
-  var band = d.querySelector(".swb");
-  if (MO.anim) try { MO.anim.cancel(); } catch (e) { }
-  d.classList.add("go");
-  if (band.animate) {
-    MO.anim = band.animate([{ transform: "translate3d(-110%,0,0) skewX(-14deg)" }, { transform: "translate3d(" + Math.round(innerWidth * 1.1) + "px,0,0) skewX(-14deg)" }], { duration: 620, easing: "cubic-bezier(.55,.05,.35,1)" });
-    MO.anim.onfinish = function () { d.classList.remove("go"); };
-  } else { clearTimeout(MO.t); MO.t = setTimeout(function () { d.classList.remove("go"); }, 700); }
-}
-window.addEventListener("hashchange", function () {
-  var h = (location.hash || "#home").slice(1) || "home", g = moGroup(h), now = Date.now();
-  var same = g === MO.hub; MO.hub = g;
-  if (same || now - MO.last < 900 || document.body.classList.contains("modal-open")) { MO.last = now; return; }
-  MO.last = now; requestAnimationFrame(moSwoosh);
-});
-MO.hub = moGroup((location.hash || "#home").slice(1) || "home");
-
+/* the full-screen sweep between sections was removed at the user's request: pages change with no overlay */
 /* XP: a star flies to the counter */
 (function () {
   var _ax = addXP, lastTap = { x: innerWidth / 2, y: innerHeight * 0.6 };
@@ -63,7 +27,3 @@ MO.hub = moGroup((location.hash || "#home").slice(1) || "home");
     return r;
   };
 })();
-/* draw the sprinting avatar once while the app is idle, so the first sweep costs nothing */
-(window.requestIdleCallback || function (f) { return setTimeout(f, 1200); })(function () {
-  try { var d = moBuild(), A = S.av || AV0; MO.avKey = JSON.stringify(A); d.querySelector(".swa").innerHTML = avatarSVG(Object.assign({}, A, { pet: "none" }), "run"); } catch (e) { }
-});

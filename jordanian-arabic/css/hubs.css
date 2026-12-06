@@ -31,13 +31,5 @@ html.thx,html.thx body,html.thx .card,html.thx nav.side,html.thx header.top{tran
 }
 @media (max-width:380px){header.top .pill.fire{display:none}}
 
-/* phones: one slim mission strip above the tab bar, no floating buddy over the page (the guide lives in Profile) */
-@media (max-width:560px){
-  body:not(.at-home) #buddy{display:none}
-  #misBar{right:8px!important;left:8px;padding:6px 6px 6px 8px;gap:8px;border-radius:18px}
-  #misBar .mb-t small,#misBar [data-mhome]{display:none}
-  #misBar .mb-ic{width:34px;height:34px;flex:none}
-  #misBar .mb-t b{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-  #misBar .mb-t{min-width:0;flex:1}
-  body:has(#misBar.on) .page{padding-bottom:170px}
-}
+/* phones: no floating buddy over pages other than home (the guide lives in Profile) */
+@media (max-width:560px){body:not(.at-home) #buddy{display:none}}

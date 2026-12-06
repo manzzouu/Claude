@@ -1,17 +1,17 @@
 # Graph Report - jordanian-arabic  (2026-12-06)
 
 ## Corpus Check
-- 52 files · ~209,328 words
+- 55 files · ~210,269 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 1 file(s) not represented in the graph (top: (none) 1)
 
 ## Summary
-- 325 nodes · 613 edges · 19 communities (13 shown, 6 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 46 edges (avg confidence: 0.85)
+- 334 nodes · 627 edges · 21 communities (14 shown, 7 thin omitted)
+- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 45 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e7827b9e`
+- Built from commit: `760e98c5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -26,10 +26,11 @@
 - fx.js
 - pxraster.js
 - hubs.js
-- motion.js
 - build.py
 - prerender.js
 - build.sh
+- stage.js
+- bidi.js
 - swipeback.js
 - Recorded Jordanian voices
 
@@ -40,10 +41,10 @@
 4. `sceneHTML()` - 11 edges
 5. `pxrStyle()` - 10 edges
 6. `main()` - 9 edges
-7. `pxrWorkerReady()` - 8 edges
-8. `pxrPump()` - 8 edges
-9. `step()` - 8 edges
-10. `npcSays()` - 8 edges
+7. `jerashStreetX()` - 8 edges
+8. `petraStreetX()` - 8 edges
+9. `rumStreetX()` - 8 edges
+10. `xsSign()` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -51,7 +52,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (19 total, 6 thin omitted)
+## Communities (21 total, 7 thin omitted)
 
 ### Community 0 - "placesx.js"
 Cohesion: 0.08
@@ -93,20 +94,24 @@ Nodes (28): pxrBuild(), pxrCanvas(), pxrDataURL(), pxrDB(), pxrFile(), pxrFonts(
 Cohesion: 0.39
 Nodes (6): hdrSetup(), hdrUpdate(), isDark(), skillBehind(), skillPanel(), skillWeek()
 
-### Community 12 - "motion.js"
-Cohesion: 0.60
-Nodes (3): moBuild(), moReduced(), moSwoosh()
-
 ### Community 13 - "build.py"
 Cohesion: 0.13
 Nodes (6): main(), request(), small(), ssml(), synth(), vp_key()
+
+### Community 17 - "stage.js"
+Cohesion: 0.57
+Nodes (5): stgHTML(), stgKey(), stgPage(), stgSide(), stgSign()
+
+### Community 18 - "bidi.js"
+Cohesion: 0.70
+Nodes (4): bdChains(), bdItem(), bdSplitEdges(), bidiTidy()
 
 ### Community 21 - "swipeback.js"
 Cohesion: 0.43
 Nodes (4): clear(), end(), finish(), paint()
 
 ## Knowledge Gaps
-- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_

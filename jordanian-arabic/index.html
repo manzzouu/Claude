@@ -314,9 +314,9 @@ noscript{display:block;padding:20px;font-weight:700}
 .ctab{width:100%;border-collapse:collapse;margin:8px 0}
 .ctab td,.ctab th{border-top:2px dashed var(--dot);padding:6px 8px;text-align:left}
 .ctab td.ar,.ctab th.ar{text-align:right}
-.formula{display:inline-flex;gap:4px;align-items:center;direction:rtl;flex-wrap:wrap}
-.formula span{border:2px solid var(--line);border-radius:10px;padding:0 8px;font-family:var(--f-a);font-size:1.2rem}
-.formula .pre{background:var(--pinkT)}.formula .stm{background:var(--tqT)}.formula .suf{background:var(--yelT)}
+span.formula{display:inline-flex;gap:4px;align-items:center;direction:rtl;flex-wrap:wrap}
+span.formula span{border:2px solid var(--line);border-radius:10px;padding:0 8px;font-family:var(--f-a);font-size:1.2rem}
+span.formula .pre{background:var(--pinkT)}span.formula .stm{background:var(--tqT)}span.formula .suf{background:var(--yelT)}
 .snap{max-width:100%;max-height:320px;border:3px solid var(--line);border-radius:18px;display:block;margin:10px auto;box-shadow:var(--sh2)}
 .timerbar{height:10px;border-radius:999px;background:var(--dot);overflow:hidden;border:2px solid var(--line)}
 .timerbar i{display:block;height:100%;background:var(--tq);transform-origin:0 50%}
@@ -411,6 +411,7 @@ h1>svg,h2>svg,h3>svg{width:1em;height:1em;vertical-align:-.12em}
 <link rel="stylesheet" href="css/hud.css">
 <link rel="stylesheet" href="css/hubs.css">
 <link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/stage.css">
 </head>
 <body>
 <noscript>This academy needs JavaScript to run. Please enable it.</noscript>
@@ -443,6 +444,7 @@ h1>svg,h2>svg,h3>svg{width:1em;height:1em;vertical-align:-.12em}
 <script src="js/c-adv.js"></script>
 <script src="js/c-plan.js"></script>
 <script src="js/app.js"></script>
+<script src="js/bidi.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/c-gym.js"></script>
 <script src="js/practice.js"></script>
@@ -470,5 +472,6 @@ h1>svg,h2>svg,h3>svg{width:1em;height:1em;vertical-align:-.12em}
 <script src="js/hud.js"></script>
 <script src="js/hubs.js"></script>
 <script src="js/motion.js"></script>
+<script src="js/stage.js"></script>
 </body>
 </html>
