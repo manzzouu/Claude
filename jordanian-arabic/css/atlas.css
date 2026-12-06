@@ -11,9 +11,13 @@
 .atl-vp.drag{cursor:grabbing}
 .atl-vp:focus-visible{box-shadow:0 0 0 3px var(--pl,#7b5cff)}
 .atl-cam{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--tilt,50deg));transform-origin:50% 50%}
-.atl-pl{position:absolute;left:0;top:0;transform-origin:0 0;transform-style:preserve-3d;will-change:transform}
+.atl-pl{position:absolute;left:0;top:0;transform-origin:0 0;transform-style:preserve-3d}
 .atl-cvh,.atl-cv{position:absolute;left:0;top:0}
 .atl-cv{image-rendering:pixelated;pointer-events:none}
+.atl-cv.smooth{image-rendering:auto}
+.atl-dt{will-change:transform;transform:translateZ(.01px)}
+.atl-rl.nb{font-size:15px;letter-spacing:.32em;text-transform:uppercase;color:rgba(110,92,66,.42)}
+.atl-rl.nb .ar{letter-spacing:0;font-size:15px}
 [data-theme="dark"] .atl-cv{filter:brightness(.58) saturate(.85)}
 .atl-rt{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .atl-trk{fill:none;stroke:rgba(38,40,68,.45);stroke-width:3.5;stroke-dasharray:1 9;stroke-linecap:round}
@@ -93,7 +97,8 @@
 @keyframes atlBsh{0%,100%{scale:1}50%{scale:.6;translate:12px 0}}
 .atl-cl{position:absolute;transform-style:preserve-3d;animation:atlCloud 40s linear infinite;pointer-events:none;transition:opacity .5s}
 .atl-cl .atl-b{transform:translateZ(170px) rotateX(calc(-1 * var(--tilt,50deg))) scale(var(--bs,1))}
-.atl-csh{position:absolute;width:120px;height:44px;margin:-22px 0 0 -60px;border-radius:50%;background:rgba(40,40,90,.13)}
+.atl-csh{position:absolute;width:120px;height:44px;margin:-22px 0 0 -60px;border-radius:50%;background:rgba(40,40,90,.13);transition:opacity .4s}
+.atl-vp.z2 .atl-csh,.atl-vp.z2 .atl-bsh{opacity:0}
 @keyframes atlCloud{0%{transform:translate3d(-260px,30px,0);opacity:0}10%,90%{opacity:1}100%{transform:translate3d(360px,-20px,0);opacity:0}}
 .atl-vp.z3 .atl-cl{opacity:.2}
 
@@ -102,7 +107,17 @@
 .atl-veh .atl-bi{pointer-events:none}
 .atl-vs{display:block;translate:0 var(--bob,0)}
 .atl-veh.flip .atl-vs{scale:-1 1}
-.v-plane .atl-vs{rotate:-4deg}.v-plane.flip .atl-vs{rotate:4deg}
+.atl-veh .atl-vs{rotate:var(--rk,0deg);transition:rotate .25s}
+.v-plane .atl-vs{rotate:calc(var(--rk,0deg) - 4deg)}.v-plane.flip .atl-vs{rotate:calc(var(--rk,0deg) + 4deg)}
+.atl-veh.dep .atl-bi{animation:atlDep .6s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes atlDep{0%{scale:.2;translate:0 10px;opacity:0}60%{scale:1.15;translate:0 -6px;opacity:1}100%{scale:1;translate:0 0}}
+.atl-tgt{pointer-events:none;z-index:3}
+.atl-tgt .atl-bi{pointer-events:none;position:relative;width:0;height:0}
+.atl-tgt i{position:absolute;left:-26px;top:-14px;width:52px;height:28px;border-radius:50%;border:3px solid #ff3d8b;animation:atlTgt 1.6s ease-out infinite;opacity:0}
+.atl-tgt i+i{animation-delay:.8s}
+.atl-tgt b{position:absolute;left:-7px;top:-44px;width:14px;height:14px;border-radius:50% 50% 50% 0;rotate:-45deg;background:#ff3d8b;border:2px solid #fff;box-shadow:0 2px 0 rgba(38,40,68,.35);animation:atlBob 1.2s ease-in-out infinite}
+.atl-tgt.hit b{animation:atlHit .6s both}
+@keyframes atlTgt{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.6);opacity:0}}
 .atl-vh{order:-1;width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid #262844;overflow:hidden;margin-bottom:3px;translate:0 var(--bob,0)}
 .atl-vh svg{width:100%;height:100%;display:block}
 .atl-say{position:absolute;bottom:100%;left:50%;transform:translateX(-50%) scale(.5);transform-origin:50% 100%;opacity:0;margin-bottom:8px;
