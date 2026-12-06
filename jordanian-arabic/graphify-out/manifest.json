@@ -1,8 +1,8 @@
 {
   "audio/manifest.json": {
-    "mtime": 1796519544.2211175,
-    "seen": 1796529697.1751542,
-    "ast_hash": "c533dfcdd2824f33fae78e5aa85371ae",
+    "mtime": 1796534661.165236,
+    "seen": 1796535895.7541482,
+    "ast_hash": "b46508ac87c04c4b06d98bfc84654765",
     "semantic_hash": ""
   },
   "css/arcade.css": {
@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "css/world.css": {
-    "mtime": 1796531261.8280802,
-    "seen": 1796531329.3852239,
-    "ast_hash": "76702690cc925daf1c9affaf16686f9b",
+    "mtime": 1796535833.72098,
+    "seen": 1796535895.7541611,
+    "ast_hash": "9fe2113bba591044245bea4aab89c4d2",
     "semantic_hash": ""
   },
   "js/app.js": {
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "tools/voicepack/build.py": {
-    "mtime": 1796532893.452935,
-    "seen": 1796532927.4810827,
-    "ast_hash": "e726c53f73b837a6a655ca69fcb50c07",
+    "mtime": 1796534239.822726,
+    "seen": 1796535895.7542148,
+    "ast_hash": "9658f2391fae03ec08df926109a2ccfc",
     "semantic_hash": ""
   },
   "tools/voicepack/collect.js": {
@@ -216,21 +216,45 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1796531060.5688026,
-    "seen": 1796531329.385264,
-    "ast_hash": "a962dbcdeb89afbe6825bc47d135f77b",
+    "mtime": 1796535367.224738,
+    "seen": 1796535895.7542229,
+    "ast_hash": "92b6551794d8ff54f56d3ed51ac7ffdc",
     "semantic_hash": ""
   },
   "tools/voicepack/README.md": {
-    "mtime": 1796531323.9528856,
-    "seen": 1796531329.3852649,
-    "ast_hash": "b50ea78ba56b271ab08c0751a1150501",
+    "mtime": 1796534699.910137,
+    "seen": 1796535895.7542243,
+    "ast_hash": "ad8de8c93648a311ecc157e3a2d90235",
     "semantic_hash": ""
   },
   "js/placesx.js": {
     "mtime": 1796531105.8453445,
     "seen": 1796531329.3852448,
     "ast_hash": "5cb6b9da17bf1e1ebcd3b3ab76d1af6e",
+    "semantic_hash": ""
+  },
+  "audio/cedar/index.json": {
+    "mtime": 1796534661.161084,
+    "seen": 1796535895.754141,
+    "ast_hash": "15b04a4b64c0ae21c481a731a2937afd",
+    "semantic_hash": ""
+  },
+  "audio/marin/index.json": {
+    "mtime": 1796534295.8530622,
+    "seen": 1796535895.7541518,
+    "ast_hash": "8f5f322fc0594baaafd3a207130d96d1",
+    "semantic_hash": ""
+  },
+  "js/placesy.js": {
+    "mtime": 1796535367.2194796,
+    "seen": 1796535895.7541928,
+    "ast_hash": "91e4be7294e653c1dc391d2fa8bab0c5",
+    "semantic_hash": ""
+  },
+  "js/placesz.js": {
+    "mtime": 1796535457.871761,
+    "seen": 1796535895.7541943,
+    "ast_hash": "fd596695b88a54e8ffc76d612e8dbdc9",
     "semantic_hash": ""
   }
 }

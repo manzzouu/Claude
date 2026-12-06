@@ -1,16 +1,12 @@
 {
   "0": "placesx.js",
-  "1": "ammanStreetX",
-  "2": "rumStreetX",
-  "3": "aqabaStreetX",
-  "4": "sceneHTML",
+  "1": "placesz.js",
+  "2": "placesy.js",
+  "3": "cedar",
   "7": "world.js",
   "8": "fx.js",
   "10": "pxraster.js",
   "13": "build.py",
-  "18": "plCur",
-  "19": "stampCheck",
   "21": "swipeback.js",
-  "23": "step",
   "26": "Recorded Jordanian voices"
 }
