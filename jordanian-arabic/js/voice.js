@@ -6,7 +6,7 @@
    - second tap slower: tapping the same phrase again within a few seconds plays it at 0.75 of the speed;
    - choice of the recorded voice (Lina or Omar) and of the backup voice for anything not recorded. */
 var VOX = { tok: 0, tap: 0, last: "", at: 0, slow: false };
-var SPD = [[0.8, "Slow"], [1, "Learner"], [1.15, "Native"], [1.3, "Fast"]];
+var VSPD = [[0.8, "Slow"], [1, "Learner"], [1.15, "Native"], [1.3, "Fast"]];
 if (S.vrep == null) { S.vrep = 1; S.vgap = 0; S.vslow = 1; }
 document.addEventListener("pointerdown", function () { VOX.tap = Date.now(); }, true);
 document.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") VOX.tap = Date.now(); }, true);
@@ -33,11 +33,11 @@ speak = function (text, el, rate) {
 var _stopV = stopSpeak;
 stopSpeak = function () { VOX.tok++; _stopV.apply(this, arguments); };
 
-function spdLabel(r) { var m = SPD.filter(function (s) { return Math.abs(s[0] - r) < 0.01; })[0]; return (m ? m[1] + " · " : "") + (+r).toFixed(2).replace(/0$/, "") + "×"; }
+function spdLabel(r) { var m = VSPD.filter(function (s) { return Math.abs(s[0] - r) < 0.01; })[0]; return (m ? m[1] + " · " : "") + (+r).toFixed(2).replace(/0$/, "") + "×"; }
 /* the shared speed control; id and lab keep the ids older page code expects */
 function speedRow(id, lab) {
   var r = S.rate || 1;
-  return '<div class="spdrow"><span class="spdt">' + ic("speaker") + 'Speed</span><div class="chips spdc">' + SPD.map(function (s) { return '<button class="chipb' + (Math.abs(s[0] - r) < 0.01 ? " on" : "") + '" data-spd="' + s[0] + '">' + s[1] + '</button>'; }).join("") + '</div>' +
+  return '<div class="spdrow"><span class="spdt">' + ic("speaker") + 'Speed</span><div class="chips spdc">' + VSPD.map(function (s) { return '<button class="chipb' + (Math.abs(s[0] - r) < 0.01 ? " on" : "") + '" data-spd="' + s[0] + '">' + s[1] + '</button>'; }).join("") + '</div>' +
     '<input type="range" class="spdr" id="' + (id || "spd" + Math.random().toString(36).slice(2, 6)) + '" min="0.6" max="1.4" step="0.05" value="' + r + '" aria-label="Speed"><span class="spdv"' + (lab ? ' id="' + lab + '"' : "") + '>' + spdLabel(r) + '</span></div>';
 }
 function setRate(r) {
