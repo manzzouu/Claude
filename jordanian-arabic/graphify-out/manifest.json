@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1796550043.4510667,
-    "seen": 1796550306.549884,
-    "ast_hash": "d788c6a461f051fb900651bc3c343ae8",
+    "mtime": 1796551870.214136,
+    "seen": 1796552492.310326,
+    "ast_hash": "8192e4c52ce07041dc3d45a716a560e6",
     "semantic_hash": ""
   },
   "tools/voicepack/README.md": {
@@ -915,6 +915,18 @@
     "mtime": 1796550124.6115193,
     "seen": 1796550306.5498676,
     "ast_hash": "3f112c5b5fbcc93decd6529a26f3116e",
+    "semantic_hash": ""
+  },
+  "css/atlas.css": {
+    "mtime": 1796552058.5967946,
+    "seen": 1796552492.3102543,
+    "ast_hash": "e0c90a8b88fe05381c19f53e0a8307b5",
+    "semantic_hash": ""
+  },
+  "js/atlas.js": {
+    "mtime": 1796552224.085751,
+    "seen": 1796552492.3102703,
+    "ast_hash": "c6f29def32c25f8690bf137c43e5437b",
     "semantic_hash": ""
   }
 }

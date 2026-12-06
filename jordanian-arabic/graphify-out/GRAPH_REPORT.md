@@ -1,17 +1,17 @@
 # Graph Report - jordanian-arabic  (2026-12-06)
 
 ## Corpus Check
-- 55 files · ~210,269 words
+- 57 files · ~218,873 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 1 file(s) not represented in the graph (top: (none) 1)
 
 ## Summary
-- 334 nodes · 627 edges · 21 communities (14 shown, 7 thin omitted)
-- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 45 edges (avg confidence: 0.85)
+- 373 nodes · 729 edges · 22 communities (15 shown, 7 thin omitted)
+- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 51 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `760e98c5`
+- Built from commit: `3ff53f6c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -31,28 +31,30 @@
 - build.sh
 - stage.js
 - bidi.js
+- atlas.js
 - swipeback.js
 - Recorded Jordanian voices
 
 ## God Nodes (most connected - your core abstractions)
 1. `ammanStreetX()` - 18 edges
-2. `irbidStreetX()` - 14 edges
-3. `pxrBuild()` - 13 edges
-4. `sceneHTML()` - 11 edges
-5. `pxrStyle()` - 10 edges
-6. `main()` - 9 edges
-7. `jerashStreetX()` - 8 edges
-8. `petraStreetX()` - 8 edges
-9. `rumStreetX()` - 8 edges
-10. `xsSign()` - 8 edges
+2. `atInit()` - 14 edges
+3. `irbidStreetX()` - 14 edges
+4. `pxrBuild()` - 13 edges
+5. `atTravel()` - 12 edges
+6. `sceneHTML()` - 11 edges
+7. `atP()` - 10 edges
+8. `atHTML()` - 10 edges
+9. `pxrStyle()` - 10 edges
+10. `main()` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
-- None detected - all connections are within the same source files.
+- `atTween()` --indirect_call--> `step()`  [INFERRED]
+  js/atlas.js → js/world.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (21 total, 7 thin omitted)
+## Communities (22 total, 7 thin omitted)
 
 ### Community 0 - "placesx.js"
 Cohesion: 0.08
@@ -106,6 +108,10 @@ Nodes (5): stgHTML(), stgKey(), stgPage(), stgSide(), stgSign()
 Cohesion: 0.70
 Nodes (4): bdChains(), bdItem(), bdSplitEdges(), bidiTidy()
 
+### Community 19 - "atlas.js"
+Cohesion: 0.14
+Nodes (35): atApply(), atAt(), atBB(), atBoard(), atBurst(), atC(), atClamp(), atDec() (+27 more)
+
 ### Community 21 - "swipeback.js"
 Cohesion: 0.43
 Nodes (4): clear(), end(), finish(), paint()
@@ -116,11 +122,17 @@ Nodes (4): clear(), end(), finish(), paint()
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
+- **Why does `step()` connect `world.js` to `atlas.js`?**
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
 - **Should `placesx.js` be split into smaller, more focused modules?**
   _Cohesion score 0.08455625436757512 - nodes in this community are weakly interconnected._
+- **Why does `atTween()` connect `atlas.js` to `world.js`?**
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
 - **Should `world.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06394230769230769 - nodes in this community are weakly interconnected._
 - **Should `fx.js` be split into smaller, more focused modules?**
   _Cohesion score 0.12413793103448276 - nodes in this community are weakly interconnected._
 - **Should `build.py` be split into smaller, more focused modules?**
   _Cohesion score 0.12535612535612536 - nodes in this community are weakly interconnected._
+- **Should `atlas.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.13630229419703105 - nodes in this community are weakly interconnected._
