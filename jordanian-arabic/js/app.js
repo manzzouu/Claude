@@ -497,7 +497,7 @@ function ringSVG(p, col, label) {
   return '<svg class="ring" viewBox="0 0 120 120" role="img" aria-label="' + esc(label) + '"><circle cx="60" cy="60" r="' + r + '" fill="none" stroke="var(--dot)" stroke-width="14"/>' +
     '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + (c * p) + ' ' + c + '" transform="rotate(-90 60 60)"/>' +
     '<circle cx="60" cy="60" r="' + (r + 9) + '" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="60" cy="60" r="' + (r - 9) + '" fill="none" stroke="var(--line)" stroke-width="3"/>' +
-    '<text x="60" y="68" text-anchor="middle" font-family="Baloo Bhaijaan 2, sans-serif" font-weight="800" font-size="24" fill="var(--ink)">' + esc(label) + '</text></svg>';
+    '<text x="60" y="68" text-anchor="middle" font-family="Pixelify Sans,Handjet,Rubik,sans-serif" font-weight="800" font-size="24" fill="var(--ink)">' + esc(label) + '</text></svg>';
 }
 function nextLesson() {
   for (var i = 0; i < CIDS.length; i++) { var c = COURSES[CIDS[i]]; for (var j = 0; j < c.lessons.length; j++) if (!S.done[c.lessons[j].id]) return c.lessons[j].id; }

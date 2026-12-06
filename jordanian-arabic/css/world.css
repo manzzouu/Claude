@@ -364,3 +364,36 @@ body:has(#misBar.on) .page{padding-bottom:84px}
   .mnode:nth-of-type(4n+2){padding-left:20px}.mnode:nth-of-type(4n+3){padding-left:36px}.mnode:nth-of-type(4n+4){padding-left:20px}
 }
 @media (prefers-reduced-motion:reduce){.mn-ic,.mn-go,.mnode.cur .mdot{animation:none}}
+/* pixel art */
+.wscene .ws img.pxt{display:block;flex:none;image-rendering:pixelated;image-rendering:crisp-edges;-webkit-user-drag:none;max-width:none}
+.wscene .ws img.pxt{image-rendering:pixelated}
+.pxsky{position:absolute;inset:0;background-repeat:repeat-x;image-rendering:pixelated;z-index:0}
+.pxcel{image-rendering:pixelated;filter:none!important}
+.wcel.sun.pxcel.low{filter:none}
+.pxtw{position:absolute;background:#fff;animation:wtw 2.4s steps(2) infinite}
+#wbg{background-repeat:repeat-x;background-position:bottom left;background-size:auto 100%;image-rendering:pixelated}
+svg.pxav,svg.pxpet,svg.pxsheet{overflow:hidden!important}
+.pxi,.pxav image,.pxpet image{image-rendering:pixelated}
+.pxav .pxi{animation:pxf2 1.4s steps(2) infinite}
+.pxav[data-pose="walk"] .pxr{transform:translateY(-164px)}.pxav[data-pose="walk"] .pxi{animation:pxf4 .62s steps(4) infinite}
+.pxav[data-pose="run"] .pxr{transform:translateY(-328px)}.pxav[data-pose="run"] .pxi{animation:pxf4 .42s steps(4) infinite}
+.pxav[data-pose="wave"] .pxr{transform:translateY(-492px)}.pxav[data-pose="wave"] .pxi{animation:pxf2 .5s steps(2) infinite}
+.pxav[data-pose="cheer"] .pxr{transform:translateY(-656px)}.pxav[data-pose="cheer"] .pxi{animation:pxf2 .5s steps(2) infinite}
+.pxav[data-pose="jump"] .pxr{transform:translateY(-820px)}.pxav[data-pose="jump"] .pxi{animation:none}
+.pxav[data-pose="sad"] .pxr{transform:translateY(-984px)}.pxav[data-pose="sad"] .pxi{animation:none}
+.pxav[data-pose="think"] .pxr{transform:translateY(-1148px)}.pxav[data-pose="think"] .pxi{animation:none}
+.pxav.still .pxi,.pxav.headcrop .pxi{animation:none}
+@keyframes pxf2{to{transform:translateX(-240px)}}
+@keyframes pxf4{to{transform:translateX(-480px)}}
+.pxpet .pxi{animation:pxp2 1.6s steps(2) infinite}
+.wrunner .pxpet .pxr,.rrun .pxpet .pxr,.wa .pxpet .pxr{transform:translateY(-57.5px)}
+.wrunner .pxpet .pxi,.rrun .pxpet .pxi,.wa .pxpet .pxi{animation:pxp4 .5s steps(4) infinite}
+@keyframes pxp2{to{transform:translateX(-140px)}}
+@keyframes pxp4{to{transform:translateX(-280px)}}
+.pxsheet .pxi.f2{animation:pxs2 .36s steps(2) infinite}
+.pxsheet .pxi.f4{animation:pxs4 .6s steps(4) infinite}
+@keyframes pxs2{to{transform:translateX(calc(var(--fw) * -2))}}
+@keyframes pxs4{to{transform:translateX(calc(var(--fw) * -4))}}
+@media (prefers-reduced-motion: reduce){.pxi,.pxtw{animation:none!important}}
+.wnight .wrunner,.wnight .wguide,.wnight .wa{filter:brightness(.78) saturate(.85)}
+.wwx i{border-radius:0!important}
