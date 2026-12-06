@@ -1,0 +1,230 @@
+{
+  "audio/manifest.json": {
+    "mtime": 1796519544.2211175,
+    "seen": 1796529697.1751542,
+    "ast_hash": "c533dfcdd2824f33fae78e5aa85371ae",
+    "semantic_hash": ""
+  },
+  "css/arcade.css": {
+    "mtime": 1796519592.8549018,
+    "seen": 1796529697.1751604,
+    "ast_hash": "8af6e3cf0f05f7cdb17626d1186b6cd3",
+    "semantic_hash": ""
+  },
+  "css/game.css": {
+    "mtime": 1796518273.774933,
+    "seen": 1796529697.1751635,
+    "ast_hash": "ae37f0cc1db7d54e1c015963b585de68",
+    "semantic_hash": ""
+  },
+  "css/world.css": {
+    "mtime": 1796517135.9959085,
+    "seen": 1796529697.1751652,
+    "ast_hash": "48ca35c8c8b6f2d4ebae1776e858d713",
+    "semantic_hash": ""
+  },
+  "js/app.js": {
+    "mtime": 1796519296.8621438,
+    "seen": 1796529697.1751664,
+    "ast_hash": "587029ff0eb19bf15bd2f162002c92da",
+    "semantic_hash": ""
+  },
+  "js/app2.js": {
+    "mtime": 1796518090.242406,
+    "seen": 1796529697.1751676,
+    "ast_hash": "7e738ca873bc65d4aef0c3ad0ace2b94",
+    "semantic_hash": ""
+  },
+  "js/art.js": {
+    "mtime": 1796516310.609941,
+    "seen": 1796529697.1751688,
+    "ast_hash": "a87048484100b55257e121c3c641b77a",
+    "semantic_hash": ""
+  },
+  "js/avatar.js": {
+    "mtime": 1796494312.233748,
+    "seen": 1796529697.1751695,
+    "ast_hash": "18a366fc8b4d831c9a629ef28260fbcb",
+    "semantic_hash": ""
+  },
+  "js/c-gym.js": {
+    "mtime": 1796487273.0782547,
+    "seen": 1796529697.1751707,
+    "ast_hash": "52ac9a07bc25d300f11231ae54cbe358",
+    "semantic_hash": ""
+  },
+  "js/c-l1.js": {
+    "mtime": 1796485725.7752335,
+    "seen": 1796529697.1751716,
+    "ast_hash": "9131e428635cd5859cd30e72a2c1d966",
+    "semantic_hash": ""
+  },
+  "js/c-l2.js": {
+    "mtime": 1796485725.775988,
+    "seen": 1796529697.1751723,
+    "ast_hash": "3e43e54d16e232e185ca459beefb20bd",
+    "semantic_hash": ""
+  },
+  "js/c-l4.js": {
+    "mtime": 1796485725.7766562,
+    "seen": 1796529697.1751733,
+    "ast_hash": "80ffb52c866a9f3da2f7c6a24b1445bd",
+    "semantic_hash": ""
+  },
+  "js/c-plan.js": {
+    "mtime": 1796485725.7781167,
+    "seen": 1796529697.1751745,
+    "ast_hash": "0a7178074b03cc94d8250b09bdf5dc9b",
+    "semantic_hash": ""
+  },
+  "js/c-read.js": {
+    "mtime": 1796485725.7787318,
+    "seen": 1796529697.1751754,
+    "ast_hash": "72cbfeaabfe00ea5be07a2fd9c33166c",
+    "semantic_hash": ""
+  },
+  "js/c-vocab.js": {
+    "mtime": 1796485725.7798285,
+    "seen": 1796529697.1751764,
+    "ast_hash": "02e10fa0b7b8084de70995c2cd6d2bde",
+    "semantic_hash": ""
+  },
+  "js/core.js": {
+    "mtime": 1796485833.5856009,
+    "seen": 1796529697.175177,
+    "ast_hash": "a751b07ed338136acabac94a91360d9f",
+    "semantic_hash": ""
+  },
+  "js/fx.js": {
+    "mtime": 1796519575.3177614,
+    "seen": 1796529697.175178,
+    "ast_hash": "43ad6cfb32a78b11442be04d25c5b8e2",
+    "semantic_hash": ""
+  },
+  "js/guide.js": {
+    "mtime": 1796519296.8628438,
+    "seen": 1796529697.175179,
+    "ast_hash": "8ae0f033c62d05129b38332d23e07f8f",
+    "semantic_hash": ""
+  },
+  "js/mission.js": {
+    "mtime": 1796517198.0744572,
+    "seen": 1796529697.1751797,
+    "ast_hash": "c76ae969d7642e73834b842b544dbd34",
+    "semantic_hash": ""
+  },
+  "js/pixel.js": {
+    "mtime": 1796516722.4214747,
+    "seen": 1796529697.175181,
+    "ast_hash": "268019c814900a8c374a2d0db3d00633",
+    "semantic_hash": ""
+  },
+  "js/places.js": {
+    "mtime": 1796494312.2329824,
+    "seen": 1796529697.1751816,
+    "ast_hash": "66bd7c86e26340b234fa7edfd01256e6",
+    "semantic_hash": ""
+  },
+  "js/practice.js": {
+    "mtime": 1796487789.3383677,
+    "seen": 1796529697.1751826,
+    "ast_hash": "a6932bd693dc54a4d46f363252b27dad",
+    "semantic_hash": ""
+  },
+  "js/pxplaces.js": {
+    "mtime": 1796515386.767051,
+    "seen": 1796529697.1751835,
+    "ast_hash": "ff64d3978b95c603913c6a2ce2a4f4f4",
+    "semantic_hash": ""
+  },
+  "js/pxraster.js": {
+    "mtime": 1796516378.594787,
+    "seen": 1796529697.175185,
+    "ast_hash": "febeeea0bf433d9f54225cf2ed26a0d5",
+    "semantic_hash": ""
+  },
+  "js/pxsprite.js": {
+    "mtime": 1796517051.0239768,
+    "seen": 1796529697.175186,
+    "ast_hash": "ac261d5bdbca21581777c3588053fa87",
+    "semantic_hash": ""
+  },
+  "js/pxworld.js": {
+    "mtime": 1796516310.6095426,
+    "seen": 1796529697.1751866,
+    "ast_hash": "a0281fa5b7604ca4f9fa04e5ab651b60",
+    "semantic_hash": ""
+  },
+  "js/rewards.js": {
+    "mtime": 1796519592.859822,
+    "seen": 1796529697.1751878,
+    "ast_hash": "15db530d82451bf74e85543ada7bd8e3",
+    "semantic_hash": ""
+  },
+  "js/swipeback.js": {
+    "mtime": 1796518170.574851,
+    "seen": 1796529697.1751888,
+    "ast_hash": "2a990f0477fbd4d29366208cb29786f1",
+    "semantic_hash": ""
+  },
+  "js/ui.js": {
+    "mtime": 1796512616.609603,
+    "seen": 1796529697.1751895,
+    "ast_hash": "e1846949edd2c09104a1f10c873baa75",
+    "semantic_hash": ""
+  },
+  "js/voicepack.js": {
+    "mtime": 1796519286.194891,
+    "seen": 1796529697.1751904,
+    "ast_hash": "3ed787d1df8d63d752e0693611db7ba5",
+    "semantic_hash": ""
+  },
+  "js/world.js": {
+    "mtime": 1796517135.9959085,
+    "seen": 1796529697.1751916,
+    "ast_hash": "e0f16df113c8ebe4ad48c15b01b66e90",
+    "semantic_hash": ""
+  },
+  "tools/voicepack/build.py": {
+    "mtime": 1796519368.746899,
+    "seen": 1796529697.1751926,
+    "ast_hash": "8640045a966a06f09df3f22579c31bd3",
+    "semantic_hash": ""
+  },
+  "tools/voicepack/collect.js": {
+    "mtime": 1796519350.2959998,
+    "seen": 1796529697.1751935,
+    "ast_hash": "8ce6ed3254ca307e48ef0fe7bf2449d9",
+    "semantic_hash": ""
+  },
+  "tools/voicepack/strings.json": {
+    "mtime": 1796519352.8428934,
+    "seen": 1796529697.1751947,
+    "ast_hash": "317592b30cbcb6b75bfcbf714d2b7156",
+    "semantic_hash": ""
+  },
+  "design/animation-styles.html": {
+    "mtime": 1796489771.5545135,
+    "seen": 1796529697.1751955,
+    "ast_hash": "c0170d326e71bc56452d6c6d112d28e2",
+    "semantic_hash": ""
+  },
+  "design/theme-options.html": {
+    "mtime": 1796488072.8046854,
+    "seen": 1796529697.1751964,
+    "ast_hash": "d6295b9aa45f7d9f26929cb7325a542b",
+    "semantic_hash": ""
+  },
+  "index.html": {
+    "mtime": 1796519544.2164414,
+    "seen": 1796529697.1751971,
+    "ast_hash": "e2a084ca5fab1426fd409101b462f367",
+    "semantic_hash": ""
+  },
+  "tools/voicepack/README.md": {
+    "mtime": 1796519337.3388927,
+    "seen": 1796529697.1751983,
+    "ast_hash": "aa33804c586f0be3fc3cebbe6f79d8d2",
+    "semantic_hash": ""
+  }
+}
