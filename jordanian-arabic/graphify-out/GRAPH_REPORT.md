@@ -1,18 +1,17 @@
 # Graph Report - jordanian-arabic  (2026-12-06)
 
 ## Corpus Check
-- 40 files · ~184,135 words
+- 40 files · ~184,136 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 46 file(s) not represented in the graph (top: .bin 45, (none) 1)
-- WARNING: 46 of 89 files seen (52%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- Unclassified: 1 file(s) not represented in the graph (top: (none) 1)
 
 ## Summary
-- 242 nodes · 454 edges · 10 communities (9 shown, 1 thin omitted)
+- 245 nodes · 456 edges · 11 communities (9 shown, 2 thin omitted)
 - Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 32 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fee4a203`
+- Built from commit: `13f70906`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -35,10 +34,10 @@
 4. `sceneHTML()` - 11 edges
 5. `main()` - 9 edges
 6. `pxrStyle()` - 9 edges
-7. `xzPlaque()` - 8 edges
-8. `jerashStreetX()` - 8 edges
-9. `petraStreetX()` - 8 edges
-10. `rumStreetX()` - 8 edges
+7. `jerashStreetX()` - 8 edges
+8. `petraStreetX()` - 8 edges
+9. `rumStreetX()` - 8 edges
+10. `xsSign()` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -46,7 +45,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (10 total, 1 thin omitted)
+## Communities (11 total, 2 thin omitted)
 
 ### Community 0 - "placesx.js"
 Cohesion: 0.08
@@ -85,7 +84,7 @@ Cohesion: 0.43
 Nodes (4): clear(), end(), finish(), paint()
 
 ## Knowledge Gaps
-- **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_

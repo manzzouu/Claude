@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "js/voicepack.js": {
-    "mtime": 1796519286.194891,
-    "seen": 1796529697.1751904,
-    "ast_hash": "3ed787d1df8d63d752e0693611db7ba5",
+    "mtime": 1796535942.6598158,
+    "seen": 1796535955.3124008,
+    "ast_hash": "cdd39e8a4bfb0157c93cd9c444da89c6",
     "semantic_hash": ""
   },
   "js/world.js": {
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "tools/voicepack/build.py": {
-    "mtime": 1796534239.822726,
-    "seen": 1796535895.7542148,
-    "ast_hash": "9658f2391fae03ec08df926109a2ccfc",
+    "mtime": 1796535942.6624527,
+    "seen": 1796535955.3124034,
+    "ast_hash": "b52bc5b9a94772cda386ce0b3d72591d",
     "semantic_hash": ""
   },
   "tools/voicepack/collect.js": {
@@ -255,6 +255,276 @@
     "mtime": 1796535457.871761,
     "seen": 1796535895.7541943,
     "ast_hash": "fd596695b88a54e8ffc76d612e8dbdc9",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p0.mp3": {
+    "mtime": 1796534661.033084,
+    "seen": 1796535955.3124118,
+    "ast_hash": "8bc4fefaf2c54f6b1ef7adf2b5d124b4",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p1.mp3": {
+    "mtime": 1796534661.041084,
+    "seen": 1796535955.3124132,
+    "ast_hash": "629ddc3044e40f68e3ebdd278ccf0e26",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p10.mp3": {
+    "mtime": 1796534661.0985687,
+    "seen": 1796535955.312414,
+    "ast_hash": "95872367b8b24bcc0fe4379c4a643d74",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p11.mp3": {
+    "mtime": 1796534661.1027246,
+    "seen": 1796535955.312415,
+    "ast_hash": "7b273945722b18612af47a5f9978c288",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p12.mp3": {
+    "mtime": 1796534661.1084752,
+    "seen": 1796535955.3124158,
+    "ast_hash": "a6d1d1b8102aaa07dc8b84b42fa7f3a3",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p13.mp3": {
+    "mtime": 1796534661.1130838,
+    "seen": 1796535955.312417,
+    "ast_hash": "1309641bb89b68333efae3d583f33f35",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p14.mp3": {
+    "mtime": 1796534661.117084,
+    "seen": 1796535955.312418,
+    "ast_hash": "b9aedfdb5d02a8a727205c9bd934ff50",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p15.mp3": {
+    "mtime": 1796534661.125084,
+    "seen": 1796535955.3124187,
+    "ast_hash": "fd3c17e027a43c8072c7a566704026d0",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p16.mp3": {
+    "mtime": 1796534661.133084,
+    "seen": 1796535955.31242,
+    "ast_hash": "e976e8313fd97183fc5dbccda4665a04",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p17.mp3": {
+    "mtime": 1796534661.137084,
+    "seen": 1796535955.3124206,
+    "ast_hash": "f8ae5fbc970a0cff29a2c742ccd1dae8",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p18.mp3": {
+    "mtime": 1796534661.145084,
+    "seen": 1796535955.3124216,
+    "ast_hash": "62ea1bb5c15b688554b80754c5fc0602",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p19.mp3": {
+    "mtime": 1796534661.1490839,
+    "seen": 1796535955.3124228,
+    "ast_hash": "43edd843b4a96cf1e20d3fada66c96eb",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p2.mp3": {
+    "mtime": 1796534661.049084,
+    "seen": 1796535955.3124232,
+    "ast_hash": "5be2a5fedf37443755ae9c40e5042b4d",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p20.mp3": {
+    "mtime": 1796534661.153084,
+    "seen": 1796535955.312424,
+    "ast_hash": "166eefd888e1a7bb0a0e4ce2b6022912",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p21.mp3": {
+    "mtime": 1796534661.157084,
+    "seen": 1796535955.312425,
+    "ast_hash": "6a4fe2a42ff5db96a44fe494d592a071",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p3.mp3": {
+    "mtime": 1796534661.0570838,
+    "seen": 1796535955.312426,
+    "ast_hash": "8226718bb176c5895d9fe7dc52b263d7",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p4.mp3": {
+    "mtime": 1796534661.061084,
+    "seen": 1796535955.312427,
+    "ast_hash": "7ea6ac0b7176ede991b4ea9432ef4186",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p5.mp3": {
+    "mtime": 1796534661.069084,
+    "seen": 1796535955.3124278,
+    "ast_hash": "cf2115b1d12677f905351ed1abecf329",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p6.mp3": {
+    "mtime": 1796534661.0770838,
+    "seen": 1796535955.3124285,
+    "ast_hash": "ca9ef4bc29df51c87cf949b89eddaf57",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p7.mp3": {
+    "mtime": 1796534661.085084,
+    "seen": 1796535955.3124297,
+    "ast_hash": "4eb0c2b6c0366d4be04d050207890549",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p8.mp3": {
+    "mtime": 1796534661.089084,
+    "seen": 1796535955.3124306,
+    "ast_hash": "e1d1cf7050e02b72b2506703fdf7d3cf",
+    "semantic_hash": ""
+  },
+  "audio/cedar/p9.mp3": {
+    "mtime": 1796534661.0937724,
+    "seen": 1796535955.3124316,
+    "ast_hash": "f6bba0255a5f518a91c7ea12c98f578b",
+    "semantic_hash": ""
+  },
+  "audio/marin/p0.mp3": {
+    "mtime": 1796534295.7210622,
+    "seen": 1796535955.3124323,
+    "ast_hash": "dddfc9be44fa7d0b4afe4884363d8c16",
+    "semantic_hash": ""
+  },
+  "audio/marin/p1.mp3": {
+    "mtime": 1796534295.7290623,
+    "seen": 1796535955.3124335,
+    "ast_hash": "b809514a7cae73987bae5ad039d28ac4",
+    "semantic_hash": ""
+  },
+  "audio/marin/p10.mp3": {
+    "mtime": 1796534295.7890623,
+    "seen": 1796535955.3124344,
+    "ast_hash": "bbc986cf54ea8b4073773d57f812d975",
+    "semantic_hash": ""
+  },
+  "audio/marin/p11.mp3": {
+    "mtime": 1796534295.7909248,
+    "seen": 1796535955.3124354,
+    "ast_hash": "b96814ecd5324b09bd47aa1d431bb2ec",
+    "semantic_hash": ""
+  },
+  "audio/marin/p12.mp3": {
+    "mtime": 1796534295.7970622,
+    "seen": 1796535955.3124363,
+    "ast_hash": "8c46fbbf102887cfa897ecb9308c1c31",
+    "semantic_hash": ""
+  },
+  "audio/marin/p13.mp3": {
+    "mtime": 1796534295.8010623,
+    "seen": 1796535955.3124373,
+    "ast_hash": "cf8a7da22878c975955e3fb03a69c3a8",
+    "semantic_hash": ""
+  },
+  "audio/marin/p14.mp3": {
+    "mtime": 1796534295.8090622,
+    "seen": 1796535955.312438,
+    "ast_hash": "ddf1dc9c835d5a10462fc175c591883e",
+    "semantic_hash": ""
+  },
+  "audio/marin/p15.mp3": {
+    "mtime": 1796534295.8130622,
+    "seen": 1796535955.312439,
+    "ast_hash": "7f3c5b65f28d354154e315c47a43538a",
+    "semantic_hash": ""
+  },
+  "audio/marin/p16.mp3": {
+    "mtime": 1796534295.8210623,
+    "seen": 1796535955.31244,
+    "ast_hash": "812546163e3509f3089e6db20de2e145",
+    "semantic_hash": ""
+  },
+  "audio/marin/p17.mp3": {
+    "mtime": 1796534295.8290622,
+    "seen": 1796535955.3124406,
+    "ast_hash": "1a6034b6a726a2a216db39836fbcb08a",
+    "semantic_hash": ""
+  },
+  "audio/marin/p18.mp3": {
+    "mtime": 1796534295.8330622,
+    "seen": 1796535955.3124413,
+    "ast_hash": "403510c53f4a8f79fe9a948cf964e018",
+    "semantic_hash": ""
+  },
+  "audio/marin/p19.mp3": {
+    "mtime": 1796534295.8370621,
+    "seen": 1796535955.3124423,
+    "ast_hash": "bb7fba53cb46d3d5ce5123a258ffaf8e",
+    "semantic_hash": ""
+  },
+  "audio/marin/p2.mp3": {
+    "mtime": 1796534295.7370622,
+    "seen": 1796535955.312443,
+    "ast_hash": "8d69784153a1e6b6abd850b0958f04da",
+    "semantic_hash": ""
+  },
+  "audio/marin/p20.mp3": {
+    "mtime": 1796534295.841952,
+    "seen": 1796535955.312444,
+    "ast_hash": "8f3a3397614f3b9b8f98283c4cd85102",
+    "semantic_hash": ""
+  },
+  "audio/marin/p21.mp3": {
+    "mtime": 1796534295.8490622,
+    "seen": 1796535955.312445,
+    "ast_hash": "b603cfa997430f4d8c0d35f1db3d9004",
+    "semantic_hash": ""
+  },
+  "audio/marin/p22.mp3": {
+    "mtime": 1796534295.850856,
+    "seen": 1796535955.3124456,
+    "ast_hash": "8793ff5bb78a38f63b7c1d4605f6aa1a",
+    "semantic_hash": ""
+  },
+  "audio/marin/p3.mp3": {
+    "mtime": 1796534295.7410622,
+    "seen": 1796535955.3124468,
+    "ast_hash": "836c3246afa2e9c3bee68d7274e506d8",
+    "semantic_hash": ""
+  },
+  "audio/marin/p4.mp3": {
+    "mtime": 1796534295.7490623,
+    "seen": 1796535955.3124475,
+    "ast_hash": "2e7a0353c1fdb3328f199f9bb8eac9a8",
+    "semantic_hash": ""
+  },
+  "audio/marin/p5.mp3": {
+    "mtime": 1796534295.7570622,
+    "seen": 1796535955.3124485,
+    "ast_hash": "442df567d3cfbcf01f8c92322ebe72ed",
+    "semantic_hash": ""
+  },
+  "audio/marin/p6.mp3": {
+    "mtime": 1796534295.7650623,
+    "seen": 1796535955.3124495,
+    "ast_hash": "a0b8c8cab95aa02a4366779c6e77140d",
+    "semantic_hash": ""
+  },
+  "audio/marin/p7.mp3": {
+    "mtime": 1796534295.7730622,
+    "seen": 1796535955.3124506,
+    "ast_hash": "c6f74b0a84bcc7b026f0e152f7c8a902",
+    "semantic_hash": ""
+  },
+  "audio/marin/p8.mp3": {
+    "mtime": 1796534295.7770622,
+    "seen": 1796535955.3124523,
+    "ast_hash": "d835fc3b936cc45202b1d1734bb5822a",
+    "semantic_hash": ""
+  },
+  "audio/marin/p9.mp3": {
+    "mtime": 1796534295.7850623,
+    "seen": 1796535955.3124533,
+    "ast_hash": "65322d3b05a3021f6988b227cfb8d6f7",
     "semantic_hash": ""
   }
 }

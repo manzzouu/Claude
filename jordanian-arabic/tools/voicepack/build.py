@@ -7,7 +7,7 @@
 Keys: OPENAI_API_KEY or AZURE_SPEECH_KEY. In a Claude cloud session either can instead be saved as a network secret for
 api.openai.com (Authorization: Bearer) or <region>.tts.speech.microsoft.com (Ocp-Apim-Subscription-Key); the proxy adds it. Clips are cached in
 tools/voicepack/cache, so a run can be stopped and resumed, and only new phrases are recorded after content changes.
-Output: audio/manifest.json, audio/<voice>/index.json, audio/<voice>/p<N>.bin (each pack about 1.5 MB).
+Output: audio/manifest.json, audio/<voice>/index.json, audio/<voice>/p<N>.mp3 (each pack about 1.5 MB).
 The free F0 tier allows 0.5 million characters a month; the whole course is roughly 70,000 characters per voice.
 """
 import argparse, json, os, re, shutil, subprocess, sys, time, threading, urllib.request, urllib.error
@@ -171,9 +171,9 @@ def main():
         odir = os.path.join(a.out, v)
         os.makedirs(odir, exist_ok=True)
         for f in os.listdir(odir):
-            if f.endswith(".bin"):
+            if f.endswith((".bin", ".mp3")):
                 os.unlink(os.path.join(odir, f))
-        idx, seen, n, off, cur = {}, {}, 0, 0, open(os.path.join(odir, "p0.bin"), "wb")
+        idx, seen, n, off, cur = {}, {}, 0, 0, open(os.path.join(odir, "p0.mp3"), "wb")
         for t in texts:
             k = vp_key(t)
             fp = os.path.join(cdir, k + ".mp3")
@@ -186,7 +186,7 @@ def main():
                 continue
             if off and off + len(data) > PACK:
                 cur.close(); n += 1; off = 0
-                cur = open(os.path.join(odir, "p%d.bin" % n), "wb")
+                cur = open(os.path.join(odir, "p%d.mp3" % n), "wb")
             cur.write(data)
             idx[k] = seen[h] = [n, off, len(data)]
             off += len(data)

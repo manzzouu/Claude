@@ -5,7 +5,7 @@
    anything not recorded (for example a live chat reply) falls back to the voices in app.js.
    Layout: audio/manifest.json  {"voices":{"sana":{"label":"Sana","g":"f"}, ...}}
            audio/<voice>/index.json  {"<key>":[pack, offset, length], ...}
-           audio/<voice>/p<pack>.bin  concatenated MP3 clips */
+           audio/<voice>/p<pack>.mp3  concatenated MP3 clips */
 var VP = { man: null, idx: {}, packs: {}, cur: null, ready: false };
 /* FNV-1a 32-bit over UTF-16 code units: the same function is used by the build tool */
 function vpKey(t) { var h = 0x811c9dc5; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ("0000000" + h.toString(16)).slice(-8); }
@@ -28,7 +28,7 @@ VP.load = function () {
 VP.has = function (t) { var v = VP.voice(); return !!(v && VP.idx[v] && VP.idx[v][vpKey(t)]); };
 function vpPack(v, n) {
   var k = v + "/" + n;
-  if (!VP.packs[k]) VP.packs[k] = fetch("audio/" + v + "/p" + n + ".bin").then(function (r) { if (!r.ok) throw new Error("pack"); return r.arrayBuffer(); }).catch(function (e) { delete VP.packs[k]; throw e; });
+  if (!VP.packs[k]) VP.packs[k] = fetch("audio/" + v + "/p" + n + ".mp3").then(function (r) { if (!r.ok) throw new Error("pack"); return r.arrayBuffer(); }).catch(function (e) { delete VP.packs[k]; throw e; });
   return VP.packs[k];
 }
 VP.stop = function () { if (VP.cur) { try { VP.cur.a.pause(); } catch (e) { } var c = VP.cur; VP.cur = null; c.done(); } };
