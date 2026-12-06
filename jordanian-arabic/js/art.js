@@ -517,12 +517,12 @@ function rigApply(svg, t) {
 function rigScan(root) {
   var found = (root || document).querySelectorAll("svg.av2[data-anim]");
   for (var i = 0; i < found.length; i++) if (RIG.list.indexOf(found[i]) < 0) { found[i]._ph = Math.random() * 3; RIG.list.push(found[i]); rigApply(found[i], 0); }
-  if (!RIG.raf && !RIG.reduce) RIG.raf = requestAnimationFrame(rigTick);
+  if (!RIG.raf) RIG.raf = requestAnimationFrame(rigTick);
 }
 function rigTick(ts) {
   var t = ts / 1000;
   RIG.list = RIG.list.filter(function (s) { return s.isConnected; });
-  for (var i = 0; i < RIG.list.length; i++) { var s = RIG.list[i]; if (s.closest(".paused")) continue; rigApply(s, t); }
+  for (var i = 0; i < RIG.list.length; i++) { var s = RIG.list[i]; if (s.closest(".paused,.calm")) continue; rigApply(s, t); }
   RIG.raf = RIG.list.length ? requestAnimationFrame(rigTick) : 0;
 }
 /* the static first frame is set as soon as the markup lands, so even thumbnails are posed */

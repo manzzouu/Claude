@@ -691,6 +691,7 @@ applyPrefs = function () {
   S.av = Object.assign({}, AV0, S.g === "f" && !S.av ? { hair: "long" } : {}, S.av || {});
   S.avGot = S.avGot || {}; S.stamps = S.stamps || {}; S.stampP = S.stampP || {}; S.coins = S.coins || 0;
   if (S.amb == null) S.amb = 1;
+  document.body.classList.toggle("calm", !!S.calm);
   if (!S.trackV2) { S.trackV2 = 1; S.track = "place"; }
   applyPlace();
 };

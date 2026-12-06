@@ -323,7 +323,7 @@ span.formula .pre{background:var(--pinkT)}span.formula .stm{background:var(--tqT
 .bigscore{font-family:var(--f-h);font-weight:800;font-size:2.4rem;line-height:1}
 .hl{background:var(--yelT);border-radius:6px;padding:0 4px}
 @media (max-width:560px){.ctab td,.ctab th{padding:5px 3px}.ctab td .ar.say{font-size:1.05rem}}
-@media (prefers-reduced-motion: reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion: reduce){*,*:before,*:after{transition:none!important}:not(.wscene,.wscene *),:not(.wscene *):before,:not(.wscene *):after{animation:none!important}}
 @media print{.top,nav.side,#buddy{display:none}.app{display:block}}
 /* ---- v3: guide, tour, tips, session, goal, lesson map ---- */
 .gbuild{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:18px;align-items:start}

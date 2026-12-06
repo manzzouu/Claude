@@ -295,9 +295,11 @@
 .topb.no{background:color-mix(in srgb,var(--red) 18%,var(--card));opacity:.7;animation:shake .35s}
 .tdone{text-align:center}.tdone .row{justify-content:center;gap:8px;flex-wrap:wrap}
 
+/* street scenes keep moving by default (they are slow and boxed in); "Calm scenes" in Settings stills them */
+body.calm :is(.wscene .ws,.wbody,.wpet,.wa,.wcel,.wtw,.wflag,.wbob,.wwheel,.spin,.steam,.lampg,.spray,.wflap,.wfire,.wsmoke,.wcand,.wwx,.rfood,.lgA,.lgB,.plA,.plB,.amA,.tail,.pxi,.pxtw,.pxa,.pxa-w,.pxg,.wcyc i,.cy-suny,.cy-tint){animation:none!important}
+body.calm :is(.wa,.wwx){display:none}
 @media (prefers-reduced-motion: reduce){
-  .wscene .ws,.wbody,.wpet,.wa,.wcel,.wtw,.wflag,.wbob,.wwheel,.spin,.steam,.lampg,.spray,.wflap,.wfire,.wsmoke,.wcand,.jroute,.jpin.cur,.wwx,.rfood,.lgA,.lgB,.plA,.plB,.amA,.tail{animation:none!important}
-  .wa,.wwx{display:none}
+  .jroute,.jpin.cur{animation:none!important}
   .wpop .wl,.tcard,.ttxt,.tticket{animation-duration:.01s!important;animation-delay:0s!important}
 }
 
@@ -394,7 +396,6 @@ svg.pxav,svg.pxpet,svg.pxsheet{overflow:hidden!important}
 .pxsheet .pxi.f4{animation:pxs4 .6s steps(4) infinite}
 @keyframes pxs2{to{transform:translateX(calc(var(--fw) * -2))}}
 @keyframes pxs4{to{transform:translateX(calc(var(--fw) * -4))}}
-@media (prefers-reduced-motion: reduce){.pxi,.pxtw{animation:none!important}}
 .wnight .wrunner,.wnight .wguide,.wnight .wa{filter:brightness(.78) saturate(.85)}
 .wwx i{border-radius:0!important}
 .wscene .ws img.pxt:not(.in){opacity:0}
@@ -467,7 +468,6 @@ svg.pxav,svg.pxpet,svg.pxsheet{overflow:hidden!important}
 .w-rum .wcel.sun{display:none}
 .cy-tint{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background:#ff9a6a;opacity:0;animation:cytint 60s linear infinite}
 @keyframes cytint{0%{opacity:.35;background:#ffb08a}12%{opacity:0}50%{opacity:0;background:#ff8a5a}62%{opacity:.4}72%{opacity:.55;background:#5a5aa0}82%{opacity:.5;background:#5a5aa0}94%{opacity:.25;background:#ffb08a}100%{opacity:.35;background:#ffb08a}}
-@media (prefers-reduced-motion: reduce){.pxa,.pxa-w,.pxg,.wcyc i,.cy-suny,.cy-tint{animation:none!important}}
 
 /* Word Run: crisp input and motion */
 .wscene.rplay{touch-action:none;-webkit-user-select:none;user-select:none}

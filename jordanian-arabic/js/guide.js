@@ -493,6 +493,7 @@ function soundCard() {
   return '<div class="card" id="soundCard"><h2 style="margin-top:0">' + ic("note") + ' Sound, music and vibration</h2>' +
     sw("snd", "Button and reward sounds", "Taps, coins, chests, level-ups") + sw("mus", "Background music", "Arabic maqam music while you learn and play") + sw("hap", "Vibration", "Buzz on taps, right and wrong answers, rewards") +
     '<div class="row"><button class="btn tq sm" id="sndTest">' + ic("speaker") + 'Test sound and vibration</button></div>' +
+    '<button class="sw' + (S.calm ? " on" : "") + '" data-calm role="switch" aria-checked="' + (S.calm ? "true" : "false") + '"><span class="knob"></span><span><b>Calm scenes</b><small>Stop the people, cars and weather moving in the street scenes</small></span></button>' +
     '<p class="mut" style="margin-bottom:0">The music button at the top of every page opens the same switches and lets you pick a track. No sound? Turn the volume up. On iPhone, vibration needs iOS 18 or later; on Android, some browsers block vibration inside embedded pages.</p></div>';
 }
 var _prefsG = VIEWS.prefs, _prefsGA = VIEWS.prefs.after;
@@ -508,6 +509,8 @@ VIEWS.prefs.after = function () {
 };
 document.addEventListener("click", function (e) {
   if (!e.target.closest) return;
+  var cm = e.target.closest("[data-calm]");
+  if (cm) { S.calm = S.calm ? 0 : 1; save(); cm.classList.toggle("on", !!S.calm); cm.setAttribute("aria-checked", S.calm ? "true" : "false"); document.body.classList.toggle("calm", !!S.calm); return; }
   var v = e.target.closest("[data-voice]");
   if (v) { S.voice = v.getAttribute("data-voice"); save(); $$("[data-voice]").forEach(function (x) { x.classList.toggle("on", x === v); }); speak(VTEST); var vc = $("#voiceCard"); setTimeout(function () { if (vc && vc.parentNode) { vc.outerHTML = voiceCard(); } }, 50); return; }
   if (e.target.closest("#vTest")) speak(VTEST);
