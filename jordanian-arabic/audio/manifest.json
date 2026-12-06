@@ -1,1 +1,14 @@
-{"voices":{}}
+{
+ "voices": {
+  "marin": {
+   "label": "Lina",
+   "g": "f",
+   "n": 3536
+  },
+  "cedar": {
+   "label": "Omar",
+   "g": "m",
+   "n": 3536
+  }
+ }
+}

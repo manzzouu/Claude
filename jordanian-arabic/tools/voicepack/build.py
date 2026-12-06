@@ -10,7 +10,7 @@ tools/voicepack/cache, so a run can be stopped and resumed, and only new phrases
 Output: audio/manifest.json, audio/<voice>/index.json, audio/<voice>/p<N>.bin (each pack about 1.5 MB).
 The free F0 tier allows 0.5 million characters a month; the whole course is roughly 70,000 characters per voice.
 """
-import argparse, json, os, re, shutil, sys, time, threading, urllib.request, urllib.error
+import argparse, json, os, re, shutil, subprocess, sys, time, threading, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 from xml.sax.saxutils import escape
 
@@ -30,6 +30,18 @@ OPENAI_SAY = ("Voice: a young native Ammani (from Amman, Jordan) chatting casual
               "bitākul in one flowing word). Pace: natural conversational speed, relaxed and warm, not robotic, not "
               "over-articulated. Say only the given text.")
 DIAC = re.compile("[\u064B-\u0652\u0670]")
+PACK = 1500000
+TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.06,areverse,"
+        "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse")
+
+
+def small(src, dst, kbps):
+    """Trim the silence at both ends and re-encode one clip as mono 24 kHz MP3 at kbps, so a voice ships in a quarter of the space."""
+    if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src):
+        return
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-af", TRIM, "-ac", "1", "-ar", "24000", "-c:a", "libmp3lame",
+                    "-b:a", "%dk" % kbps, dst + ".tmp.mp3"], check=True)
+    os.replace(dst + ".tmp.mp3", dst)
 
 
 def vp_key(t):
@@ -112,6 +124,7 @@ def main():
     ap.add_argument("--cache", default=os.path.join(HERE, "cache"))
     ap.add_argument("--out", default=os.path.join(APP, "audio"))
     ap.add_argument("--pack-only", action="store_true", help="skip recording, only pack the cached clips")
+    ap.add_argument("--kbps", type=int, default=32, help="re-encode clips to this mono bitrate before packing (0 keeps them as recorded)")
     a = ap.parse_args()
     texts = json.load(open(a.strings, encoding="utf-8"))
     if a.limit:
@@ -146,24 +159,36 @@ def main():
             src, dst = os.path.join(cdir, vp_key(first[same(t)]) + ".mp3"), os.path.join(cdir, vp_key(t) + ".mp3")
             if src != dst and os.path.exists(src) and not os.path.exists(dst):
                 shutil.copyfile(src, dst)
-        # pack
+        # shrink, then pack
+        if a.kbps and shutil.which("ffmpeg"):
+            sdir = os.path.join(a.cache, "%s-%dk" % (v, a.kbps))
+            os.makedirs(sdir, exist_ok=True)
+            names = sorted({vp_key(t) + ".mp3" for t in texts if os.path.exists(os.path.join(cdir, vp_key(t) + ".mp3"))})
+            with ThreadPoolExecutor(os.cpu_count() or 4) as ex:
+                list(ex.map(lambda f: small(os.path.join(cdir, f), os.path.join(sdir, f), a.kbps), names))
+            print("  re-encoded %d clips at %d kbps" % (len(names), a.kbps), flush=True)
+            cdir = sdir
         odir = os.path.join(a.out, v)
         os.makedirs(odir, exist_ok=True)
         for f in os.listdir(odir):
             if f.endswith(".bin"):
                 os.unlink(os.path.join(odir, f))
-        idx, n, off, cur = {}, 0, 0, open(os.path.join(odir, "p0.bin"), "wb")
+        idx, seen, n, off, cur = {}, {}, 0, 0, open(os.path.join(odir, "p0.bin"), "wb")
         for t in texts:
             k = vp_key(t)
             fp = os.path.join(cdir, k + ".mp3")
             if not os.path.exists(fp) or k in idx:
                 continue
             data = open(fp, "rb").read()
+            h = hash(data)
+            if h in seen:
+                idx[k] = seen[h]
+                continue
             if off and off + len(data) > PACK:
                 cur.close(); n += 1; off = 0
                 cur = open(os.path.join(odir, "p%d.bin" % n), "wb")
             cur.write(data)
-            idx[k] = [n, off, len(data)]
+            idx[k] = seen[h] = [n, off, len(data)]
             off += len(data)
         cur.close()
         json.dump(idx, open(os.path.join(odir, "index.json"), "w"), separators=(",", ":"))
