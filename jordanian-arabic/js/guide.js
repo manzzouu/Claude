@@ -474,7 +474,8 @@ function voiceCard() {
   var chip = function (v, label, sub) { return '<button class="chipb vchip' + (cur === v ? " on" : "") + '" data-voice="' + esc(v) + '">' + label + (sub ? '<small>' + sub + '</small>' : "") + '</button>'; };
   var m = vMode();
   return '<div class="card" id="voiceCard"><h2 style="margin-top:0">' + ic("speaker") + ' Voice</h2>' +
-    '<p>Now speaking: <b>' + esc(m.k === "claude" ? "Claude voice" + (m.v ? " (" + m.v + ")" : "") : m.dev ? m.dev.name + " · " + m.dev.lang : "your browser's default Arabic voice") + '</b></p>' +
+    (window.VP && VP.ready ? '<p class="fb ok" style="margin:6px 0">' + ic("check") + ' Recorded Jordanian voices are installed: every lesson phrase plays as a real ar-JO recording.</p><div class="chips">' + Object.keys(VP.man.voices).map(function (k) { var o = VP.man.voices[k]; return chip("rec:" + k, "★ " + esc(o.label), "recorded Jordanian (" + (o.g === "f" ? "female" : "male") + ")"); }).join("") + '</div>' : '') +
+    '<p>Now speaking: <b>' + esc(window.VP && VP.voice() ? "recorded " + VP.man.voices[VP.voice()].label + " (ar-JO), other voices for anything not recorded" : m.k === "claude" ? "Claude voice" + (m.v ? " (" + m.v + ")" : "") : m.dev ? m.dev.name + " · " + m.dev.lang : "your browser's default Arabic voice") + '</b></p>' +
     (dev.some(function (v) { return /JO/i.test(v.lang) && isNatural(v); }) ? '<p class="fb ok" style="margin:6px 0">' + ic("check") + ' A natural Jordanian voice is on this device. Auto uses it.</p>' : '<p class="fb" style="margin:6px 0">For a genuine Jordanian accent, open the academy in <b>Microsoft Edge</b>: it has two natural Jordanian voices (Sana and Taim), and Auto picks them.</p>') +
     '<div class="chips">' + chip("auto", "Auto (best available)", "Jordanian device voice if you have one") +
     (CAP.tts ? ["buttery", "airy", "glassy", "rounded"].map(function (v) { return chip("claude:" + v, "Claude: " + v, "natural neural voice"); }).join("") : "") +
@@ -487,10 +488,17 @@ function voiceCard() {
     '<li>Android: install Google "Speech Services" and download the Arabic voice. iPhone/Mac: Settings → Accessibility → Spoken Content → Voices → Arabic → download an Enhanced voice.</li>' +
     '<li><b>For real native sound</b>, use real people: tap any word, then <b>Real speakers</b> (YouGlish video clips) or <b>Forvo</b> (native recordings), and spend 15 minutes a day in the <a href="#media">Media library</a> (Jordanian podcasts, series and songs).</li></ul></details></div>';
 }
+function soundCard() {
+  var sw = function (k, label, sub) { return '<button class="sw' + (S[k] ? " on" : "") + '" data-fx="' + k + '" role="switch" aria-checked="' + (S[k] ? "true" : "false") + '"><span class="knob"></span><span><b>' + label + '</b><small>' + sub + '</small></span></button>'; };
+  return '<div class="card" id="soundCard"><h2 style="margin-top:0">' + ic("note") + ' Sound, music and vibration</h2>' +
+    sw("snd", "Button and reward sounds", "Taps, coins, chests, level-ups") + sw("mus", "Background music", "Arabic maqam music while you learn and play") + sw("hap", "Vibration", "Buzz on taps, right and wrong answers, rewards") +
+    '<div class="row"><button class="btn tq sm" id="sndTest">' + ic("speaker") + 'Test sound and vibration</button></div>' +
+    '<p class="mut" style="margin-bottom:0">The music button at the top of every page opens the same switches and lets you pick a track. No sound? Turn the volume up. On iPhone, vibration needs iOS 18 or later; on Android, some browsers block vibration inside embedded pages.</p></div>';
+}
 var _prefsG = VIEWS.prefs, _prefsGA = VIEWS.prefs.after;
 VIEWS.prefs = function () {
   var h = _prefsG.apply(this, arguments), cut = h.indexOf('<div class="card"><h2 style="margin-top:0">Your progress</h2>');
-  var extra = voiceCard() + '<div class="card"><h2 style="margin-top:0">' + ic("face") + ' Guide and help</h2><div class="row"><a class="btn vio" href="#guide">Design my guide</a><button class="btn ghost" id="pTour">' + ic("route") + 'Replay the tour</button><button class="btn ghost" id="pTips">Show page tips again</button></div></div>';
+  var extra = soundCard() + voiceCard() + '<div class="card"><h2 style="margin-top:0">' + ic("face") + ' Guide and help</h2><div class="row"><a class="btn vio" href="#guide">Design my guide</a><button class="btn ghost" id="pTour">' + ic("route") + 'Replay the tour</button><button class="btn ghost" id="pTips">Show page tips again</button></div></div>';
   return cut > 0 ? h.slice(0, cut) + extra + h.slice(cut) : h + extra;
 };
 VIEWS.prefs.after = function () {
@@ -503,6 +511,7 @@ document.addEventListener("click", function (e) {
   var v = e.target.closest("[data-voice]");
   if (v) { S.voice = v.getAttribute("data-voice"); save(); $$("[data-voice]").forEach(function (x) { x.classList.toggle("on", x === v); }); speak(VTEST); var vc = $("#voiceCard"); setTimeout(function () { if (vc && vc.parentNode) { vc.outerHTML = voiceCard(); } }, 50); return; }
   if (e.target.closest("#vTest")) speak(VTEST);
+  if (e.target.closest("#sndTest")) { fxUnlock(); FX.play("coin"); setTimeout(function () { FX.play("win"); }, 250); buzz([30, 60, 30]); }
 });
 try { if (window.speechSynthesis) speechSynthesis.addEventListener("voiceschanged", function () { var vc = $("#voiceCard"); if (vc) vc.outerHTML = voiceCard(); }); } catch (e) { }
 var _lookupG = lookup;

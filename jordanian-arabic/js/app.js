@@ -23,6 +23,7 @@ function load() {
   try { var j = localStorage.getItem(KEY); if (j) S = Object.assign(fresh(), JSON.parse(j)); } catch (e) { }
   S.st = Object.assign(fresh().st, S.st || {});
   if (!S.vflow) { S.vflow = 1; if (S.rate < 1) S.rate = 1; } /* natural-speed voice is the new default */
+  if (!S.musOn2) { S.musOn2 = 1; S.mus = 1; S.hap = 1; S.snd = 1; } /* sound, music and vibration on by default (they never started on phones before) */
 }
 var saveTimer = null, cloudBusy = false, cloudAgain = false;
 function save() {
@@ -117,12 +118,28 @@ function ttsLangInit() { try { if (CAP.tts && CAP.tts.languages) CAP.tts.languag
    - every phrase ends with punctuation, so the voice uses a falling statement tune or a rising question tune instead of
      the flat, clipped tune of an unpunctuated fragment. */
 var Q_WORDS = /^(شو|ليش|وين|كيف|كيفك|مين|قديش|أديش|إمتى|امتى|أي|هل|بدك)$/;
+/* Spellings that make a voice stumble, rewritten the way the word is actually said:
+   - a word that starts with two consonants (كْتير, شْوَيّ, بْتِحْكي) has no vowel to start on, so a voice breaks it up with a
+     stop ("ʔa-ktīr"); a short i on the first letter keeps it flowing (k(i)tīr, sh(i)wayy, b(i)tiħki), and a lone وْ is just w(a);
+   - the dialect prefix + hamza (بِأْكُل, بْتآكُل, بِتْأَكُل) is said with a long ā and no glottal stop: bākul, btākul;
+   - a hamza after the b-/t- prefix with a vowel (بِتْأَخَّر) is said softly: bitakhkhar. */
+var AR_H = "ً-ْٰ";
+function dialectFlow(t) {
+  var H = "[" + AR_H + "]*";
+  t = t.replace(new RegExp("(^|[\\s،.!?؟\"'«])(و)ْ", "g"), "$1$2");
+  t = t.replace(new RegExp("(^|[\\s،.!?؟\"'«])([بتني]" + H + "(?:[تني]" + H + ")?)آ", "g"), function (m, a, pre) { return a + pre.replace(new RegExp("[" + AR_H + "]", "g"), "") + "ا"; });
+  t = t.replace(new RegExp("(^|[\\s،.!?؟\"'«])([بتني]" + H + "(?:[تني]" + H + ")?)أْ", "g"), function (m, a, pre) { return a + pre.replace(new RegExp("[" + AR_H + "]", "g"), "") + "ا"; });
+  t = t.replace(new RegExp("(^|[\\s،.!?؟\"'«])ب[\u0650\u0652]?([تن])[\u0650\u0652]?أ([\u064E\u064F\u0650])", "g"), "$1بِ$2$3");
+  t = t.replace(new RegExp("(^|[\\s،.!?؟\"'«])([ب-ي])ْ", "g"), "$1$2ِ");
+  return t;
+}
 function ttsText(t) {
   t = String(t || "").replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/\s*\/\s*[^\s\/،.!?؟]+/g, "");
   t = t.replace(/ـ/g, "").replace(/[*_#~|<>{}^=+]/g, " ").replace(/[–—]/g, "، ").replace(/\s*[\r\n]+\s*/g, "، ");
   t = t.replace(/\.{2,}|…/g, "، ");
   t = t.replace(/ِة(?=[\s،.!?؟:;"'»]|$)/g, "ِه");
   t = t.replace(/(^|\s)ه[\u064B-\u0652]*ل[\u064B-\u0652]*ق(?=[\s،.!?؟]|$)/g, "$1هَلّأ");
+  t = dialectFlow(t);
   if (S.qaf === "a") t = t.replace(/ق/g, "ء");
   t = t.replace(/\s+([،,.!?؟:;])/g, "$1").replace(/\s+/g, " ").trim();
   if (!t) return t;
@@ -137,6 +154,9 @@ function speak(text, el, rate) {
   if (el) el.classList.add("speaking");
   var done = function () { if (el) el.classList.remove("speaking"); };
   if (!t) { done(); return Promise.resolve(); }
+  if (window.VP && VP.has(t)) {
+    return VP.play(t, Math.max(0.75, rate || S.rate || 1)).then(done).catch(function () { return webSpeak(t, r, bestDevice()).then(done); });
+  }
   if (m.k === "claude") {
     var o = { language: TTS_LANG, rate: r }; if (m.v) o.voice = m.v;
     return CAP.tts.speak(t, o).then(done).catch(function (e) {
@@ -153,6 +173,7 @@ function speakLines(lines, onLine, rate) {
   seqStop = false;
   var r = ttsRate(rate), m = vMode();
   var L = lines.map(ttsText).filter(Boolean); if (!L.length) return Promise.resolve();
+  if (window.VP && L.every(VP.has)) return (async function () { for (var i = 0; i < L.length && !seqStop; i++) { if (onLine) onLine(i); await VP.play(L[i], rate || S.rate || 1).catch(function () { }); } })();
   if (m.k === "claude" && CAP.tts) {
     var off = CAP.tts.onLine ? CAP.tts.onLine(function (e) { if (onLine) onLine(e.line); }) : null;
     var o = { language: TTS_LANG, rate: r }; if (m.v) o.voice = m.v;
@@ -175,7 +196,7 @@ function webSpeak(text, rate, voice) {
     } catch (e) { res(); }
   });
 }
-function stopSpeak() { seqStop = true; try { if (CAP.tts) CAP.tts.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } }
+function stopSpeak() { seqStop = true; try { if (window.VP) VP.stop(); } catch (e) { } try { if (CAP.tts) CAP.tts.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } }
 
 /* ---------- microphone: dictation capability, else Web Speech, else null ---------- */
 var MIC = { partial: null, final: null, state: null, rec: null, on: false };

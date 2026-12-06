@@ -1,0 +1,127 @@
+/* ARCADE LAYER over Neo Souq.
+   The clean modern shell stays, but everything you touch now behaves like a game piece: buttons, chips, cards and
+   pills sit on a solid "lip" and press down into it; banners are ribbons; rewards burst and fly. Pixel hints stay
+   small: HUD numbers, stepped corners, block bars. */
+:root{--lipc:#c9cde3}
+[data-theme="dark"]{--lipc:#06071a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--lipc:#06071a}}
+
+/* ---------- chunky buttons that press down ---------- */
+.btn{--lip:color-mix(in srgb,var(--bc) 60%,#1a0f3a);font-weight:700;letter-spacing:.005em;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.38),inset 0 -3px 0 rgba(0,0,0,.08),0 5px 0 var(--lip),0 14px 22px -12px var(--lip);
+  transform:translateY(0);transition:transform .08s ease-out,box-shadow .08s ease-out,filter .15s}
+.btn.vio,.btn.pink{--lip:#4b2bb8}
+.btn.pink{--lip:#c01f5c}
+.btn.grn{--lip:#0a8a63}
+.btn.tq{--lip:#0b9384}
+.btn.ghost{--lip:var(--lipc);box-shadow:inset 0 0 0 1.5px var(--line2),0 4px 0 var(--lipc)}
+.btn:active,.btn.pressed{transform:translateY(4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 1px 0 var(--lip);filter:brightness(.98)}
+.btn.ghost:active{box-shadow:inset 0 0 0 1.5px var(--line2),0 0 0 var(--lipc)}
+@media (hover:hover) and (pointer:fine){.btn:hover{transform:translateY(-1px);filter:brightness(1.06)}.btn:active{transform:translateY(4px)}}
+.btn[disabled]{box-shadow:0 4px 0 color-mix(in srgb,var(--grey) 60%,#000);transform:none}
+.btn.big{font-size:1.12rem;min-height:58px;border-radius:20px;padding:12px 30px}
+.btn.big svg{width:24px;height:24px}
+
+/* chips and option tiles get a small lip too */
+.chipb{box-shadow:0 3px 0 var(--lipc);transition:transform .08s ease-out,box-shadow .08s ease-out,background-color .15s}
+.chipb:active{transform:translateY(3px);box-shadow:0 0 0 var(--lipc)}
+.chipb.on{box-shadow:0 3px 0 #000}
+.opt{box-shadow:0 4px 0 var(--lipc)!important;transition:transform .08s ease-out,box-shadow .08s ease-out}
+.opt:active{transform:translateY(4px);box-shadow:0 0 0 var(--lipc)!important}
+
+/* cards are game panels: thicker base edge */
+.card{border-bottom-width:4px;border-bottom-color:var(--line2)}
+.mhero{border-bottom-width:1.5px}
+.cc:active{transform:translateY(2px)}
+
+/* HUD pills: raised counters */
+.top .pill{box-shadow:0 3px 0 var(--lipc);border-width:1.5px}
+.top .pill.rk{box-shadow:0 3px 0 #4b2bb8}
+#pXP{padding-bottom:6px}
+.xpb{position:absolute;left:34px;right:12px;bottom:3px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;display:block}
+.xpb i{display:block;height:100%;background:var(--aur);border-radius:0}
+#pStreak.hot svg{animation:flick 1.6s ease-in-out infinite;transform-origin:50% 80%}
+#pStreak.blaze svg{background:linear-gradient(135deg,#ffd84a,#ff3d00);box-shadow:0 0 0 3px rgba(255,122,47,.25)}
+@keyframes flick{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.08) rotate(-4deg)}60%{transform:scale(.97) rotate(3deg)}}
+#pXP.bump,#pCoin.bump{animation:cbump .35s var(--spring)}
+
+/* page titles carry a soft game-title drop */
+.page>h1{text-shadow:0 3px 0 color-mix(in srgb,var(--vio) 18%,transparent)}
+
+/* ---------- ribbons ---------- */
+.ribbon{display:inline-flex;align-items:center;gap:6px;position:relative;font-family:var(--f-h);font-weight:700;font-size:.86rem;letter-spacing:.01em;color:#fff;
+  background:var(--aur);padding:6px 18px;line-height:1.1;text-shadow:0 2px 0 rgba(40,10,90,.35);
+  clip-path:polygon(0 0,100% 0,calc(100% - 10px) 50%,100% 100%,0 100%,10px 50%);filter:drop-shadow(0 3px 0 #4b2bb8)}
+.ribbon.big{font-size:1.25rem;padding:10px 34px;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 50%,100% 100%,0 100%,16px 50%)}
+
+/* ---------- daily rewards ---------- */
+.rwstrip{padding:14px 16px 16px}
+.rwstrip.ready{background:linear-gradient(160deg,var(--grnT),var(--card) 60%)}
+.rwhd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.rwhd .mut{font-size:.88rem}
+.rwt{display:grid;grid-template-columns:repeat(6,1fr) 1.35fr;gap:8px}
+.rwd{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px 8px;border-radius:14px;background:var(--card2);border:1.5px solid var(--line2);box-shadow:0 3px 0 var(--lipc);text-align:center;min-width:0}
+.rwd small{font-size:.66rem;font-weight:600;color:var(--mut);white-space:nowrap}
+.rwd .rwc svg{width:26px;height:26px;padding:5px;border-radius:50%;background:linear-gradient(135deg,#ffd84a,#ffa800);color:#fff}
+.rwd.chest .rwc svg.gchest{width:44px;height:auto;padding:0;background:none;border-radius:0}
+.rwd b{font-family:var(--f-px);font-size:.9rem;line-height:1}
+.rwd b svg{width:16px;height:16px;color:var(--grn)}
+.rwd.got{opacity:.6;background:var(--grnT);border-color:color-mix(in srgb,var(--grn) 40%,transparent)}
+.rwd.now{background:linear-gradient(180deg,#fff7d6,#ffe9a8);border-color:#ffb800;box-shadow:0 3px 0 #d68f00;opacity:1}
+[data-theme="dark"] .rwd.now{background:linear-gradient(180deg,#4a3a10,#3a2d10)}
+.rwd.now:after{content:"";position:absolute;inset:-5px;border-radius:18px;border:2px solid #ffb800;animation:rwring 1.4s ease-out infinite;pointer-events:none}
+@keyframes rwring{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.12);opacity:0}}
+.rwd.just{animation:rwpop .5s var(--spring)}
+@keyframes rwpop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+.rwt.big{gap:10px;margin:16px 0 18px}
+.rwt.big .rwd{padding:10px 4px}
+.rwt.big .rwd .rwc svg{width:34px;height:34px;padding:7px}
+.rwt.big .rwd.chest .rwc svg.gchest{width:62px}
+.rwt.big .rwd b{font-size:1.05rem}
+.rwmod{text-align:center}
+.rwsub{color:var(--mut);max-width:44ch;margin:12px auto 0}
+.gchest.pop{animation:rwpop .6s var(--spring)}
+@media (max-width:560px){
+  .rwt{grid-template-columns:repeat(4,1fr);gap:6px}
+  .rwd.chest{grid-column:span 1}
+  .rwt.big{grid-template-columns:repeat(4,1fr)}
+}
+
+/* coins in flight */
+.cfp{position:fixed;z-index:140;pointer-events:none;width:24px;height:24px;transform:translate(-50%,-50%);will-change:transform}
+.cfp svg{width:24px;height:24px;padding:4px;border-radius:50%;background:linear-gradient(135deg,#ffe46b,#ffa800);color:#fff;box-shadow:0 2px 0 #c98a00}
+
+/* lucky drop */
+.lucky{position:fixed;right:16px;bottom:calc(110px + env(safe-area-inset-bottom));z-index:120;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:20px;border:2px solid #ffb800;
+  background:linear-gradient(180deg,#fff7d6,#ffe39a);color:#3a2400;font-family:var(--f-b);box-shadow:0 5px 0 #d68f00,0 18px 30px -12px rgba(120,70,0,.6);cursor:pointer;animation:lkin .5s var(--spring),lkwob 2.4s ease-in-out .5s infinite}
+.lucky .lk-ic svg{width:40px;height:40px;padding:8px;border-radius:12px;background:var(--aur);color:#fff;box-shadow:0 3px 0 #4b2bb8}
+.lucky .lk-t{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.lucky .lk-t b{font-family:var(--f-h);font-size:.95rem}
+.lucky .lk-t small{font-size:.75rem;opacity:.8}
+.lucky:active{transform:translateY(4px);box-shadow:0 1px 0 #d68f00}
+.lucky.open{animation:rwpop .5s var(--spring)}
+.lucky.out{opacity:0;transform:translateY(12px) scale(.9);transition:opacity .25s,transform .25s}
+@keyframes lkin{0%{transform:translateY(40px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@keyframes lkwob{0%,100%{transform:rotate(0)}8%{transform:rotate(-5deg)}16%{transform:rotate(5deg)}24%{transform:rotate(0)}}
+@media (min-width:861px){.lucky{bottom:28px}}
+
+/* tab bar: the Play button is a big game button */
+@media (max-width:860px){
+  #tabbar a.on svg{animation:tabhop .35s var(--spring)}
+  @keyframes tabhop{0%{transform:translateY(0)}45%{transform:translateY(-5px)}100%{transform:translateY(-1px)}}
+}
+@media (prefers-reduced-motion:reduce){.rwd.now:after,.lucky,#pStreak.hot svg,#tabbar a.on svg{animation:none!important}}
+
+/* course and drill tiles: their own colour forms the lip, like game level cards */
+.cc{border-bottom:0;box-shadow:0 5px 0 color-mix(in srgb,var(--c,var(--vio)) 55%,#1a0f3a),0 16px 26px -16px color-mix(in srgb,var(--c,var(--vio)) 70%,#000)}
+.cc:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--c,var(--vio)) 55%,#1a0f3a)}
+@media (hover:hover) and (pointer:fine){.cc:hover{transform:translateY(-2px);box-shadow:0 7px 0 color-mix(in srgb,var(--c,var(--vio)) 55%,#1a0f3a),0 20px 30px -16px color-mix(in srgb,var(--c,var(--vio)) 70%,#000)}}
+.cc .ic{box-shadow:0 4px 0 color-mix(in srgb,var(--c,var(--vio)) 55%,#1a0f3a)}
+.mn-ic{box-shadow:0 5px 0 color-mix(in srgb,var(--mc) 55%,#1a0f3a),0 14px 26px -14px var(--mc)}
+nav.side a .ic,nav.side a>svg:first-child{box-shadow:0 3px 0 rgba(0,0,0,.18)}
+/* reward tiles */
+.rwd{justify-content:space-between}
+.rwd .gchest{position:static;margin:0;display:block}
+.rwd.chest b{margin-top:2px}
+@media (max-width:560px){.rwd.chest{grid-column:span 2}}
+.btn.claimed{pointer-events:none;filter:saturate(.7)}

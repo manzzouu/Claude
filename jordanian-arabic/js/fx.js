@@ -23,7 +23,7 @@ Object.assign(ICONS, {
 var _freshBase = fresh;
 fresh = function () {
   var o = _freshBase();
-  o.snd = 1; o.mus = 0; o.hap = 1; o.mvol = 0.5; o.track = "hijaz"; o.qd = null; o.miss = {}; o.memo = []; o.gymBest = {};
+  o.snd = 1; o.mus = 1; o.hap = 1; o.mvol = 0.5; o.track = "hijaz"; o.qd = null; o.miss = {}; o.memo = []; o.gymBest = {};
   o.st.gym = 0; o.st.combo = 0; o.st.snaps = 0;
   return o;
 };
@@ -69,6 +69,7 @@ var D4 = 293.66;
 function semi(n) { return Math.pow(2, n / 12); }
 var SFX = {
   tap: function (t) { tone(1050, t, 0.045, "sine", 0.05, null, 1400); },
+  tapq: function (t) { tone(1050, t, 0.045, "sine", 0.05, null, 1400); },
   pop: function (t) { tone(520, t, 0.09, "sine", 0.18, null, 1250); },
   ok: function (t, c) { var k = semi(Math.min(c || 0, 10)); tone(784 * k, t, 0.14, "triangle", 0.28); tone(1175 * k, t + 0.07, 0.24, "triangle", 0.24); tone(2350 * k, t + 0.07, 0.18, "sine", 0.05); },
   bad: function (t) { tone(233, t, 0.16, "triangle", 0.3, null, 196); tone(185, t + 0.1, 0.26, "triangle", 0.28, null, 147); },
@@ -89,7 +90,24 @@ var SFX = {
   win: function (t) { [0, 4, 7, 12, 16].forEach(function (s, i) { tone(523 * semi(s), t + i * 0.06, 0.4, "triangle", 0.16); }); }
 };
 var HAPT = { ok: 12, bad: [30, 50, 30], coin: 10, level: [20, 60, 20, 60, 90], badge: [15, 40, 15], combo: [10, 30, 10], flip: 6, swipe: 14, win: [20, 40, 60], mic: 8 };
-function buzz(p) { if (!S.hap || !p) return; try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { } }
+HAPT.tap = 8; HAPT.pop = 10; HAPT.chest = [20, 50, 20, 50, 120]; HAPT.claim = [12, 30, 25];
+/* iPhone has no vibration API; Safari 18+ plays a light haptic tick when a switch control is toggled, so a hidden
+   switch is toggled once per pulse instead. */
+var HX = null;
+function iosTick() {
+  try {
+    if (!HX) { HX = document.createElement("label"); HX.setAttribute("aria-hidden", "true"); HX.style.cssText = "position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"; var i = document.createElement("input"); i.type = "checkbox"; i.setAttribute("switch", ""); i.tabIndex = -1; HX.appendChild(i); document.body.appendChild(HX); }
+    HX.click();
+  } catch (e) { }
+}
+var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function buzz(p) {
+  if (!S.hap || !p) return;
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  var done = false;
+  try { if (navigator.vibrate && !IOS) done = navigator.vibrate(p); } catch (e) { }
+  if (!done && IOS) { var n = Array.isArray(p) ? Math.min(3, Math.ceil(p.length / 2)) : 1; iosTick(); for (var k = 1; k < n; k++) setTimeout(iosTick, k * 90); }
+}
 FX.play = function (name, arg) {
   buzz(HAPT[name]);
   if (!S.snd || !SFX[name]) return;
@@ -171,22 +189,33 @@ var _micStartBase = micStart, _micStopBase = micStop;
 micStart = function () { FX.play("mic"); if (MZ.on) { FX.ducked = true; musRamp(0.15); } return _micStartBase.apply(this, arguments); };
 micStop = function () { FX.play("micoff"); var r = _micStopBase.apply(this, arguments); if (MZ.on) FX.duck(0.6); return r; };
 
-/* unlock audio on the first tap, then start music if it is switched on */
+/* Unlock audio. Phones only let a page start sound inside a real "activation" event (touchend, pointerup, click,
+   keydown), not on pointerdown from a finger, and iOS mutes Web Audio while the ring switch is on silent unless the page
+   says it plays media. So: listen on every activation event until the context is really running, play a silent buffer
+   to wake iOS, and ask for the "playback" audio session. */
 function fxUnlock() {
-  acInit();
-  if (S.mus) musStart();
-  document.removeEventListener("pointerdown", fxUnlock, true); document.removeEventListener("keydown", fxUnlock, true);
+  var ac = acInit(); if (!ac) return;
+  try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch (e) { }
+  try { var b = ac.createBuffer(1, 1, 22050), s0 = ac.createBufferSource(); s0.buffer = b; s0.connect(ac.destination); s0.start(0); } catch (e) { }
+  var go = function () {
+    if (ac.state !== "running") return;
+    if (S.mus && !MZ.on) musStart();
+    ["touchend", "pointerup", "click", "keydown"].forEach(function (ev) { document.removeEventListener(ev, fxUnlock, true); });
+  };
+  if (ac.state === "running") go(); else ac.resume().then(go).catch(function () { });
 }
-document.addEventListener("pointerdown", fxUnlock, true);
-document.addEventListener("keydown", fxUnlock, true);
+["touchend", "pointerup", "click", "keydown"].forEach(function (ev) { document.addEventListener(ev, fxUnlock, true); });
 document.addEventListener("visibilitychange", function () {
   if (!FX.ac) return;
   if (document.hidden) FX.ac.suspend().catch(function () { }); else FX.ac.resume().catch(function () { });
 });
+var TAPSEL = ".btn, .chipb, .opt, .tile, nav.side a, .cc, .ibtn, #tabbar a, .mn-go, .mnode, .vchip, button";
 /* quiet tick on presses (subtle on purpose: it plays a lot) */
 document.addEventListener("pointerdown", function (e) {
-  if (e.target.closest && e.target.closest(".btn, .chipb, .opt, .tile, nav.side a, .cc, .ibtn")) FX.play("tap");
+  if (e.target.closest && e.target.closest(TAPSEL)) { if (IOS) { if (S.snd) FX.play("tapq"); } else FX.play("tap"); }
 }, true);
+/* on iPhone the haptic tick only works inside a click */
+document.addEventListener("click", function (e) { if (IOS && e.target.closest && e.target.closest(TAPSEL)) buzz(HAPT.tap); }, true);
 
 /* ---------- hooks into existing moments ---------- */
 var _addXPBase = addXP;
