@@ -2298,9 +2298,9 @@
     "semantic_hash": ""
   },
   "jordanian-arabic/css/atlas.css": {
-    "mtime": 1796558752.5931895,
-    "seen": 1796567531.1867087,
-    "ast_hash": "d03abc82f2303606dec8b78cb3c221e5",
+    "mtime": 1796601069.8042939,
+    "seen": 1796601164.6588373,
+    "ast_hash": "dfb96532ebe902266163f848a8e39189",
     "semantic_hash": ""
   },
   "jordanian-arabic/css/game.css": {
@@ -2364,9 +2364,9 @@
     "semantic_hash": ""
   },
   "jordanian-arabic/js/atlas.js": {
-    "mtime": 1796558752.5926104,
-    "seen": 1796567531.1867282,
-    "ast_hash": "a1a29b03ed1d1f3dcd0d375a0c7474d8",
+    "mtime": 1796601121.3157187,
+    "seen": 1796601164.658852,
+    "ast_hash": "dcbb2cf5a04ff087c9ad955dcf3a5646",
     "semantic_hash": ""
   },
   "jordanian-arabic/js/avatar.js": {
@@ -2472,9 +2472,9 @@
     "semantic_hash": ""
   },
   "jordanian-arabic/js/journey.js": {
-    "mtime": 1796558345.1274474,
-    "seen": 1796567531.1867628,
-    "ast_hash": "102424494b9af20750865f9b79cbe80e",
+    "mtime": 1796600044.8032327,
+    "seen": 1796601164.6588726,
+    "ast_hash": "f22473b33b308fe96764fe2933c08a7e",
     "semantic_hash": ""
   },
   "jordanian-arabic/js/landmarks.js": {
@@ -4440,9 +4440,9 @@
     "semantic_hash": ""
   },
   "jordanian-arabic/index.html": {
-    "mtime": 1796567486.9791896,
-    "seen": 1796567531.1874135,
-    "ast_hash": "79b3e4fbe7b82e6e80113ab8f08fd576",
+    "mtime": 1796600958.177502,
+    "seen": 1796601164.6591873,
+    "ast_hash": "d2d262e3ac650d93818027f44bd4ab2b",
     "semantic_hash": ""
   },
   "jordanian-arabic/tools/voicepack/README.md": {
@@ -11625,6 +11625,24 @@
     "mtime": 1796557062.4319131,
     "seen": 1796567531.1891456,
     "ast_hash": "2a0e07c291af476d0ae5a3fbd2a62a70",
+    "semantic_hash": ""
+  },
+  "jordanian-arabic/js/atboard.js": {
+    "mtime": 1796600623.3194966,
+    "seen": 1796601164.6588502,
+    "ast_hash": "a40c89e3df3336cb694cdad96fb17401",
+    "semantic_hash": ""
+  },
+  "jordanian-arabic/js/atlm.js": {
+    "mtime": 1796601008.4239028,
+    "seen": 1796601164.6588535,
+    "ast_hash": "bb70efe34ce6ae8093cceca5228b49c5",
+    "semantic_hash": ""
+  },
+  "jordanian-arabic/marketing/nashmi-tour-30s.mp4": {
+    "mtime": 1796574974.9016178,
+    "seen": 1796601164.660486,
+    "ast_hash": "46a42c79ad7f3b2652059a2460273703",
     "semantic_hash": ""
   }
 }
