@@ -16,7 +16,8 @@ Object.assign(ICONS, {
   swap: "M4 8h14l-4-4 M20 16H6l4 4",
   layers: "M12 3l9 5-9 5-9-5z M3 13l9 5 9-5",
   bulb: "M9 18h6 M10 21h4 M12 3a6 6 0 0 0-4 10.5c1 1 1.5 2 1.5 3.5h5c0-1.5.5-2.5 1.5-3.5A6 6 0 0 0 12 3z",
-  bolt2: "M13 2L4 14h7l-1 8 9-12h-7z"
+  bolt2: "M13 2L4 14h7l-1 8 9-12h-7z",
+  eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
 });
 
 /* ---------- new state defaults ---------- */
@@ -68,8 +69,18 @@ function noise(t, d, v, ftype, freq, dest, f2) {
 var D4 = 293.66;
 function semi(n) { return Math.pow(2, n / 12); }
 var SFX = {
-  tap: function (t) { tone(1050, t, 0.045, "sine", 0.05, null, 1400); },
-  tapq: function (t) { tone(1050, t, 0.045, "sine", 0.05, null, 1400); },
+  /* UI kit: loud enough for a phone speaker, short enough to play on every press */
+  tap: function (t) { tone(620, t, 0.07, "sine", 0.26, null, 980); noise(t, 0.025, 0.06, "highpass", 3200); },
+  tapq: function (t) { SFX.tap(t); },
+  press: function (t) { tone(420, t, 0.06, "triangle", 0.28, null, 640); tone(840, t + 0.045, 0.09, "sine", 0.2, null, 1260); noise(t, 0.02, 0.07, "bandpass", 2400); },
+  chip: function (t) { tone(1320, t, 0.04, "triangle", 0.2); noise(t, 0.018, 0.08, "bandpass", 4200); },
+  nav: function (t) { noise(t, 0.12, 0.09, "bandpass", 900, null, 2600); tone(523, t + 0.02, 0.09, "triangle", 0.16, null, 784); },
+  back: function (t) { noise(t, 0.12, 0.08, "bandpass", 2600, null, 800); tone(784, t + 0.02, 0.09, "triangle", 0.14, null, 523); },
+  open: function (t) { tone(392, t, 0.12, "sine", 0.22, null, 880); tone(1175, t + 0.08, 0.14, "sine", 0.1); },
+  close: function (t) { tone(880, t, 0.1, "sine", 0.18, null, 392); },
+  on: function (t) { tone(880, t, 0.05, "square", 0.06); tone(1320, t + 0.05, 0.07, "square", 0.06); },
+  off: function (t) { tone(1320, t, 0.05, "square", 0.06); tone(880, t + 0.05, 0.07, "square", 0.06); },
+  scene: function (t) { tone(988, t, 0.05, "triangle", 0.18); tone(1480, t + 0.04, 0.12, "sine", 0.12); },
   pop: function (t) { tone(520, t, 0.09, "sine", 0.18, null, 1250); },
   ok: function (t, c) { var k = semi(Math.min(c || 0, 10)); tone(784 * k, t, 0.14, "triangle", 0.28); tone(1175 * k, t + 0.07, 0.24, "triangle", 0.24); tone(2350 * k, t + 0.07, 0.18, "sine", 0.05); },
   bad: function (t) { tone(233, t, 0.16, "triangle", 0.3, null, 196); tone(185, t + 0.1, 0.26, "triangle", 0.28, null, 147); },
@@ -78,7 +89,7 @@ var SFX = {
   swipe: function (t) { noise(t, 0.2, 0.14, "bandpass", 2400, null, 600); },
   mic: function (t) { tone(660, t, 0.08, "sine", 0.16); tone(990, t + 0.07, 0.1, "sine", 0.14); },
   micoff: function (t) { tone(990, t, 0.08, "sine", 0.14); tone(660, t + 0.07, 0.1, "sine", 0.12); },
-  tick: function (t) { tone(1500, t, 0.03, "square", 0.025); },
+  tick: function (t) { tone(1500, t, 0.035, "square", 0.07); },
   combo: function (t, c) { var k = semi(Math.min(c, 12)); [0, 4, 7, 12].forEach(function (s, i) { tone(D4 * 2 * k * semi(s), t + i * 0.05, 0.16, "triangle", 0.16); }); },
   /* Hijaz arpeggio on D, the sound of the region */
   level: function (t) {
@@ -194,13 +205,13 @@ micStop = function () { FX.play("micoff"); var r = _micStopBase.apply(this, argu
    says it plays media. So: listen on every activation event until the context is really running, play a silent buffer
    to wake iOS, and ask for the "playback" audio session. */
 function fxUnlock() {
+  if (FX.ac && FX.ac.state === "running" && (!S.mus || MZ.on)) return;
   var ac = acInit(); if (!ac) return;
   try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch (e) { }
   try { var b = ac.createBuffer(1, 1, 22050), s0 = ac.createBufferSource(); s0.buffer = b; s0.connect(ac.destination); s0.start(0); } catch (e) { }
   var go = function () {
     if (ac.state !== "running") return;
     if (S.mus && !MZ.on) musStart();
-    ["touchend", "pointerup", "click", "keydown"].forEach(function (ev) { document.removeEventListener(ev, fxUnlock, true); });
   };
   if (ac.state === "running") go(); else ac.resume().then(go).catch(function () { });
 }
@@ -209,11 +220,36 @@ document.addEventListener("visibilitychange", function () {
   if (!FX.ac) return;
   if (document.hidden) FX.ac.suspend().catch(function () { }); else FX.ac.resume().catch(function () { });
 });
-var TAPSEL = ".btn, .chipb, .opt, .tile, nav.side a, .cc, .ibtn, #tabbar a, .mn-go, .mnode, .vchip, button";
-/* quiet tick on presses (subtle on purpose: it plays a lot) */
+var TAPSEL = ".btn, .chipb, .opt, .tile, nav.side a, .cc, .ibtn, #tabbar a, .mn-go, .mnode, .vchip, .sq, .chs, .rwd, .jpin, [data-w], [data-mis], [role=switch], button, a[href^='#']";
+/* every press makes a sound that fits what was pressed */
+function pressSound(el) {
+  if (el.matches("[role=switch], .sw")) return el.classList.contains("on") ? "off" : "on";
+  if (el.matches("[data-close], .x, .mclose")) return "close";
+  if (el.matches("#tabbar a, nav.side a, .chs, .jpin")) return "nav";
+  if (el.matches(".chipb, .opt, .tile, .vchip, .rwd, [data-w]")) return "chip";
+  if (el.matches(".btn, .mn-go, [data-mis], .lucky")) return "press";
+  return "tap";
+}
 document.addEventListener("pointerdown", function (e) {
-  if (e.target.closest && e.target.closest(TAPSEL)) { if (IOS) { if (S.snd) FX.play("tapq"); } else FX.play("tap"); }
+  if (!e.target.closest || e.button > 0) return;
+  var el = e.target.closest(TAPSEL); if (!el || el.disabled) return;
+  FX.play(pressSound(el)); fxPressT = Date.now();
 }, true);
+/* a whoosh on every page change; back sounds different */
+var _routeFx = route, fxLastH = location.hash, fxPressT = 0;
+route = function () {
+  var h = location.hash || "#home";
+  if (h !== fxLastH) { var bk = window.SWIPEBACK && (SWIPEBACK.isBack(h) || SWIPEBACK.wasBack); if (bk || Date.now() - fxPressT > 400) FX.play(bk ? "back" : "nav"); fxLastH = h; }
+  return _routeFx.apply(this, arguments);
+};
+/* pop-ups open and close with a sound */
+var _modalFx = modal;
+modal = function () {
+  FX.play("open");
+  var m = _modalFx.apply(this, arguments);
+  if (m && m.close) { var c = m.close; m.close = function () { FX.play("close"); return c.apply(this, arguments); }; }
+  return m;
+};
 /* on iPhone the haptic tick only works inside a click */
 document.addEventListener("click", function (e) { if (IOS && e.target.closest && e.target.closest(TAPSEL)) buzz(HAPT.tap); }, true);
 

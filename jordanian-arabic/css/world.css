@@ -403,3 +403,23 @@ svg.pxav,svg.pxpet,svg.pxsheet{overflow:hidden!important}
 .pxav .pxi.one{animation:none!important}
 .jroute{animation:none!important}
 .jpin.cur{animation:jpin .6s var(--spring) both!important}
+/* stamps: drawing in SVG, words as real text so Arabic stays joined */
+.stamp{position:relative;display:block;aspect-ratio:1;container-type:inline-size;color:var(--sc)}
+.stamp svg{position:absolute;inset:0;width:100%;height:100%}
+.stamp span{position:absolute;left:12%;right:12%;text-align:center;line-height:1;white-space:nowrap;letter-spacing:0}
+.stamp .sa{top:33%;font-family:"Readex Pro","Noto Naskh Arabic",sans-serif;font-weight:700;font-size:15cqw;line-height:1.25}
+.stamp.long .sa{font-size:11cqw;top:36%}
+.stamp .se{top:61%;font-family:"Unbounded","Readex Pro",sans-serif;font-weight:800;font-size:7.6cqw;letter-spacing:.06em}
+.stamp.longn .se{font-size:5.6cqw;top:62%}
+.stamp .sd{top:74%;font-family:"Readex Pro",sans-serif;font-weight:700;font-size:6.6cqw}
+/* journey previews */
+.jthumb{position:relative}
+.jpeek{position:absolute;left:8px;top:8px;display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 6px;border-radius:999px;background:rgba(14,16,51,.78);color:#fff;font-size:.72rem;font-weight:600}
+.jpeek svg{width:13px;height:13px}
+.jcard.lock{opacity:1}
+.jcard.lock .jthumb{filter:saturate(.75)}
+.jpeekbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:linear-gradient(120deg,var(--vioT),var(--card) 70%)}
+.jpeekbar .jpk-ic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--card)}
+.jpeekbar p{flex:1 1 200px;margin:0;line-height:1.4}
+.jpeekbar svg{width:20px;height:20px;color:var(--vio)}
+.jpin.lock{cursor:pointer}

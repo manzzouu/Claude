@@ -57,24 +57,35 @@ function pxrImage(str) {
 }
 function pxrCanvas(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
 
+/* long strips are drawn in slices so a phone never holds one giant canvas */
+var PXR_CHUNK = 1600;
+function pxrSlice(str, w, x0, cw) {
+  return str.replace(/<svg([^>]*?)viewBox="[^"]*"([^>]*?)width="[^"]*"([^>]*?)height="[^"]*"/, function (m, a, b2, c) {
+    return '<svg' + a + 'viewBox="' + x0 + ' 0 ' + cw + ' ' + WH + '"' + b2 + 'width="' + cw + '"' + c + 'height="' + WH + '"';
+  });
+}
 async function pxrBuild(id, li, sk) {
-  var v = pxrVector(id, li, sk), W = Math.round(v.w / PXR_U), H = Math.round(WH / PXR_U), S = PXR_SS, SW = W * S, SH = H * S;
-  var im = await pxrImage(v.svg);
-  var big = pxrCanvas(SW, SH), bx = big.getContext("2d", { willReadFrequently: true });
-  bx.drawImage(im, 0, 0, SW, SH);
-  await pxrYield();
-  var src = new Uint32Array(bx.getImageData(0, 0, SW, SH).data.buffer); big.width = big.height = 1;
+  var v = pxrVector(id, li, sk), W = Math.round(v.w / PXR_U), H = Math.round(WH / PXR_U), S = PXR_SS, SH = H * S;
   var px = new Uint32Array(W * H), t0 = pxrNow(), vals = new Uint32Array(S * S);
-  for (var y = 0; y < H; y++) {
-    for (var x = 0; x < W; x++) {
-      var n = 0, base = y * S * SW + x * S;
-      for (var j = 0; j < S; j++) for (var i = 0; i < S; i++) { var c = src[base + j * SW + i]; if ((c >>> 24) >= 140) vals[n++] = c; }
-      if (n * 2 < S * S) { px[y * W + x] = 0; continue; }
-      var best = vals[0], bc = 0;
-      for (var a = 0; a < n; a++) { var cnt = 0, va = vals[a]; for (var b = 0; b < n; b++) if (vals[b] === va) cnt++; if (cnt > bc) { bc = cnt; best = va; } }
-      px[y * W + x] = (best | 0xff000000) >>> 0;
+  for (var x0 = 0; x0 < v.w; x0 += PXR_CHUNK) {
+    var cw = Math.min(PXR_CHUNK, v.w - x0), CW = Math.round(cw / PXR_U), AX = Math.round(x0 / PXR_U), SW = CW * S;
+    var im = await pxrImage(v.w <= PXR_CHUNK ? v.svg : pxrSlice(v.svg, v.w, x0, cw));
+    var big = pxrCanvas(SW, SH), bx = big.getContext("2d", { willReadFrequently: true });
+    bx.drawImage(im, 0, 0, SW, SH);
+    await pxrYield();
+    var src = new Uint32Array(bx.getImageData(0, 0, SW, SH).data.buffer); big.width = big.height = 1;
+    for (var y = 0; y < H; y++) {
+      for (var x = 0; x < CW; x++) {
+        var n = 0, base = y * S * SW + x * S;
+        for (var j = 0; j < S; j++) for (var i = 0; i < S; i++) { var c = src[base + j * SW + i]; if ((c >>> 24) >= 140) vals[n++] = c; }
+        if (n * 2 < S * S) { px[y * W + AX + x] = 0; continue; }
+        var best = vals[0], bc = 0;
+        for (var a = 0; a < n; a++) { var cnt = 0, va = vals[a]; for (var b = 0; b < n; b++) if (vals[b] === va) cnt++; if (cnt > bc) { bc = cnt; best = va; } }
+        px[y * W + AX + x] = (best | 0xff000000) >>> 0;
+      }
+      if (pxrNow() - t0 > 12) { await pxrYield(); t0 = pxrNow(); }
     }
-    if (pxrNow() - t0 > 12) { await pxrYield(); t0 = pxrNow(); }
+    src = null;
   }
   src = null;
   await pxrStyle(px, W, H, id, li);

@@ -17,6 +17,7 @@
       }
     }
     CUR = h;
+    if (window.SWIPEBACK) SWIPEBACK.wasBack = back;
     var r = baseRoute.apply(this, arguments);
     if (back && snap && snap.y) window.scrollTo(0, snap.y);
     if (AFTER) { var f = AFTER; AFTER = null; f(); }
@@ -112,5 +113,5 @@
   document.addEventListener("touchend", end);
   document.addEventListener("touchcancel", function () { if (D && D.lock) { D = null; finish(false, 0); } else D = null; });
 
-  window.SWIPEBACK = { depth: function () { return STK.length; } };
+  window.SWIPEBACK = { depth: function () { return STK.length; }, isBack: function (h) { return STK.length > 0 && STK[STK.length - 1].h === h; } };
 })();

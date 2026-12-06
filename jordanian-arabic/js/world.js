@@ -230,9 +230,9 @@ function wTap(sc) {
   if (body) { body.classList.remove("wjump"); void body.offsetWidth; body.classList.add("wjump"); }
   if (b) { b.hidden = false; b.innerHTML = '<span class="ar">' + w[0] + '</span><small>' + esc(w[1]) + '</small>'; b.classList.remove("in"); void b.offsetWidth; b.classList.add("in"); clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove("in"); }, 2600); }
   var gs = sc.querySelector(".wguide svg"); if (gs) { gs.setAttribute("data-pose", "wave"); clearTimeout(gs._t); gs._t = setTimeout(function () { gs.setAttribute("data-pose", "idle"); }, 2200); }
-  FX.play("pop");
+  FX.play("scene");
   try { speak(w[0]); } catch (e) { }
-  stampHeard(id, i);
+  if (plOpen(id)) stampHeard(id, i);
 }
 document.addEventListener("click", function (e) {
   var a = e.target.closest && e.target.closest("[data-amb]");
@@ -279,9 +279,12 @@ function stampCheck(id) {
 }
 function stampHeard(id, i) { var p = stampP(id); if (p.w.indexOf(i) < 0) { p.w.push(i); save(); if (p.w.length === PL[id].words.length) { toast("You heard every word of " + PL[id].n, "v"); stampCheck(id); } } }
 function stampArt(id, big) {
+  /* The words are real text laid over the drawing, not SVG text: Safari on iPhone breaks the joining of vowelled
+     Arabic inside SVG <text>. */
   var P = PL[id], got = S.stamps && S.stamps[id], c = got ? P.ink : "#b9bccb", r = big ? 0 : (PL_ORDER.indexOf(id) * 37 % 17) - 8;
-  return '<svg class="stamp' + (got ? " got" : "") + '" viewBox="0 0 120 120" style="transform:rotate(' + r + 'deg)" role="img" aria-label="' + esc(P.n) + (got ? " stamp" : " (not yet)") + '"><circle cx="60" cy="60" r="54" fill="none" stroke="' + c + '" stroke-width="5" stroke-dasharray="' + (got ? "0" : "6 6") + '"/><circle cx="60" cy="60" r="44" fill="none" stroke="' + c + '" stroke-width="2"/>' +
-    '<text x="60" y="58" text-anchor="middle" font-family="Readex Pro,Noto Naskh Arabic,sans-serif" font-weight="800" font-size="' + (P.ar.length > 9 ? 14 : 19) + '" fill="' + c + '" direction="rtl">' + P.ar + '</text><text x="60" y="80" text-anchor="middle" font-family="Unbounded,Readex Pro,sans-serif" font-weight="800" font-size="' + (P.n.length > 12 ? 7.5 : 10) + '" fill="' + c + '" letter-spacing="1">' + esc(P.n.toUpperCase()) + '</text>' + (got ? '<text x="60" y="96" text-anchor="middle" font-size="9" font-weight="700" fill="' + c + '">' + esc(S.stamps[id]) + '</text>' : "") + '</svg>';
+  return '<div class="stamp' + (got ? " got" : "") + (strip(P.ar).length > 8 ? " long" : "") + (P.n.length > 12 ? " longn" : "") + '" style="transform:rotate(' + r + 'deg);--sc:' + c + '" role="img" aria-label="' + esc(P.n) + (got ? " stamp" : " (not yet)") + '">' +
+    '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="none" stroke="' + c + '" stroke-width="5" stroke-dasharray="' + (got ? "0" : "6 6") + '"/><circle cx="60" cy="60" r="44" fill="none" stroke="' + c + '" stroke-width="2"/></svg>' +
+    '<span class="sa" dir="rtl" lang="ar">' + P.ar + '</span><span class="se">' + esc(P.n.toUpperCase()) + '</span>' + (got ? '<span class="sd">' + esc(S.stamps[id]) + '</span>' : "") + '</div>';
 }
 function passportHTML(focus) {
   var n = Object.keys(S.stamps || {}).length, id = focus || plCur();
@@ -325,28 +328,31 @@ function jMap() {
   return o + '</svg>';
 }
 function unlocksFor(id) { var items = []; Object.keys(AV_ITEMS).forEach(function (c) { AV_ITEMS[c].forEach(function (it) { if (it[2] === "place " + id) items.push([c, it]); }); }); return items; }
+var JPEEK = null; /* a place being previewed before it is unlocked */
 VIEWS.journey = function () {
-  var cur = plCur(), mob = window.innerWidth < 560;
+  var cur0 = plCur(), cur = JPEEK && PL[JPEEK] ? JPEEK : cur0, peek = cur !== cur0, mob = window.innerWidth < 560;
   var cards = PL_ORDER.map(function (id, i) {
     var P = PL[id], op = plOpen(id), items = unlocksFor(id).map(function (x) { return x[1][1]; });
-    return '<div class="card jcard' + (op ? "" : " lock") + (id === cur ? " cur" : "") + '" id="jc-' + id + '"><div class="jthumb">' + (op ? sceneHTML(id, 110, { noRun: true, noTag: true }) : '<div class="jlockbg" style="background:' + P.sky + '"></div><div class="jlock">' + ic("lock") + '</div>') + '</div><div class="jinfo"><span class="k">Stop ' + (i + 1) + ' · rank ' + (PLACE_RANK[id] + 1) + ' (' + esc(RANKS_EN[PLACE_RANK[id]]) + ')' + (S.stamps && S.stamps[id] ? ' · stamped' : '') + '</span><h3>' + esc(P.n) + ' <span class="ar">' + P.ar + '</span></h3><p>' + esc(P.say) + '</p>' +
+    return '<div class="card jcard' + (op ? "" : " lock") + (id === cur ? " cur" : "") + '" id="jc-' + id + '"><div class="jthumb">' + sceneHTML(id, 110, { noRun: true, noTag: true }) + (op ? "" : '<span class="jpeek">' + ic("lock") + 'Preview</span>') + '</div><div class="jinfo"><span class="k">Stop ' + (i + 1) + ' · rank ' + (PLACE_RANK[id] + 1) + ' (' + esc(RANKS_EN[PLACE_RANK[id]]) + ')' + (S.stamps && S.stamps[id] ? ' · stamped' : '') + '</span><h3>' + esc(P.n) + ' <span class="ar">' + P.ar + '</span></h3><p>' + esc(P.say) + '</p>' +
       (items.length ? '<p class="jit">' + ic("gift") + 'Unlocks: ' + esc(items.join(", ")) + '</p>' : "") +
-      (op ? (id === cur ? '<span class="pill">You are here</span>' : '<button class="btn sm" data-goto="' + id + '">' + ic("map") + 'Go here</button>') : '<span class="pill">' + ic("lock") + ' Reach ' + (PLACE_RANK[id] * RANK_XP) + ' XP</span>') + '</div></div>';
+      (op ? (id === cur0 ? '<span class="pill">You are here</span>' : '<button class="btn sm" data-goto="' + id + '">' + ic("map") + 'Go here</button>') : '<div class="row"><button class="btn sm vio" data-peek="' + id + '">' + ic("eye") + 'Preview</button><span class="pill">' + ic("lock") + ' Travel at ' + (PLACE_RANK[id] * RANK_XP) + ' XP</span></div>') + '</div></div>';
   }).join("");
   return '<h1>Jordan Journey <span class="ar" style="font-size:1.2rem">رِحْلِة الأُرْدُن</span></h1><p>Every rank takes you somewhere new. Each place has its own street, people, food, music and words, a Word Run track, a street talk, outfits and a pet to unlock, and a passport stamp.</p>' +
-    '<div class="card jtop"><div id="jScene">' + sceneHTML(cur, mob ? 220 : 320, { pop: true, amb: 1 }) + '</div>' + seasonPicker() + '<p class="wtip">' + ic("speaker") + 'Tap the scene: your guide says the words of the place. Each word you hear counts toward the stamp.</p><div class="jwords">' + PL[cur].words.map(function (w, i) { return '<button class="chipb' + (stampP(cur).w.indexOf(i) >= 0 ? " on" : "") + '" data-w="' + i + '"><span class="ar">' + w[0] + '</span> <small>' + esc(w[1]) + '</small></button>'; }).join("") + '</div>' +
-    '<div class="row jplay"><a class="btn pink" href="#run">' + ic("rocket") + 'Word Run in ' + esc(PL[cur].n) + '</a><a class="btn" href="#talk">' + ic("chat") + 'Street talk</a></div></div>' +
-    '<div class="jgrid"><div class="jside"><div class="card jmapc"><h2>' + ic("route") + 'Your route</h2>' + jMap() + '<p class="k" style="text-align:center">Pins pop up as you rank up. Green pins are stamped.</p></div>' + passportHTML(cur) + '</div><div class="jlist">' + cards + '</div></div>';
+    (peek ? '<div class="card jpeekbar"><span class="jpk-ic">' + ic("eye") + '</span><p>Previewing <b>' + esc(PL[cur].n) + '</b>. You can travel here at ' + (PLACE_RANK[cur] * RANK_XP) + ' XP; keep learning to unlock it.</p><button class="btn sm" data-peek="">' + ic("left") + 'Back to ' + esc(PL[cur0].n) + '</button></div>' : '') + '<div class="card jtop"><div id="jScene">' + sceneHTML(cur, mob ? 220 : 320, { pop: true, amb: 1 }) + '</div>' + seasonPicker() + '<p class="wtip">' + ic("speaker") + 'Tap the scene: your guide says the words of the place. Each word you hear counts toward the stamp.</p><div class="jwords">' + PL[cur].words.map(function (w, i) { return '<button class="chipb' + (stampP(cur).w.indexOf(i) >= 0 ? " on" : "") + '" data-w="' + i + '"><span class="ar">' + w[0] + '</span> <small>' + esc(w[1]) + '</small></button>'; }).join("") + '</div>' +
+    (peek ? '' : '<div class="row jplay"><a class="btn pink" href="#run">' + ic("rocket") + 'Word Run in ' + esc(PL[cur].n) + '</a><a class="btn" href="#talk">' + ic("chat") + 'Street talk</a></div>') + '</div>' +
+    '<div class="jgrid"><div class="jside"><div class="card jmapc"><h2>' + ic("route") + 'Your route</h2>' + jMap() + '<p class="k" style="text-align:center">Pins pop up as you rank up. Green pins are stamped.</p></div>' + passportHTML(cur0) + '</div><div class="jlist">' + cards + '</div></div>';
 };
 VIEWS.journey.after = function () {
   wWatch(MAIN);
   MAIN.onclick = function (e) {
     var s = e.target.closest("button[data-season]"); if (s) { setSeason(s.getAttribute("data-season")); return; }
     var g = e.target.closest("[data-goto]"); if (g) { S.place = g.getAttribute("data-goto"); save(); applyPlace(); travelShow(S.place, null, function () { route(); }); return; }
-    var p = e.target.closest("[data-jp]"); if (p) { var id = p.getAttribute("data-jp"), c = $("#jc-" + id); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); } return; }
-    var w = e.target.closest("[data-w]"); if (w) { var cur = plCur(), i = +w.getAttribute("data-w"); try { speak(PL[cur].words[i][0]); } catch (x) { } FX.play("tap"); w.classList.add("on"); stampHeard(cur, i); }
+    var pk = e.target.closest("[data-peek]"); if (pk) { JPEEK = pk.getAttribute("data-peek") || null; route(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    var p = e.target.closest("[data-jp]"); if (p && !plOpen(p.getAttribute("data-jp"))) { JPEEK = p.getAttribute("data-jp"); route(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (p) { var id = p.getAttribute("data-jp"), c = $("#jc-" + id); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); } return; }
+    var w = e.target.closest("[data-w]"); if (w) { var cur = JPEEK && PL[JPEEK] ? JPEEK : plCur(), i = +w.getAttribute("data-w"); try { speak(PL[cur].words[i][0]); } catch (x) { } w.classList.add("on"); if (plOpen(cur)) stampHeard(cur, i); }
   };
-  cleanup = function () { MAIN.onclick = null; };
+  cleanup = function () { MAIN.onclick = null; if ((location.hash || "") !== "#journey") JPEEK = null; };
 };
 
 /* ---------- travel: a boarding pass, then the place builds itself ---------- */
