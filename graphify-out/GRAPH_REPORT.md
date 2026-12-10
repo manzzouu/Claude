@@ -1,17 +1,17 @@
-# Graph Report - Claude  (2026-12-06)
+# Graph Report - Claude  (2026-12-10)
 
 ## Corpus Check
-- 611 files · ~1,576,162 words
+- 612 files · ~1,579,848 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 52 file(s) not represented in the graph (top: .csv 36, (none) 16)
 
 ## Summary
-- 6166 nodes · 10325 edges · 324 communities (282 shown, 42 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 463 edges (avg confidence: 0.85)
+- 6173 nodes · 10336 edges · 328 communities (287 shown, 41 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 464 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `57d79f2f`
+- Built from commit: `5ce72a24`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -74,7 +74,7 @@
 - motion/motion.js
 - _demo/shoot.mjs
 - Subcommands
-- Generate Report
+- audit.native.md
 - impeccable/SKILL.md
 - Endpoints
 - loop
@@ -119,7 +119,7 @@
 - Subcommands
 - soft-light-bars/effect.js
 - photoGL
-- clamp
+- ascii-shade/effect.js
 - make-posters.mjs
 - sleep
 - deep.js
@@ -153,14 +153,14 @@
 - shared.js
 - product-render/auto.js
 - withLoop
-- audit.native.md
+- pick.mjs
 - avatar.js
 - New visual work
 - optimize.md
 - Isometric People Scene — Style Prompt
 - Mid-century Cartoon — Style Prompt
 - Endpoints
-- _scenes/lint-glsl.mjs
+- ruled-grounds/effect.js
 - stage
 - 4. Place
 - System
@@ -206,7 +206,7 @@
 - pxworld.js
 - Subcommands
 - Subcommands
-- bolder.md
+- poolCap
 - Cognitive Load Assessment
 - Init flow
 - gradient-mesh/effect.js
@@ -239,8 +239,9 @@
 - Component Building Principles
 - Android platform
 - Persona-Based Design Testing
+- Extract Flow
 - omni-settings/SKILL.md
-- film-light-leak/effect.js
+- spotlight-cone/effect.js
 - god-rays/effect.js
 - prism-dispersion/effect.js
 - Photo prints
@@ -249,6 +250,7 @@
 - sections-library.md
 - Sections for a kind of content
 - Photographs, rooms, services and people
+- browserChecks
 - reasoning_contract.py
 - rewards.js
 - npcSays
@@ -261,9 +263,9 @@
 - omni-github-skills/SKILL.md
 - omni-version-manager/SKILL.md
 - pElbow
-- Effects
-- silk-folds/effect.js
-- print-globe/object.js
+- staticChecks
+- Impeccable Documenter
+- definePrint
 - Copy tells
 - Icons
 - Big scenes
@@ -279,7 +281,9 @@
 - The finish gate
 - Page plans
 - dotOf
-- staticChecks
+- applyFlags
+- _print-core/demo.js
+- runSweep
 - opt
 - CSS Transform Mastery
 - The Sonner Principles (Building Loved Components)
@@ -339,7 +343,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (324 total, 42 thin omitted)
+## Communities (328 total, 41 thin omitted)
 
 ### Community 0 - "lib"
 Cohesion: 0.06
@@ -383,15 +387,15 @@ Nodes (64): acUnit(), antenna(), avatarSVG(), avBody(), awning(), balcony(), bin
 
 ### Community 10 - "consistency.mjs"
 Cohesion: 0.03
-Nodes (58): argv, asJson, AUDIENCE, BANNED, BUSY_EDGE, BUSY_RNG, CATEGORY, CHECKS (+50 more)
+Nodes (56): argv, asJson, AUDIENCE, BANNED, BUSY_EDGE, BUSY_RNG, CATEGORY, CHECKS (+48 more)
 
 ### Community 11 - "design_system.py"
 Cohesion: 0.05
 Nodes (32): ansi_ljust(), build_design_tokens(), _char_display_width(), _css_font_family(), _detect_page_type(), display_width(), _flatten_tokens(), format_ascii_box() (+24 more)
 
 ### Community 12 - "atlas.js"
-Cohesion: 0.10
-Nodes (56): atbDetail(), atbDraw(), atAdapt(), atApply(), atArc(), atAt(), atBB(), atBoard() (+48 more)
+Cohesion: 0.08
+Nodes (60): atbDetail(), atbDraw(), atAdapt(), atApply(), atArc(), atAt(), atBB(), atBoard() (+52 more)
 
 ### Community 13 - "icons.mjs"
 Cohesion: 0.08
@@ -402,12 +406,12 @@ Cohesion: 0.07
 Nodes (52): add(), AXES, axisAngle(), axisOf(), build(), BUILTIN, checkSpec(), colorOf() (+44 more)
 
 ### Community 15 - "dotted-globe/effect.js"
-Cohesion: 0.06
-Nodes (71): BAYER4, fallbackCSS(), hash2(), makeNoise(), mountAscii(), buildAtlas(), draw(), layout() (+63 more)
+Cohesion: 0.08
+Nodes (56): CITIES, earthSampler(), easeInOut(), easeOut(), fib(), hueIn(), LAKES, LAND (+48 more)
 
 ### Community 16 - "print3d.js"
-Cohesion: 0.05
-Nodes (42): EFFECT_LABEL, PAPERS, acquire(), atlas, CELL, colMajor(), COMMON_PARAMS, config (+34 more)
+Cohesion: 0.07
+Nodes (50): atlas, CELL, clamp(), colMajor(), COMMON_PARAMS, config, cross(), cssHex() (+42 more)
 
 ### Community 17 - "placesx.js"
 Cohesion: 0.08
@@ -438,8 +442,8 @@ Cohesion: 0.04
 Nodes (46): Authentication, DELETE /api/log-export/destinations/{id}, DELETE /api/usage/token-limits, Endpoints, GET /api/log-export/destinations, GET /api/log-export/destinations/{id}, GET /api/log-export/status, GET /api/log-export/types (+38 more)
 
 ### Community 24 - "shader"
-Cohesion: 0.10
-Nodes (36): mount(), params, tones(), uniforms(), violet(), fallback(), mount(), params (+28 more)
+Cohesion: 0.11
+Nodes (32): mount(), params, tones(), uniforms(), violet(), lit(), mount(), params (+24 more)
 
 ### Community 25 - "photo.js"
 Cohesion: 0.06
@@ -502,8 +506,8 @@ Cohesion: 0.10
 Nodes (35): ajlounCastle(), ammanFar(), ammanSky(), ammanStreet(), aqabaFar(), aqabaSky(), bench(), cityCubes() (+27 more)
 
 ### Community 40 - "new-work.md"
-Cohesion: 0.06
-Nodes (29): Assess Adaptation Challenge, Implement & Verify, Craft (deprecated alias), Impeccable Documenter, Input Contract, Output Contract, Workflow, Monorepo notes (+21 more)
+Cohesion: 0.07
+Nodes (25): Assess Adaptation Challenge, Implement & Verify, Craft (deprecated alias), Monorepo notes, Opting out of the boot check, Step 1: Run the pass, Step 2: Act by severity, Step 3: Deprecated fields are binding (+17 more)
 
 ### Community 41 - "bag"
 Cohesion: 0.17
@@ -518,8 +522,8 @@ Cohesion: 0.10
 Nodes (27): aqMid(), aqStreet(), dsMid(), dsStreet(), jeMid(), jeStreet(), peMid(), peStreet() (+19 more)
 
 ### Community 44 - "Diagram"
-Cohesion: 0.11
-Nodes (8): axesOf(), Diagram, geo(), kindOf(), kindOther(), normalise(), Program(), s()
+Cohesion: 0.13
+Nodes (7): axesOf(), Diagram, geo(), kindOf(), kindOther(), Program(), s()
 
 ### Community 45 - "perf.mjs"
 Cohesion: 0.08
@@ -534,12 +538,12 @@ Cohesion: 0.06
 Nodes (33): `backup`, `backup auto`, `backup create`, `backup disable`, `backup enable`, `backup restore [backupId]`, `backup status`, `cloud agents` (+25 more)
 
 ### Community 48 - "split-reveal/object.js"
-Cohesion: 0.19
-Nodes (28): DEFAULT_SEQUENCE, mount(), cutOut(), DEFAULT_PHOTO, lin(), LUT, mount(), build() (+20 more)
+Cohesion: 0.18
+Nodes (29): DEFAULT_SEQUENCE, mount(), cutOut(), DEFAULT_PHOTO, lin(), LUT, mount(), build() (+21 more)
 
 ### Community 49 - "kit.js"
 Cohesion: 0.08
-Nodes (27): demo(), esc(), q, creditsLine(), photoCredit(), demo(), esc(), PALETTES (+19 more)
+Nodes (28): demo(), esc(), q, creditsLine(), photoCredit(), demo(), esc(), PALETTES (+20 more)
 
 ### Community 50 - "ui/ui.js"
 Cohesion: 0.09
@@ -551,11 +555,11 @@ Nodes (31): Accordion / collapse, Animation Recipes, Button press, Drag to dismi
 
 ### Community 52 - "diagram.js"
 Cohesion: 0.09
-Nodes (27): api, auto(), CAPS, cleanName(), fallbackList(), h(), iconCache, iconMeta (+19 more)
+Nodes (28): api, auto(), CAPS, cleanName(), fallbackList(), h(), iconCache, iconMeta (+20 more)
 
 ### Community 53 - "grainCSS"
-Cohesion: 0.10
-Nodes (32): at(), L(), mount(), params, tones(), uniforms(), mount(), params (+24 more)
+Cohesion: 0.11
+Nodes (29): at(), L(), mount(), params, tones(), uniforms(), mount(), params (+21 more)
 
 ### Community 54 - "moments/lib.js"
 Cohesion: 0.08
@@ -573,13 +577,13 @@ Nodes (31): argv, buildIndex(), chrome(), cmdMake(), cmdProbe(), cmdShoot(), COS
 Cohesion: 0.06
 Nodes (31): `autostart`, `autostart disable`, `autostart enable`, `autostart status`, `autostart toggle`, /cli-skill-collector — Agent Skill Collector, `config`, `config get` (+23 more)
 
-### Community 58 - "Generate Report"
-Cohesion: 0.12
-Nodes (15): 1. Accessibility (A11y), 2. Performance, 3. Theming, 4. Responsive Design, 5. Implementation Integrity (CRITICAL), Audit Health Score, Detailed Findings by Severity, Diagnostic Scan (+7 more)
+### Community 58 - "audit.native.md"
+Cohesion: 0.06
+Nodes (30): 1. Accessibility (A11y), 2. Performance, 3. Theming, 4. Responsive Design, 5. Implementation Integrity (CRITICAL), Audit Health Score, Detailed Findings by Severity, Diagnostic Scan (+22 more)
 
 ### Community 59 - "impeccable/SKILL.md"
-Cohesion: 0.06
-Nodes (27): Craft floor, Refuse, Verify, Extract Flow, Step 1: Discover the Design System, Step 2: Identify Patterns, Step 3: Plan Extraction, Step 4: Extract & Enrich (+19 more)
+Cohesion: 0.07
+Nodes (25): Before you finish, Scope is sovereign, The amplification, The skeleton test, Why it reads flat, Craft floor, Refuse, Verify (+17 more)
 
 ### Community 60 - "Endpoints"
 Cohesion: 0.06
@@ -642,8 +646,8 @@ Cohesion: 0.07
 Nodes (25): Aggressive Escalation Triggers, Initial Response, Operating Posture, Part 1 — Findings table (REQUIRED), Part 2 — Verdict (REQUIRED), Remedial Preference Hierarchy, Required Output Format, Reviewing Animations (+17 more)
 
 ### Community 75 - "mountPrint"
-Cohesion: 0.19
-Nodes (25): isDarkPaper(), mountPrint(), adapt(), advance(), applyNarrow(), ensureGlyphs(), fit(), frameEmpty() (+17 more)
+Cohesion: 0.18
+Nodes (26): isDarkPaper(), mountPrint(), adapt(), advance(), applyNarrow(), ensureGlyphs(), fit(), frameEmpty() (+18 more)
 
 ### Community 76 - "system.js"
 Cohesion: 0.14
@@ -671,7 +675,7 @@ Nodes (22): 1. Purpose & frequency, 2. Easing & duration, 3. Physicality & origi
 
 ### Community 82 - "ref_node_fs"
 Cohesion: 0.09
-Nodes (20): DARK, deal(), FLAT_TYPES, HERE, OWN_LOUD, random(), roleOf(), strHash() (+12 more)
+Nodes (14): files, here, files, here, MUST_CATCH, MUST_PASS, OBJECTS, fragments (+6 more)
 
 ### Community 83 - "practice.js"
 Cohesion: 0.13
@@ -734,12 +738,12 @@ Cohesion: 0.10
 Nodes (20): Authentication, Claude Desktop config, Core tool examples, Cursor / VS Code config, DELETE /api/mcp/stream, Endpoints, GET /api/mcp/audit, GET /api/mcp/audit/stats (+12 more)
 
 ### Community 98 - "norm"
-Cohesion: 0.14
-Nodes (19): addressMod, areaMod, basicsMod, CDP, copyChecks(), copyTerms(), holds(), holdsAny() (+11 more)
+Cohesion: 0.15
+Nodes (18): addressMod, areaMod, basicsMod, CDP, copyChecks(), copyTerms(), holds(), holdsAny() (+10 more)
 
 ### Community 99 - "runWidth"
 Cohesion: 0.12
-Nodes (23): auditFindings(), bySev(), clean(), clusterLooks(), extrasFindings(), groupLike(), groupSame(), invertedLook() (+15 more)
+Nodes (21): auditFindings(), clusterLooks(), extrasFindings(), groupLike(), groupSame(), invertedLook(), isLocal(), lookName() (+13 more)
 
 ### Community 100 - "Subcommands"
 Cohesion: 0.10
@@ -753,9 +757,9 @@ Nodes (19): alpha(), banned(), blendsClean(), companion(), darkLight(), fallback
 Cohesion: 0.20
 Nodes (18): mount(), params, makeTexture(), photoGL(), adapt(), bindTextures(), draw(), finish() (+10 more)
 
-### Community 103 - "clamp"
-Cohesion: 0.19
-Nodes (20): clamp(), cssHex(), filmicInv(), filmicJs(), fromOklab(), gam22(), groundPalette(), hexRgb() (+12 more)
+### Community 103 - "ascii-shade/effect.js"
+Cohesion: 0.16
+Nodes (20): BAYER4, fallbackCSS(), hash2(), makeNoise(), mountAscii(), buildAtlas(), draw(), layout() (+12 more)
 
 ### Community 104 - "make-posters.mjs"
 Cohesion: 0.11
@@ -889,9 +893,9 @@ Nodes (14): apply(), ATTRS, cache, claimed, json(), mountAll(), optsOf(), placeO
 Cohesion: 0.20
 Nodes (10): init(), init(), DATA, init(), PREV, isStill(), withLoop(), init() (+2 more)
 
-### Community 137 - "audit.native.md"
-Cohesion: 0.12
-Nodes (15): 1. Accessibility (VoiceOver / TalkBack), 2. Performance, 3. Appearance & Theming, 4. Platform Conformance (CRITICAL), 5. Adaptivity, Audit Health Score, Detailed Findings by Severity, Diagnostic Scan (+7 more)
+### Community 137 - "pick.mjs"
+Cohesion: 0.19
+Nodes (11): DARK, deal(), FLAT_TYPES, HERE, OWN_LOUD, random(), roleOf(), strHash() (+3 more)
 
 ### Community 138 - "avatar.js"
 Cohesion: 0.22
@@ -917,13 +921,13 @@ Nodes (13): 10. Engine, 11. Variation space, 1. Essence, and what it is not, 2. 
 Cohesion: 0.14
 Nodes (13): Authentication, Endpoints, GET /api/db-backups, GET /api/db-backups/export, GET /api/db-backups/exportAll, GET /api/system/env/repair, GET /api/system/metrics, GET /api/system/version (+5 more)
 
-### Community 144 - "_scenes/lint-glsl.mjs"
-Cohesion: 0.20
-Nodes (6): GLSL_PRINT, files, here, MUST_CATCH, MUST_PASS, OBJECTS
+### Community 144 - "ruled-grounds/effect.js"
+Cohesion: 0.38
+Nodes (10): clean(), fallback(), geometry(), inBand(), lightAt(), mount(), params, step() (+2 more)
 
 ### Community 145 - "stage"
-Cohesion: 0.30
-Nodes (14): renderScale(), hasWebGL(), injectStyles(), reducedMotion(), stage(), draw(), fallBack(), fit() (+6 more)
+Cohesion: 0.33
+Nodes (13): renderScale(), hasWebGL(), reducedMotion(), stage(), draw(), fallBack(), fit(), flatFrame() (+5 more)
 
 ### Community 146 - "4. Place"
 Cohesion: 0.14
@@ -934,8 +938,8 @@ Cohesion: 0.14
 Nodes (13): Access, Base, Cards, lists and forms, Colour, Footer, Forms, Head, Motion (+5 more)
 
 ### Community 148 - "block"
-Cohesion: 0.23
-Nodes (13): allow(), applyWaivers(), block(), errorReason(), guard, killTree(), readJson(), readLedger() (+5 more)
+Cohesion: 0.21
+Nodes (14): allow(), applyWaivers(), block(), errorReason(), guard, killTree(), readJson(), readLedger() (+6 more)
 
 ### Community 149 - "edge-glow/effect.js"
 Cohesion: 0.46
@@ -1030,8 +1034,8 @@ Cohesion: 0.17
 Nodes (11): A photograph with copy (`fx-photo`), Cost: light enough for a laptop's integrated GPU, Effects beyond backgrounds, Feature cards with inset panels (`fx-feature-card`), Objects in dither (`fx-dither-object`), Picking the effect, Street map of the place (`fx-map`), The techniques (`components/shared.js`) (+3 more)
 
 ### Community 172 - "Objects and prints (`assets/objects`)"
-Cohesion: 0.17
-Nodes (11): GPU cost, Limits, Mount, Mount, Never, Objects and prints (`assets/objects`), Posters, Product renders (+3 more)
+Cohesion: 0.18
+Nodes (10): GPU cost, Limits, Mount, Never, Objects and prints (`assets/objects`), Posters, Product renders, The spec (+2 more)
 
 ### Community 173 - "die"
 Cohesion: 0.27
@@ -1101,9 +1105,9 @@ Nodes (9): `models add <provider> <model-id>`, `models edit <provider> <model-id
 Cohesion: 0.20
 Nodes (9): `combo combo`, `combo create <name>`, `combo delete <name>`, `combo list`, `combo switch <name>`, Overview, Quick install, Subcommands (+1 more)
 
-### Community 190 - "bolder.md"
-Cohesion: 0.33
-Nodes (5): Before you finish, Scope is sovereign, The amplification, The skeleton test, Why it reads flat
+### Community 190 - "poolCap"
+Cohesion: 0.24
+Nodes (7): acquire(), LiveSet, poolCap(), tpAdd(), tpHeld(), tpMax(), unwait()
 
 ### Community 191 - "Cognitive Load Assessment"
 Cohesion: 0.20
@@ -1118,8 +1122,8 @@ Cohesion: 0.33
 Nodes (9): ADD, at(), DEAL, L(), mount(), params, sat(), tones() (+1 more)
 
 ### Community 194 - "Product render (`assets/objects/product-render`)"
-Cohesion: 0.20
-Nodes (9): Behaviour and limits, Materials, Motion, Mount: the product at anchor scale, Parts, Product render (`assets/objects/product-render`), Scenes and props: the product loaded or in use, Stills and posters: run this after every change to a spec (+1 more)
+Cohesion: 0.11
+Nodes (16): Adding an effect, Commands, Effects, Mount, Random pick, The list, Behaviour and limits, Materials (+8 more)
 
 ### Community 196 - "Layout: one section per screen, equal edges, heroes, type"
 Cohesion: 0.20
@@ -1186,8 +1190,8 @@ Cohesion: 0.33
 Nodes (8): DRAW, drawing(), init(), objectEffect(), OBJECTS, SCHEMA, tones(), fx
 
 ### Community 212 - ".render"
-Cohesion: 0.28
-Nodes (5): clamp(), ease(), spread(), unease(), restFrame()
+Cohesion: 0.32
+Nodes (4): clamp(), ease(), spread(), unease()
 
 ### Community 213 - "Objects (`assets/objects/print-*`)"
 Cohesion: 0.22
@@ -1229,13 +1233,17 @@ Nodes (8): Android platform, Color & theming, Components & motion, Layout & stru
 Cohesion: 0.25
 Nodes (8): 1. Impatient Power User: "Alex", 2. Confused First-Timer: "Jordan", 3. Accessibility-Dependent User: "Sam", 4. Deliberate Stress Tester: "Riley", 5. Distracted Mobile User: "Casey", Persona-Based Design Testing, Project-Specific Personas, Selecting Personas
 
+### Community 224 - "Extract Flow"
+Cohesion: 0.25
+Nodes (7): Extract Flow, Step 1: Discover the Design System, Step 2: Identify Patterns, Step 3: Plan Extraction, Step 4: Extract & Enrich, Step 5: Migrate, Step 6: Document
+
 ### Community 225 - "omni-settings/SKILL.md"
 Cohesion: 0.25
 Nodes (6): Endpoint reference, Authentication, Endpoints, GET /api/settings/thinking-budget — behavior, Overview, Payloads
 
-### Community 226 - "film-light-leak/effect.js"
-Cohesion: 0.50
-Nodes (7): guard(), isWarm(), mount(), params, pickEdge(), tones(), uniforms()
+### Community 226 - "spotlight-cone/effect.js"
+Cohesion: 0.67
+Nodes (5): mount(), params, poolX(), tones(), uniforms()
 
 ### Community 227 - "god-rays/effect.js"
 Cohesion: 0.50
@@ -1268,6 +1276,10 @@ Nodes (8): booking-form, calendar-frame, client-slots, integrations-grid, menu-i
 ### Community 234 - "Photographs, rooms, services and people"
 Cohesion: 0.25
 Nodes (8): line-up, peek-list, people-row, photo-band, photo-pair, Photographs, rooms, services and people, rooms-list, services-list
+
+### Community 235 - "browserChecks"
+Cohesion: 0.40
+Nodes (6): browserChecks(), copyChecks(), errLine(), left(), parseJson(), rmProfile()
 
 ### Community 236 - "reasoning_contract.py"
 Cohesion: 0.32
@@ -1317,13 +1329,17 @@ Nodes (5): Endpoint reference, Authentication, Endpoints, Overview, Payloads
 Cohesion: 0.62
 Nodes (7): joint(), outline(), P(), pCurve(), pElbow(), pLine(), r1()
 
-### Community 248 - "Effects"
-Cohesion: 0.29
-Nodes (6): Adding an effect, Commands, Effects, Mount, Random pick, The list
+### Community 248 - "staticChecks"
+Cohesion: 0.40
+Nodes (6): codeOnly(), hashOf(), kitIndex(), kitTwin(), norm(), staticChecks()
 
-### Community 249 - "silk-folds/effect.js"
-Cohesion: 0.52
-Nodes (6): cool(), mount(), params, sheenTurn(), tones(), uniforms()
+### Community 249 - "Impeccable Documenter"
+Cohesion: 0.40
+Nodes (4): Impeccable Documenter, Input Contract, Output Contract, Workflow
+
+### Community 250 - "definePrint"
+Cohesion: 0.16
+Nodes (4): definePrint(), formShader(), LAKES, LAND
 
 ### Community 251 - "Copy tells"
 Cohesion: 0.29
@@ -1382,16 +1398,24 @@ Cohesion: 0.33
 Nodes (6): Gaming, Page plans, Place, Product, Service, Software
 
 ### Community 265 - "dotOf"
-Cohesion: 0.43
-Nodes (7): activeIn(), below(), dotOf(), findProject(), lastTouch(), traceFile(), unarmedPage()
+Cohesion: 0.47
+Nodes (6): activeIn(), below(), dotOf(), findProject(), lastTouch(), unarmedPage()
 
-### Community 266 - "staticChecks"
-Cohesion: 0.20
-Nodes (12): applyFlags(), codeOnly(), fileAt(), findPage(), hashOf(), isUrl(), kindArg(), kitIndex() (+4 more)
+### Community 266 - "applyFlags"
+Cohesion: 0.40
+Nodes (6): applyFlags(), fileAt(), findPage(), isUrl(), kindArg(), slash()
+
+### Community 267 - "_print-core/demo.js"
+Cohesion: 0.40
+Nodes (3): EFFECT_LABEL, PAPERS, EFFECTS
+
+### Community 268 - "runSweep"
+Cohesion: 0.67
+Nodes (4): bySev(), clean(), lostFindings(), runSweep()
 
 ### Community 269 - "opt"
-Cohesion: 0.20
-Nodes (11): browserChecks(), copyChecks(), errLine(), freshProfile(), inProject(), opt(), parseJson(), profileBase() (+3 more)
+Cohesion: 0.33
+Nodes (6): freshProfile(), inProject(), opt(), profileBase(), roundsArg(), str()
 
 ### Community 272 - "CSS Transform Mastery"
 Cohesion: 0.40
@@ -1471,23 +1495,23 @@ Nodes (4): glslIn(), isGLSL(), lintGLSL(), shaderLint()
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `{ color, normalizePalette, readPalette, GLSL_LIB }`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3297 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **42 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3299 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **41 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `lib()` connect `lib` to `consistency.mjs`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._
 - **Are the 51 inferred relationships involving `lib()` (e.g. with `arrive()` and `audit()`) actually correct?**
   _`lib()` has 51 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `{ color, normalizePalette, readPalette, GLSL_LIB }` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `lib` be split into smaller, more focused modules?**
   _Cohesion score 0.05791505791505792 - nodes in this community are weakly interconnected._
-- **Why does `finish()` connect `app.js` to `Diagram`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
+- **Why does `finish()` connect `app.js` to `practice.js`?**
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._
 - **Should `Table of contents` be split into smaller, more focused modules?**
   _Cohesion score 0.014184397163120567 - nodes in this community are weakly interconnected._
 - **Why does `start()` connect `mountPrint` to `print3d.js`, `step`, `Objects (`assets/objects/print-*`)`, `photoGL`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
