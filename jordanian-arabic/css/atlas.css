@@ -16,12 +16,22 @@
 .atl-cv{image-rendering:pixelated;pointer-events:none}
 .atl-cv.smooth{image-rendering:auto}
 .atl-dt{will-change:transform;transform:translateZ(.01px)}
-.atl-rl.nb{font-size:15px;letter-spacing:.32em;text-transform:uppercase;color:rgba(110,92,66,.42)}
-.atl-rl.nb .ar{letter-spacing:0;font-size:15px}
+.atl-rl.nb{font-size:30px;letter-spacing:.34em;text-transform:uppercase;color:rgba(100,78,60,.5);text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.atl-rl.nb .ar{letter-spacing:0;font-size:24px}
+.atl-rl.nb.sm{font-size:16px;letter-spacing:.24em}.atl-rl.nb.sm .ar{font-size:15px}
+.atl-rl.sea{font-size:22px;font-style:italic;letter-spacing:.22em;color:rgba(30,96,140,.55)}.atl-rl.sea .ar{font-size:19px;font-style:normal}
+.atl-rl.ft{font-size:14px;font-style:italic;letter-spacing:.12em;color:rgba(110,76,46,.5)}.atl-rl.ft .ar{font-size:13px;font-style:normal}
+.atl-rl.nc{font-size:12px;font-weight:700;color:rgba(46,38,58,.78);text-shadow:0 0 3px #fff,0 0 3px #fff}.atl-rl.nc .ar{font-size:12px}
+.atl-rl.nc.cap{font-size:14px;font-weight:800}
+.atl-wd{filter:saturate(.92)}
 [data-theme="dark"] .atl-cv{filter:brightness(.58) saturate(.85)}
 .atl-rt{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .atl-trk{fill:none;stroke:rgba(38,40,68,.45);stroke-width:3.5;stroke-dasharray:1 9;stroke-linecap:round}
 .atl-leg{fill:none;stroke:var(--pl,#ff3d8b);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.atl-vp.trav .atl-leg{stroke-width:8;filter:drop-shadow(0 1.5px 0 rgba(38,40,68,.35))}
+.atl-ghost{fill:none;stroke:var(--vc,#ff3d8b);stroke-width:4;stroke-linecap:round;stroke-dasharray:2 12;opacity:.9;animation:atlAnts 1s linear infinite}
+.atl-ghost.fly{stroke-dasharray:10 10}
+@keyframes atlAnts{to{stroke-dashoffset:-28}}
 [data-theme="dark"] .atl-trk{stroke:rgba(255,255,255,.45)}
 
 /* things that stand up from the board and face you */
@@ -161,7 +171,12 @@
 .atl-ht b{display:block;font-size:14px}.atl-ht b .ar{font-size:15px}
 .atl-ht small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .atl-hp{display:flex;gap:3px;flex:none}
-.atl-hp i{width:7px;height:7px;border-radius:2px;background:#d9d4e6}.atl-hp i.on{background:var(--pl,#ff3d8b)}.atl-hp i.d{background:#2fbf71}
+.atl-hp i{width:8px;height:8px;border-radius:50%;background:#d9d4e6}.atl-hp i.on{background:var(--vc,#ff3d8b);box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--vc,#ff3d8b)}.atl-hp i.d{background:var(--vc,#2fbf71)}
+.atl-hbar{position:absolute;left:12px;right:12px;bottom:3px;height:3px;border-radius:2px;background:rgba(38,40,68,.12);overflow:hidden}
+.atl-hbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff3d8b,#7b5cff);border-radius:2px}
+.atl-veh>.atl-b{transform:rotateX(calc(-1 * var(--tilt,50deg))) scale(calc(var(--bs,1) * 1.3))}
+.atl-vtag{margin-top:3px;background:var(--vc,#262844);color:#fff;border:2px solid #fff;border-radius:10px;padding:1px 8px 2px;font:800 11px/1.3 var(--f-b,system-ui);white-space:nowrap;box-shadow:0 2px 0 rgba(38,40,68,.35)}
+.atl-vtag .ar{font-size:12px;font-weight:700}
 .atl-sheet{position:absolute;left:10px;right:10px;bottom:10px;z-index:7;display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid #262844;border-radius:18px;padding:10px 12px 10px 10px;box-shadow:0 6px 0 rgba(38,40,68,.3)}
 .atl-sheet.in{animation:atlUp .4s cubic-bezier(.3,1.4,.5,1)}
 @keyframes atlUp{from{translate:0 40px;opacity:0}}
@@ -223,7 +238,7 @@
 .atl-fal{position:absolute;transform-style:preserve-3d;animation:atlFal 14s linear infinite}
 .atl-fal .atl-bi{pointer-events:none}
 @keyframes atlFal{0%{transform:translate3d(-40px,0,140px)}25%{transform:translate3d(0,-40px,160px)}50%{transform:translate3d(40px,0,140px)}75%{transform:translate3d(0,40px,120px)}100%{transform:translate3d(-40px,0,140px)}}
-.atl-leg.tmp{stroke:#ffd23f;stroke-width:5;stroke-dasharray:6 8}
+.atl-leg.tmp{stroke-width:7}
 .atl-leg.tmp.fade{transition:opacity 2.4s;opacity:0}
 .atl-strip{display:flex;gap:8px;overflow-x:auto;contain:inline-size;width:100%;box-sizing:border-box;scroll-snap-type:x proximity;padding:12px 2px 6px;margin:0 -2px;scrollbar-width:thin;align-items:center}
 .atl-sl{flex:none;align-self:stretch;display:grid;place-items:center;padding:0 10px;border-radius:14px;background:var(--card2,#f3f1fb);font-size:.74rem;font-weight:800;color:var(--mut);text-align:center;line-height:1.1;max-width:74px}

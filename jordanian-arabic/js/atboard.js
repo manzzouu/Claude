@@ -42,45 +42,9 @@ function atbDraw(x, R, ox, oy) {
 
   var J = PS(JORDAN);
 
-  /* ================= the map table around Jordan ================= */
-  var tg = x.createLinearGradient(0, 0, 0, PH); tg.addColorStop(0, "#e6e3d2"); tg.addColorStop(0.55, "#ebe1c8"); tg.addColorStop(1, "#eedcbc");
-  x.fillStyle = tg; x.fillRect(0, 0, PW, PH + EXTRA);
-  mottle(90, 96, 0.22, ["#d9cfb2", "#f7f1e0", "#d2c7a8"], 5);
-  /* gentle hints of the neighbours: the Hauran plain in Syria, the hills west of the river, the Saudi sands */
-  x.save(); x.globalAlpha = 0.55;
-  zone([[35.7, 33.6], [36.9, 33.6], [36.8, 32.9], [36.3, 32.55], [35.85, 32.8]], "#d8dcb8", 18);
-  zone([[34.95, 33.4], [35.5, 33.3], [35.5, 32.4], [35.35, 31.6], [35.0, 31.4], [34.85, 32.2]], "#d5dbb4", 18);
-  zone([[36.2, 29.04], [39.5, 29.04], [39.5, 30.6], [38.2, 30.2], [37.2, 29.6]], "#efdcb4", 24);
-  x.restore();
-  x.save(); x.strokeStyle = "rgba(170,140,90,.28)"; x.lineWidth = 0.8;
-  scatter([[36.2, 29.1], [39.4, 29.1], [39.4, 30.4], [37.4, 29.6]].map(P), 140, function (a, b) { x.beginPath(); x.arc(a, b + 6, 6, Math.PI * 1.15, Math.PI * 1.85); x.stroke(); });
-  x.restore();
-  /* the Mediterranean edge, the Sea of Galilee and the Gulf of Aqaba */
-  var sea = function (pts, deep, light) {
-    var b = bbox(pts), g = x.createLinearGradient(b[0], b[1], b[2], b[3]); g.addColorStop(0, light); g.addColorStop(1, deep);
-    smooth(pts, true); x.fillStyle = g; x.fill(); x.save(); x.strokeStyle = "rgba(255,255,255,.75)"; x.lineWidth = 1.4; x.stroke(); x.restore();
-    x.save(); smooth(pts, true); x.clip(); x.strokeStyle = "rgba(255,255,255,.38)"; x.lineWidth = 0.7;
-    for (var i = 0; i < 26; i++) { var wx = b[0] + rnd() * (b[2] - b[0]), wy = b[1] + rnd() * (b[3] - b[1]); x.beginPath(); x.moveTo(wx, wy); x.quadraticCurveTo(wx + 3, wy - 1.6, wx + 6, wy); x.quadraticCurveTo(wx + 9, wy + 1.6, wx + 12, wy); x.stroke(); }
-    x.restore();
-  };
-  sea(PS([[34.5, 33.7], [35.13, 33.7], [35.1, 33.1], [35.04, 32.86], [34.95, 32.6], [34.86, 32.3], [34.77, 32.0], [34.67, 31.78], [34.55, 31.6], [34.4, 31.4], [34.4, 33.7]]), "#7cc3db", "#b9e2ee");
-  sea(PS([[35.54, 32.9], [35.62, 32.9], [35.65, 32.82], [35.62, 32.71], [35.57, 32.71], [35.53, 32.8]]), "#4fb2cf", "#8fd6e8");
-  sea(PS([[35.02, 29.6], [34.98, 29.4], [34.95, 29.2], [34.92, 28.95], [34.66, 28.95], [34.72, 29.2], [34.8, 29.4], [34.9, 29.56]]), "#3fa6c6", "#8bd3e6");
-  /* a fine grid every half degree */
-  x.save(); x.strokeStyle = "rgba(120,96,60,.13)"; x.lineWidth = 0.6; x.setLineDash([3, 3]);
-  for (var lo = 35; lo <= 39.5; lo += 0.5) { var a1 = P([lo, 33.6]), b1 = P([lo, 29.0]); x.beginPath(); x.moveTo(a1[0], a1[1]); x.lineTo(b1[0], b1[1]); x.stroke(); }
-  for (var la = 29.5; la <= 33.5; la += 0.5) { var a2 = P([34.67, la]), b2 = P([39.6, la]); x.beginPath(); x.moveTo(a2[0], a2[1]); x.lineTo(b2[0], b2[1]); x.stroke(); }
-  x.restore();
-  /* compass rose in the open desert of the table */
-  (function () {
-    var c = P([38.95, 29.55]), r = 22; x.save(); x.translate(c[0], c[1]);
-    x.strokeStyle = "rgba(90,64,40,.55)"; x.lineWidth = 0.8; x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.arc(0, 0, r - 3, 0, Math.PI * 2); x.stroke();
-    for (var i = 0; i < 8; i++) { var an = i * Math.PI / 4, L = i % 2 ? r * 0.62 : r * 1.05, w = i % 2 ? 2.6 : 4;
-      x.save(); x.rotate(an); x.beginPath(); x.moveTo(0, -L); x.lineTo(w, 0); x.lineTo(0, 0); x.closePath(); x.fillStyle = i === 0 ? "#c8322f" : "rgba(90,64,40,.75)"; x.fill();
-      x.beginPath(); x.moveTo(0, -L); x.lineTo(-w, 0); x.lineTo(0, 0); x.closePath(); x.fillStyle = i === 0 ? "#e8574f" : "rgba(150,120,80,.55)"; x.fill(); x.restore(); }
-    x.fillStyle = "rgba(90,64,40,.8)"; x.font = "700 7px Readex Pro, system-ui, sans-serif"; x.textAlign = "center"; x.fillText("N", 0, -r - 3);
-    x.restore();
-  })();
+  /* ================= the region around Jordan (atworld.js) ================= */
+  atwDraw(x, R, [ox, oy, ox + x.canvas.width / R, oy + x.canvas.height / R]);
+  x.lineJoin = "round"; x.lineCap = "round";
 
   /* ================= the raised board ================= */
   x.save(); x.shadowColor = "rgba(46,34,62,.42)"; x.shadowBlur = 7 * R; x.shadowOffsetY = (D + 8) * R; poly(J); x.fillStyle = "#6b4a2e"; x.fill(); x.restore();
@@ -211,7 +175,7 @@ function atbDetail() {
   var dpr = Math.min(3, window.devicePixelRatio || 1), Rd = Math.min(c.s * dpr, 16), host = E.pl.querySelector(".atl-cvh");
   if (Rd < ATB.R0 * 1.35) { if (ATB.dt) ATB.dt.hidden = true; return; }
   var cos = Math.max(0.35, Math.cos(c.t * Math.PI / 180)), hw = E.vw / 2 / c.s * 1.3, hh = E.vh / 2 / (c.s * cos) * 1.45;
-  var x0 = Math.max(0, c.cx - hw), y0 = Math.max(0, c.cy - hh), x1 = Math.min(ATL.PW, c.cx + hw), y1 = Math.min(ATL.PH + 37, c.cy + hh);
+  var wr = atwRect(), x0 = Math.max(wr[0], c.cx - hw), y0 = Math.max(wr[1], c.cy - hh), x1 = Math.min(wr[2], c.cx + hw), y1 = Math.min(wr[3], c.cy + hh);
   if (x1 <= x0 || y1 <= y0) return;
   var px = (x1 - x0) * (y1 - y0) * Rd * Rd; if (px > 4.2e6) Rd = Math.sqrt(4.2e6 / ((x1 - x0) * (y1 - y0)));
   if (Rd < ATB.R0 * 1.35) { if (ATB.dt) ATB.dt.hidden = true; return; }

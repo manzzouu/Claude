@@ -31,6 +31,8 @@ var ATL_V = {
   bike: { n: "Bicycle", ar: "بِسِكْليت", say: ["عَالبِسِكْليت، يَلّا!", "By bike, let's go!"], z: 2.6, sp: 90 },
   horse: { n: "Horse", ar: "حْصان", say: ["عَالحْصان، شْوَيّ شْوَيّ", "On horseback, nice and easy"], z: 2.8, sp: 80 }
 };
+/* one colour per kind of transport, used for its route line and its tag */
+var ATL_VC = { bus: "#2f9a54", taxi: "#e0a800", van: "#ff7a1f", plane: "#3d7bff", train: "#8a4a2a", camel: "#c8843a", jeep: "#e0312b", walk: "#ff3d8b", bike: "#7b5cff", horse: "#a0603a" };
 var ATL_LEGS = [
   { v: "bus", w: [[35.93, 31.95], [35.9, 32.12], [35.84, 32.38], [35.85, 32.55]] },
   { v: "taxi", w: [[35.85, 32.55], [35.9, 32.44], [35.89, 32.28]] },
@@ -277,8 +279,8 @@ function atHTML() {
   var clouds = [[36.0, 32.9, 0], [37.4, 31.6, 7], [35.6, 30.8, 14], [36.6, 29.9, 21]].map(function (c, i) { var p = atP([c[0], c[1]]); return '<div class="atl-cl" style="left:' + p[0] + 'px;top:' + p[1] + 'px;animation-delay:-' + c[2] + 's"><div class="atl-csh"></div><div class="atl-b"><div class="atl-bi">' + atImg(atDec("cloud"), 3) + '</div></div></div>'; }).join("");
   var spark = [[35.5, 31.6], [35.52, 31.3], [35.48, 31.45], [34.88, 29.45], [34.84, 29.3], [34.92, 29.2]].map(function (p, i) { return atFlatAt(p, "atl-spk", "", "animation-delay:" + (i * 0.37).toFixed(2) + "s"); }).join("");
   var lights = [[35.93, 31.95], [36.09, 32.07], [35.85, 32.55], [35.0, 29.53], [35.73, 30.19], [35.7, 31.18], [35.89, 32.28], [35.8, 31.72], [35.73, 32.04], [36.21, 32.34]].map(function (p) { return atFlatAt(p, "atl-lt", ""); }).join("");
-  var labels = [[[37.6, 31.0], "Eastern desert", "البادْيِة"], [[35.62, 32.5], "Jordan Valley", "الغور"], [[35.12, 30.55], "Wadi Araba", "وادي عَرَبَة"], [[34.8, 29.1], "Red Sea", "البَحِر الأَحْمَر"], [[37.9, 32.55], "Black desert", "الحَرّة"], [[35.42, 31.3], "Dead Sea", "البَحِر المَيِّت"], [[36.05, 30.95], "King's Highway", "الطَّريق المَلَكي"]].map(function (l) { return atFlatAt(l[0], "atl-rl z2", esc(l[1]) + '<span class="ar">' + l[2] + '</span>'); }).join("");
-  labels += [[[36.5, 33.3], "Syria", "سوريا"], [[39.15, 32.85], "Iraq", "العراق"], [[38.0, 29.35], "Saudi Arabia", "السعودية"]].map(function (l) { return atFlatAt(l[0], "atl-rl nb", esc(l[1]) + '<span class="ar">' + l[2] + '</span>'); }).join("");
+  var labels = [[[37.6, 31.0], "Eastern desert", "البادْيِة"], [[35.62, 32.5], "Jordan Valley", "الغور"], [[35.12, 30.55], "Wadi Araba", "وادي عَرَبَة"], [[34.78, 29.05], "Gulf of Aqaba", "خَليج العَقَبَة"], [[37.9, 32.55], "Black desert", "الحَرّة"], [[35.42, 31.3], "Dead Sea", "البَحِر المَيِّت"], [[36.05, 30.95], "King's Highway", "الطَّريق المَلَكي"]].map(function (l) { return atFlatAt(l[0], "atl-rl z2", esc(l[1]) + '<span class="ar">' + l[2] + '</span>'); }).join("");
+  labels += atwLabels(); dec += atwDeco();
   var head = '<div class="atl-hd"><h2>' + ic("map") + 'Jordan map <span class="ar">خَريطِة الأُرْدُن</span></h2><p id="atlSub">' + atSub() + '</p></div>';
   return '<div class="card atl" id="atl">' + head + '<div class="atl-vp z1" tabindex="0" role="application" aria-label="3D map of Jordan. Drag to look around, use plus and minus to zoom.">' +
     '<div class="atl-sky"><i></i><i></i><i></i></div><div class="atl-cam"><div class="atl-pl" style="width:' + ATL.PW + 'px;height:' + ATL.PH + 'px">' +
@@ -333,7 +335,7 @@ function atFit() {
   var E = ATL.el; E.vw = E.vp.clientWidth; E.vh = E.vp.clientHeight;
   ATL.fitS = Math.min(E.vw / ATL.PW, E.vh / (ATL.PH * Math.cos(50 * Math.PI / 180) + 160)) * 0.98;
 }
-function atClamp() { var c = ATL.cam; c.s = Math.max(ATL.fitS * 0.85, Math.min(ATL.fitS * 16, c.s)); c.cx = Math.max(0, Math.min(ATL.PW, c.cx)); c.cy = Math.max(0, Math.min(ATL.PH, c.cy)); }
+function atClamp() { var c = ATL.cam; c.s = Math.max(ATL.fitS * 0.85, Math.min(ATL.fitS * 16, c.s)); c.cx = Math.max(-ATL.PW * 0.25, Math.min(ATL.PW * 1.25, c.cx)); c.cy = Math.max(-ATL.PH * 0.2, Math.min(ATL.PH * 1.2, c.cy)); }
 function atTween(to, ms, done) {
   cancelAnimationFrame(ATL.tw); var c = ATL.cam, from = { cx: c.cx, cy: c.cy, s: c.s, t: c.t }, t0 = performance.now();
   if (atReduced()) ms = 1;
@@ -475,33 +477,55 @@ function atTrip(steps, opt, done) {
   var tgt = document.createElement("div"), tll = end && atLL(end); tgt.className = "atl-b atl-tgt"; tgt.innerHTML = '<div class="atl-bi"><i></i><i></i><b></b></div>';
   if (tll) { var tp = atP(tll); tgt.style.left = tp[0].toFixed(1) + "px"; tgt.style.top = tp[1].toFixed(1) + "px"; E.pl.appendChild(tgt); }
   hud.hidden = false;
+  /* every leg of the trip is laid out first as a dashed route, then drawn in solid colour as you travel it */
+  var bb = [1e9, 1e9, -1e9, -1e9], ghosts = [];
+  steps.forEach(function (st) {
+    var L = st.L, d = atD(L.pts), col = ATL_VC[st.v] || "#ff3d8b";
+    L.pts.forEach(function (q) { bb[0] = Math.min(bb[0], q[0]); bb[1] = Math.min(bb[1], q[1]); bb[2] = Math.max(bb[2], q[0]); bb[3] = Math.max(bb[3], q[1]); });
+    var gh = document.createElementNS("http://www.w3.org/2000/svg", "path"); gh.setAttribute("class", "atl-ghost" + (ATL_V[st.v].fly ? " fly" : "")); gh.setAttribute("d", d); gh.style.setProperty("--vc", col); svg.appendChild(gh); ghosts.push(gh);
+    if (st.k != null) st.el = E.pl.querySelector('.atl-leg[data-leg="' + st.k + '"]');
+    else { var pe = document.createElementNS("http://www.w3.org/2000/svg", "path"); pe.setAttribute("class", "atl-leg tmp"); pe.setAttribute("d", d); pe.style.stroke = col; pe.style.strokeDasharray = L.len.toFixed(1); pe.style.strokeDashoffset = L.len.toFixed(1); svg.appendChild(pe); tmp.push(pe); st.el = pe; }
+    if (st.el) svg.appendChild(st.el);
+  });
+  var overview = function (ms, then) {
+    var cos = Math.cos(38 * Math.PI / 180), bw = bb[2] - bb[0] + 140, bh = (bb[3] - bb[1]) * cos + 220, s0 = Math.max(ATL.fitS * 0.95, Math.min(ATL.fitS * 3.2, Math.min(E.vw / bw, E.vh / bh)));
+    atTween({ cx: (bb[0] + bb[2]) / 2, cy: (bb[1] + bb[3]) / 2 - 10, s: s0, t: 38 }, ms, then);
+  };
   var finish = function () {
     if (!T.alive) return; T.alive = false; ATL.trav = null; cancelAnimationFrame(ATL.raf);
     veh.remove(); sh.remove(); tgt.classList.add("hit"); setTimeout(function () { tgt.remove(); }, 900); hud.hidden = true; E.vp.classList.remove("trav");
     steps.forEach(function (s) { if (s.el) { s.el.style.strokeDashoffset = 0; s.el.classList.add("done"); } });
-    tmp.forEach(function (p) { p.classList.add("fade"); setTimeout(function () { p.remove(); }, 2600); });
+    ghosts.forEach(function (g) { g.remove(); });
+    tmp.forEach(function (p) { setTimeout(function () { p.classList.add("fade"); }, 2200); setTimeout(function () { p.remove(); }, 4800); });
     atBurst(end); FX.play(opt.chapter ? "level" : "ok"); try { speak("وْصِلْنا!"); } catch (e) { }
-    atLook(end, 3.4, 600, function () { if (done) setTimeout(done, opt.chapter ? 700 : 300); });
+    /* look back over the whole route you took, then settle on where you arrived */
+    var settle = function () { atLook(end, 3.4, 800, function () { if (done) setTimeout(done, opt.chapter ? 700 : 300); }); };
+    if (atReduced() || T.skip) settle(); else setTimeout(function () { overview(800, function () { setTimeout(settle, 700); }); }, 350);
   };
-  hud.innerHTML = '<div class="atl-hv"></div><div class="atl-ht"><b></b><small></small></div><div class="atl-hp">' + steps.map(function () { return "<i></i>"; }).join("") + '</div><button class="btn sm ghost" data-at="skip">Skip</button>';
+  hud.innerHTML = '<div class="atl-hv"></div><div class="atl-ht"><b></b><small></small></div><div class="atl-hp">' + steps.map(function (st) { return '<i style="--vc:' + (ATL_VC[st.v] || "#ff3d8b") + '"></i>'; }).join("") + '</div><button class="btn sm ghost" data-at="skip">Skip</button><div class="atl-hbar"><i></i></div>';
+  var bar = hud.querySelector(".atl-hbar i"), V0 = ATL_V[steps[0].v];
+  hud.querySelector(".atl-hv").innerHTML = atVehHTML(steps[0].v).split('<span class="atl-vh">')[0];
+  hud.querySelector(".atl-ht b").innerHTML = steps.length > 1 ? steps.length + " legs" : esc(V0.n) + ' <span class="ar">' + V0.ar + '</span>';
+  hud.querySelector(".atl-ht small").textContent = steps[0].from + " to " + steps[steps.length - 1].to;
   hud.querySelector("[data-at=skip]").onclick = function () { T.skip = true; };
   var runLeg = function () {
     if (!T.alive) return;
     if (T.skip || li >= steps.length) { finish(); return; }
     var S1 = steps[li], L = S1.L, vk = S1.v, V = ATL_V[vk], rev = !!S1.rev;
-    if (S1.k != null) S1.el = E.pl.querySelector('.atl-leg[data-leg="' + S1.k + '"]');
+    if (S1.el) { } else if (S1.k != null) S1.el = E.pl.querySelector('.atl-leg[data-leg="' + S1.k + '"]');
     else { var pe = document.createElementNS("http://www.w3.org/2000/svg", "path"); pe.setAttribute("class", "atl-leg tmp"); pe.setAttribute("d", atD(L.pts)); pe.style.strokeDasharray = L.len.toFixed(1); pe.style.strokeDashoffset = L.len.toFixed(1); svg.appendChild(pe); tmp.push(pe); S1.el = pe; }
-    veh.className = "atl-veh dep v-" + vk; setTimeout(function () { veh.classList.remove("dep"); }, 650); veh.innerHTML = '<div class="atl-b"><div class="atl-bi">' + atVehHTML(vk) + '</div></div>';
+    veh.className = "atl-veh dep v-" + vk; setTimeout(function () { veh.classList.remove("dep"); }, 650); veh.innerHTML = '<div class="atl-b"><div class="atl-bi">' + atVehHTML(vk) + '<span class="atl-vtag" style="--vc:' + (ATL_VC[vk] || "#262844") + '">' + esc(V.n) + ' <span class="ar">' + V.ar + '</span></span></div></div>';
     var say = veh.querySelector(".atl-say"), line = S1.say || V.say; say.innerHTML = '<span class="ar">' + line[0] + '</span><small>' + esc(line[1]) + '</small>'; say.classList.add("on");
     setTimeout(function () { say.classList.remove("on"); }, fast ? 1200 : 2200);
     hud.querySelector(".atl-hv").innerHTML = atVehHTML(vk).split('<span class="atl-vh">')[0];
     hud.querySelector(".atl-ht b").innerHTML = esc(V.n) + ' <span class="ar">' + V.ar + '</span>';
-    hud.querySelector(".atl-ht small").textContent = S1.from + " to " + S1.to;
+    hud.querySelector(".atl-ht small").textContent = S1.from + " to " + S1.to + " · " + Math.max(1, Math.round(L.len * 0.52)) + " km";
     hud.querySelectorAll(".atl-hp i").forEach(function (d, j) { d.className = j < li ? "d" : j === li ? "on" : ""; });
     try { speak(V.ar); } catch (e) { }
     FX.play(V.fly ? "swipe" : "nav");
-    var path = S1.el, dur = Math.max(fast ? 1500 : 2400, Math.min(fast ? 2600 : 4600, L.len / V.sp * 1000 * (fast ? 0.6 : 1))), t0 = performance.now(), lastPuff = 0, c = ATL.cam;
-    var zt = ATL.fitS * V.z * (E.vw < 500 ? 1 : 1.15);
+    var path = S1.el, dur = Math.max(fast ? 1800 : 3000, Math.min(fast ? 3200 : 6000, L.len / V.sp * 1000 * (fast ? 0.7 : 1.15))), t0 = performance.now(), lastPuff = 0, c = ATL.cam;
+    /* frame the leg so it spans about half the view: short hops get close-ups, long ones stay readable */
+    var zt = Math.max(ATL.fitS * Math.max(V.z, 2.3) * (E.vw < 500 ? 1 : 1.15), Math.min(ATL.fitS * 6, 0.55 * Math.min(E.vw, E.vh) / Math.max(40, L.len)));
     var frame = function (now) {
       if (!T.alive) return;
       if (T.skip) { runLeg(); return; }
@@ -516,7 +540,8 @@ function atTrip(steps, opt, done) {
       sh.style.transform = "translate3d(" + p[0].toFixed(1) + "px," + p[1].toFixed(1) + "px,0) scale(" + (1 - alt / 260).toFixed(3) + ")"; sh.style.opacity = (0.55 - alt / 400).toFixed(2);
       if (path) path.style.strokeDashoffset = rev && S1.k != null ? 0 : (L.len * (1 - e)).toFixed(1);
       if (now - lastPuff > (V.fly ? 70 : 110)) { lastPuff = now; atPuff(p[0] - (p[2] < 0 ? -1 : 1) * 14, p[1], alt + (vk === "train" ? 30 : 4), vk === "train" ? "steam" : V.fly ? "trail" : vk === "walk" ? "glow" : vk === "camel" || vk === "horse" ? "step" : "dust"); }
-      var f = sm(0.1), lx = p[0] + (ah[0] - p[0]) * 0.8, ly = p[1] + (ah[1] - p[1]) * 0.8, zz = Math.max(ATL.fitS * 1.05, zt * (1 - (L.len > 150 ? 0.24 : 0.1) * speed));
+      var f = sm(0.1), lx = p[0] + (ah[0] - p[0]) * 0.8, ly = p[1] + (ah[1] - p[1]) * 0.8, zz = Math.max(ATL.fitS * 1.6, zt * (1 - (L.len > 150 ? 0.16 : 0.06) * speed));
+      if (bar) bar.style.width = ((li + k1) / steps.length * 100).toFixed(1) + "%";
       c.cx += (lx - c.cx) * f; c.cy += (ly - 18 - c.cy) * f; c.s += (zz - c.s) * sm(0.05); c.t += (54 - c.t) * sm(0.05); atApply();
       if (k1 < 1) ATL.raf = requestAnimationFrame(frame);
       else { if (path) { path.style.strokeDashoffset = 0; path.classList.add("done"); } li++; if (li < steps.length) { atBurst(steps[li - 1].stop || end); setTimeout(runLeg, fast ? 250 : 450); } else finish(); }
@@ -524,8 +549,8 @@ function atTrip(steps, opt, done) {
     ATL.raf = requestAnimationFrame(frame);
   };
   if (atReduced()) T.skip = true;
-  var a0 = atAt(steps[0].L, 0, steps[0].rev);
-  atTween({ cx: a0[0], cy: a0[1] - 10, s: ATL.fitS * ATL_V[steps[0].v].z }, 600, runLeg);
+  var a0 = atAt(steps[0].L, 0, steps[0].rev), go = function () { atTween({ cx: a0[0], cy: a0[1] - 10, s: ATL.fitS * Math.max(ATL_V[steps[0].v].z, 2.3), t: 54 }, 900, runLeg); };
+  if (T.skip) go(); else overview(900, function () { setTimeout(go, 900); });
 }
 /* along the main route, stop by stop (the chapter trips and "replay my trip") */
 function atTravel(a, b, opt, done) {
@@ -549,7 +574,7 @@ function atInit() {
   var root = $("#atl"); if (!root) return;
   var vp = root.querySelector(".atl-vp");
   var E = ATL.el = { root: root, vp: vp, pl: vp.querySelector(".atl-pl"), hud: vp.querySelector(".atl-hud"), sheet: vp.querySelector(".atl-sheet"), peek: vp.querySelector(".atl-peekb"), hint: vp.querySelector(".atl-hint"), z: 0, puffs: 0 };
-  E.pl.querySelector(".atl-cvh").appendChild(atBoard());
+  var cvh = E.pl.querySelector(".atl-cvh"); cvh.appendChild(atwCanvas()); cvh.appendChild(atBoard());
   atFit();
   var li = PL_ORDER.indexOf(plLatest()), p = atP(atHere().ll);
   if (S.atl == null || S.atl > li) { S.atl = S.atl == null ? 0 : li; save(); }
