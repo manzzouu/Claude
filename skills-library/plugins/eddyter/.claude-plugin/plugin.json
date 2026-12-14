@@ -1,0 +1,29 @@
+{
+  "name": "eddyter",
+  "version": "0.1.7",
+  "description": "Manage your Eddyter AI rich text editor from Claude. Add it to a React, Next.js, Vite or Remix app in minutes, check your license, plan and credits, and turn editor features on or off live, with no redeploy.",
+  "author": {
+    "name": "EddyterAI",
+    "url": "https://github.com/EddyterAI"
+  },
+  "homepage": "https://www.eddyter.com",
+  "documentationUrl": "https://eddyter.com/docs",
+  "repository": "https://github.com/EddyterAI/eddyter-mcp",
+  "license": "MIT",
+  "keywords": [
+    "eddyter",
+    "rich-text-editor",
+    "wysiwyg",
+    "text-editor",
+    "content-editor",
+    "ai-editor",
+    "lexical",
+    "react",
+    "nextjs",
+    "vite",
+    "remix",
+    "mcp"
+  ],
+  "privacyPolicyUrl": "https://eddyter.com/privacy-policy",
+  "termsOfServiceUrl": "https://eddyter.com/terms"
+}

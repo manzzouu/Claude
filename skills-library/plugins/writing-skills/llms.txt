@@ -1,0 +1,19 @@
+# writing-skills
+
+> 21 writing-style skills for AI agents: 14 measurable frameworks and 7 character
+> voices, as plain SKILL.md files.
+
+## Installation
+- Skills CLI: `npx skills add writing-skills`
+- npm: `npm install writing-skills`
+- Python: `uv add writing-skills`
+- Claude Code plugin: `/plugin marketplace add surendranb/writing-skills`
+
+## Skills
+- Frameworks: plain-language, business-writing, corporate-communication,
+  gov-uk-style, asd-ste100, google-dev-docs, journalism-ap, orwells-rules,
+  scott-adams, microsoft-style, blameless-postmortem, prfaq-amazon,
+  brevity-briefing, de-ai (runs last after every other skill)
+- Voices: ted-lasso, jack-sparrow, shrek, yoda, winnie-the-pooh, paddington,
+  bob-ross
+

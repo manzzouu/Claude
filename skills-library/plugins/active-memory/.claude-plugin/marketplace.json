@@ -1,0 +1,15 @@
+{
+  "name": "active-memory",
+  "description": "active-memory: move to a fresh Claude chat without losing anything.",
+  "owner": {
+    "name": "Klopyy",
+    "url": "https://github.com/Klopyy"
+  },
+  "plugins": [
+    {
+      "name": "active-memory",
+      "source": "./",
+      "description": "Complete handoff files for moving to a fresh chat, plus a code word and checkpoints that warn you when it is time."
+    }
+  ]
+}

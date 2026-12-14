@@ -1,0 +1,368 @@
+{
+  "schema_version": "2.0",
+  "label": "current",
+  "provenance": {
+    "renderer_build_id": "6a255b0dfd371fefbfe42b7ce3151cecadf2d5906e99adac95c566f58bd1ed51",
+    "git_commit": "ac29e6acd4ee78969c33e746a4a9f6d9c5e42573",
+    "git_branch": "fix/bishe-three-papers",
+    "git_dirty": false,
+    "python": "3.14.5",
+    "load_average_1m": 5.46,
+    "cpu_count": 15,
+    "corpus": "synthetic-representative-v1",
+    "corpus_manifest_cases": 5
+  },
+  "repeats": 3,
+  "model_translation": {
+    "measured": false,
+    "reason": "本次运行没有调用真实翻译模型；译文由确定性伪译文替代，只用于触发同一批代码路径。",
+    "model": null,
+    "model_calls": null,
+    "batches": null,
+    "retries": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "seconds": null
+  },
+  "cases": [
+    {
+      "id": "single-column-body",
+      "status": "NEEDS_REPAIR",
+      "repeats": 3,
+      "cold": {
+        "seconds": [
+          1.5314,
+          1.4597,
+          1.4493
+        ],
+        "median_seconds": 1.4597,
+        "translation_stage_seconds": {},
+        "pdf_stage_seconds": {
+          "build_candidate": 0.0825,
+          "retained_region_extract": 0.0006,
+          "candidate_fingerprint": 0.0804,
+          "register_candidate": 0.004,
+          "qa_candidate": 0.5822,
+          "validate_job": 0.1635,
+          "completeness_audit": 0.2085,
+          "preflight": 0.8792
+        },
+        "counters": {
+          "candidate_analysis_reuse": 6,
+          "candidate_pdf_open": 3,
+          "expensive_audit_cache_hit": 1,
+          "pdf_open": 15,
+          "render_attempt": 1,
+          "sha256_cache_hit": 47,
+          "sha256_file_read": 23,
+          "source_pdf_open": 12
+        }
+      },
+      "warm": {
+        "seconds": [
+          1.452,
+          1.4559,
+          1.4403
+        ],
+        "median_seconds": 1.452,
+        "translation_stage_seconds": {},
+        "pdf_stage_seconds": {
+          "build_candidate": 0.0829,
+          "retained_region_extract": 0.0006,
+          "candidate_fingerprint": 0.0818,
+          "register_candidate": 0.0043,
+          "qa_candidate": 0.5866,
+          "validate_job": 0.1652,
+          "completeness_audit": 0.2078,
+          "preflight": 0.8842
+        },
+        "counters": {
+          "candidate_analysis_reuse": 6,
+          "candidate_pdf_open": 3,
+          "expensive_audit_cache_hit": 1,
+          "pdf_open": 15,
+          "render_attempt": 1,
+          "sha256_cache_hit": 50,
+          "sha256_file_read": 20,
+          "source_pdf_open": 12
+        }
+      },
+      "page_count": 12,
+      "frozen_unit_count": 134,
+      "tags": [
+        "body",
+        "single-column"
+      ]
+    },
+    {
+      "id": "two-column-body",
+      "status": "NEEDS_REPAIR",
+      "repeats": 3,
+      "cold": {
+        "seconds": [
+          1.7498,
+          1.7151,
+          1.7199
+        ],
+        "median_seconds": 1.7199,
+        "translation_stage_seconds": {},
+        "pdf_stage_seconds": {
+          "build_candidate": 0.2226,
+          "retained_region_extract": 0.0007,
+          "candidate_fingerprint": 0.0855,
+          "register_candidate": 0.0041,
+          "qa_candidate": 0.6246,
+          "validate_job": 0.1735,
+          "completeness_audit": 0.2571,
+          "preflight": 0.9563
+        },
+        "counters": {
+          "candidate_analysis_reuse": 6,
+          "candidate_pdf_open": 5,
+          "expensive_audit_cache_hit": 1,
+          "pdf_open": 17,
+          "render_attempt": 3,
+          "sha256_cache_hit": 47,
+          "sha256_file_read": 23,
+          "source_pdf_open": 12
+        }
+      },
+      "warm": {
+        "seconds": [
+          1.7055,
+          1.6991,
+          1.7022
+        ],
+        "median_seconds": 1.7022,
+        "translation_stage_seconds": {},
+        "pdf_stage_seconds": {
+          "build_candidate": 0.2235,
+          "retained_region_extract": 0.0007,
+          "candidate_fingerprint": 0.0838,
+          "register_candidate": 0.0051,
+          "qa_candidate": 0.6245,
+          "validate_job": 0.1737,
+          "completeness_audit": 0.261,
+          "preflight": 0.9565
+        },
+        "counters": {
+          "candidate_analysis_reuse": 6,
+          "candidate_pdf_open": 5,
+          "expensive_audit_cache_hit": 1,
+          "pdf_open": 17,
+          "render_attempt": 3,
+          "sha256_cache_hit": 50,
+          "sha256_file_read": 20,
+          "source_pdf_open": 12
+        }
+      },
+      "page_count": 12,
+      "frozen_unit_count": 180,
+      "tags": [
+        "body",
+        "two-column"
+      ]
+    },
+    {
+      "id": "structured-table-and-model",
+      "status": "NEEDS_REPAIR",
+      "repeats": 3,
+      "cold": {
+        "seconds": [
+          0.5487,
+          0.564,
+          0.5566
+        ],
+        "median_seconds": 0.5566,
+        "translation_stage_seconds": {},
+        "pdf_stage_seconds": {
+          "build_candidate": 0.0561,
+          "retained_region_extract": 0.0005,
+          "candidate_fingerprint": 0.0115,
+          "register_candidate": 0.0042,
+          "qa_candidate": 0.0752,
+          "validate_job": 0.0256,
+          "completeness_audit": 0.0454,
+          "preflight": 0.1377
+        },
+        "counters": {
+          "candidate_analysis_reuse": 6,
+          "candidate_pdf_open": 3,
+          "expensive_audit_cache_hit": 1,
+          "pdf_open": 15,
+          "render_attempt": 1,
+          "sha256_cache_hit": 47,
+          "sha256_file_read": 23,
+          "source_pdf_open": 12
+        }
+      },
+      "warm": {
+        "seconds": [
+          0.5328,
+          0.5523,
+          0.5476
+        ],
+        "median_seconds": 0.5476,
+        "translation_stage_seconds": {},
+        "pdf_stage_seconds": {
+          "build_candidate": 0.0566,
+          "retained_region_extract": 0.0005,
+          "candidate_fingerprint": 0.0116,
+          "register_candidate": 0.0042,
+          "qa_candidate": 0.0753,
+          "validate_job": 0.0254,
+          "completeness_audit": 0.0452,
+          "preflight": 0.1377
+        },
+        "counters": {
+          "candidate_analysis_reuse": 6,
+          "candidate_pdf_open": 3,
+          "expensive_audit_cache_hit": 1,
+          "pdf_open": 15,
+          "render_attempt": 1,
+          "sha256_cache_hit": 50,
+          "sha256_file_read": 20,
+          "source_pdf_open": 12
+        }
+      },
+      "page_count": 8,
+      "frozen_unit_count": 128,
+      "tags": [
+        "table",
+        "diagram"
+      ]
+    },
+    {
+      "id": "image-heavy",
+      "status": "NEEDS_REPAIR",
+      "repeats": 3,
+      "cold": {
+        "seconds": [
+          0.4708,
+          0.4802,
+          0.4674
+        ],
+        "median_seconds": 0.4708,
+        "translation_stage_seconds": {},
+        "pdf_stage_seconds": {
+          "build_candidate": 0.0293,
+          "retained_region_extract": 0.0003,
+          "candidate_fingerprint": 0.0059,
+          "register_candidate": 0.0036,
+          "qa_candidate": 0.0495,
+          "validate_job": 0.0222,
+          "completeness_audit": 0.0164,
+          "preflight": 0.0878
+        },
+        "counters": {
+          "candidate_analysis_reuse": 6,
+          "candidate_pdf_open": 3,
+          "expensive_audit_cache_hit": 1,
+          "pdf_open": 15,
+          "render_attempt": 1,
+          "sha256_cache_hit": 47,
+          "sha256_file_read": 23,
+          "source_pdf_open": 12
+        }
+      },
+      "warm": {
+        "seconds": [
+          0.4416,
+          0.4571,
+          0.4577
+        ],
+        "median_seconds": 0.4571,
+        "translation_stage_seconds": {},
+        "pdf_stage_seconds": {
+          "build_candidate": 0.029,
+          "retained_region_extract": 0.0003,
+          "candidate_fingerprint": 0.0058,
+          "register_candidate": 0.0035,
+          "qa_candidate": 0.0494,
+          "validate_job": 0.0216,
+          "completeness_audit": 0.0161,
+          "preflight": 0.0877
+        },
+        "counters": {
+          "candidate_analysis_reuse": 6,
+          "candidate_pdf_open": 3,
+          "expensive_audit_cache_hit": 1,
+          "pdf_open": 15,
+          "render_attempt": 1,
+          "sha256_cache_hit": 50,
+          "sha256_file_read": 20,
+          "source_pdf_open": 12
+        }
+      },
+      "page_count": 8,
+      "frozen_unit_count": 32,
+      "tags": [
+        "figure",
+        "image"
+      ]
+    },
+    {
+      "id": "reference-heavy",
+      "status": "ERROR: 统一生成器无法在可读字号和页数扩张上限内完成首版。最紧凑的可读试排为 11 页，扩张比 1.833；当前异常保护上限为 1.6。请优先检查重复内容、错误保留区域或异常复杂页载荷。",
+      "repeats": 3,
+      "cold": {
+        "seconds": [
+          1.3727,
+          1.3393,
+          1.321
+        ],
+        "median_seconds": 1.3393,
+        "translation_stage_seconds": {},
+        "pdf_stage_seconds": {
+          "build_candidate": 0.8879,
+          "retained_region_extract": 0.0002,
+          "validate_job": 0.039,
+          "completeness_audit": 0.1336
+        },
+        "counters": {
+          "candidate_pdf_open": 18,
+          "pdf_open": 23,
+          "render_attempt": 18,
+          "sha256_cache_hit": 8,
+          "sha256_file_read": 13,
+          "source_pdf_open": 5
+        }
+      },
+      "warm": {
+        "seconds": [
+          1.3574,
+          1.3176,
+          1.3234
+        ],
+        "median_seconds": 1.3234,
+        "translation_stage_seconds": {},
+        "pdf_stage_seconds": {
+          "build_candidate": 0.8831,
+          "retained_region_extract": 0.0002,
+          "validate_job": 0.0389,
+          "completeness_audit": 0.1332
+        },
+        "counters": {
+          "candidate_pdf_open": 18,
+          "pdf_open": 23,
+          "render_attempt": 18,
+          "sha256_cache_hit": 11,
+          "sha256_file_read": 10,
+          "source_pdf_open": 5
+        }
+      },
+      "page_count": 6,
+      "frozen_unit_count": 313,
+      "tags": [
+        "references"
+      ]
+    }
+  ],
+  "totals": {
+    "cold_median_seconds": 5.5463,
+    "warm_median_seconds": 5.4823,
+    "cold_case_median_seconds": 1.3393,
+    "warm_case_median_seconds": 1.3234
+  },
+  "note": "合成语料只用于比较耗时与重复读取，不能替代真实论文的视觉抽查。模型翻译阶段未测量。"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "active-memory",
+  "version": "0.2.6",
+  "description": "Switch to a fresh Claude chat without losing a single rule, correction or number. /amhandoff writes a complete handoff file, and a code word plus checkpoints warn you when it is time to switch.",
+  "author": {
+    "name": "Klopyy",
+    "url": "https://github.com/Klopyy"
+  },
+  "license": "MIT",
+  "keywords": [
+    "handoff",
+    "new chat",
+    "context",
+    "long chats",
+    "chat memory",
+    "checkpoint",
+    "code word"
+  ],
+  "homepage": "https://github.com/Klopyy/active-memory",
+  "repository": "https://github.com/Klopyy/active-memory",
+  "documentationUrl": "https://github.com/Klopyy/active-memory#readme",
+  "supportUrl": "https://github.com/Klopyy/active-memory/issues",
+  "privacyPolicyUrl": "https://github.com/Klopyy/active-memory#privacy-what-it-runs-and-stores"
+}
