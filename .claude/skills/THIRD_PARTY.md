@@ -30,6 +30,10 @@ Notes:
   hook or sends data on its own. Opt-in behaviour to know about:
   - `hallmark`: `scripts/install-hook.mjs` adds a sloplint PostToolUse hook only if you run it. Generated
     images go to Together AI only when `TOGETHER_API_KEY` is set and you ask for them.
+  - `taste-skill` (skill name `design-taste-frontend`): its SKILL.md frontmatter declares a Stop hook,
+    active only while the skill is in use, that runs its local `scripts/gate.mjs` (headless Chrome checks,
+    no network) and keeps the turn going while an armed build still has fixable FAILs. It does nothing
+    without `.taste-skill/build.json`; telling Claude to ship as is closes the build (`gate.mjs --done`).
   - `impeccable`: `impeccable hooks on` wires an edit-time design hook only when you ask.
   - `pixelfx`: offers to install the patch CLI (`npm i -g @patchgg/cli`) and asks first.
   - `hyperframes`: asks once before sending HeyGen a usage note; its CLI comes from npm (`hyperframes`).
